@@ -420,6 +420,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/classes/{classId}/fee-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeePlansController_list"];
+        put?: never;
+        post: operations["FeePlansController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeePlansController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["FeePlansController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["FeePlansController_update"];
+        trace?: never;
+    };
+    "/fee-plans/{id}/set-default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FeePlansController_setDefault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -945,6 +993,63 @@ export interface components {
             ip: string | null;
             /** @example 2027-03-02T11:00:00.000Z */
             createdAt: string;
+        };
+        /** @enum {string} */
+        FeeItemKind: "TUITION" | "MATERIAL" | "REGISTRATION" | "OTHER";
+        FeePlanItemDto: {
+            id: string;
+            kind: components["schemas"]["FeeItemKind"];
+            /** @example 學費 */
+            name: string;
+            /**
+             * @description 整期金額（元）
+             * @example 12000
+             */
+            amount: number;
+            /** @description 插班時是否依剩餘堂數比例計算 */
+            prorate: boolean;
+        };
+        FeePlanDto: {
+            id: string;
+            classId: string;
+            /** @example 一般 */
+            name: string;
+            /** @description 報名時自動開帳單使用的方案；每班恰有一個 */
+            isDefault: boolean;
+            /**
+             * @description 各項目金額加總（元）
+             * @example 13500
+             */
+            totalAmount: number;
+            /** @description 已被帳單使用：不可刪除、不可修改項目（可改名稱、設為預設），需要調整請新增方案 */
+            locked: boolean;
+            items: components["schemas"]["FeePlanItemDto"][];
+            createdAt: string;
+        };
+        FeePlanItemInputDto: {
+            kind: components["schemas"]["FeeItemKind"];
+            /** @example 學費 */
+            name: string;
+            /**
+             * @description 整期金額（整數元）
+             * @example 12000
+             */
+            amount: number;
+            /** @description 插班時是否依剩餘堂數比例計算。未指定時：學費（TUITION）為 true，其他為 false */
+            prorate?: boolean;
+        };
+        CreateFeePlanDto: {
+            /** @example 一般 */
+            name: string;
+            /** @description 設為預設方案。班級的第一個方案一律為預設 */
+            isDefault?: boolean;
+            items: components["schemas"]["FeePlanItemInputDto"][];
+        };
+        UpdateFeePlanDto: {
+            /** @example 一般 */
+            name?: string;
+            /** @description 整批替換項目；方案已被帳單使用時不可修改 */
+            items?: components["schemas"]["FeePlanItemInputDto"][];
         };
     };
     responses: never;
@@ -2522,6 +2627,210 @@ export interface operations {
                     "application/json": components["schemas"]["PageMetaDto"] & {
                         items: components["schemas"]["AuditLogDto"][];
                     };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_list: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFeePlanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_remove: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeePlanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_setDefault: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
