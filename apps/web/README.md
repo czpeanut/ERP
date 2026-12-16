@@ -19,7 +19,7 @@ src/
     common/            共用元件：DataTable、PaginationBar、PageHeader、ErrorAlert、showErrorToast
     layout/            AppShell、SidebarNav、BranchSwitcher、UserMenu、RequireAuth
   lib/
-    auth/              登入（AuthProvider、AuthAdapter）、權限判斷
+    auth/              登入（AuthProvider、auth-client）、權限判斷
     branch/            分校切換（BranchProvider、useBranch）
     navigation.ts      側邊選單與各功能的存取條件
     format.ts          金額、日期、時間的顯示格式
