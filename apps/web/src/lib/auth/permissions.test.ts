@@ -5,7 +5,12 @@ import type { CurrentUser } from './types';
 const A = 'branch-a';
 const B = 'branch-b';
 
-const user = (roles: CurrentUser['roles']): CurrentUser => ({ id: 'u', name: null, roles });
+const user = (roles: Omit<CurrentUser['roles'][number], 'branchName'>[]): CurrentUser => ({
+  id: 'u',
+  name: '測試',
+  email: 'u@example.com',
+  roles: roles.map((r) => ({ ...r, branchName: null })),
+});
 
 describe('canAccess', () => {
   it('總部管理者可以看到所有功能', () => {
@@ -29,7 +34,7 @@ describe('canAccess', () => {
     expect(canAccess(user([{ branchId: A, role: 'TEACHER' }]), A, {})).toBe(true);
   });
 
-  it('角色未知（開發模式登入）時全部顯示', () => {
-    expect(canAccess(user(null), A, { hqOnly: true })).toBe(true);
+  it('沒有任何角色時看不到有角色限制的功能', () => {
+    expect(canAccess(user([]), A, { roles: ['STAFF'] })).toBe(false);
   });
 });

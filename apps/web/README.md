@@ -49,14 +49,16 @@ src/
 
 ## 登入
 
-`lib/auth/auth-provider.tsx` 透過 `AuthAdapter` 介面登入，目前只有開發用的 `devAuth`：
+`lib/auth/auth-client.ts`，兩種方式都以 `GET /auth/me` 取得使用者與各分校角色：
 
-- 登入頁輸入使用者 ID，之後每個請求帶 `x-dev-user-id` 標頭（後端需 `DEV_AUTH=true`）。
-- 使用者 ID 存在 localStorage 的 `erp.devUserId`；目前沒有「取得目前使用者」的 API，因此名稱與角色未知，**側邊選單會全部顯示**（權限仍由後端把關）。
+- **正式**：登入頁輸入電子郵件與密碼（`POST /auth/login`），後端設定 httpOnly 的 `erp_session` cookie，
+  api client 以 `credentials: 'include'` 讓瀏覽器自動帶上。登出呼叫 `POST /auth/logout`。
+- **開發**：登入頁下方「以使用者 ID 登入」（`next dev` 或建置時 `NEXT_PUBLIC_DEV_AUTH=true` 才顯示），
+  之後每個請求帶 `x-dev-user-id`。使用者 ID 存在 localStorage 的 `erp.devUserId`。後端只在
+  `DEV_AUTH=true` 且非 production 時接受這個標頭。
+- 側邊選單依 `/auth/me` 的角色與目前分校顯示（`lib/auth/permissions.ts` 的 `canAccess`）。
 - 任何 API 回應 401 都會導回登入頁，登入後回到原頁面（`/login?next=…`）。
-
-正式登入（A3 #5：`POST /auth/login`、`POST /auth/logout`、`GET /auth/me`，`erp_session` cookie）合併後，
-新增 `lib/auth/session-auth.ts` 實作 `AuthAdapter`、在 `auth-provider.tsx` 切換即可，頁面不用改。
+- seed 帳號沒有密碼：開發時可用總部帳號的 `x-dev-user-id` 呼叫 `POST /users/{id}/password` 設定。
 
 ### E2E 測試（A5）
 
@@ -73,6 +75,6 @@ await page.addInitScript(
 await page.goto('/');
 ```
 
-也可以走登入頁：`getByLabel('使用者 ID')` 填入 ID 後按 `getByRole('button', { name: '登入' })`。
+也可以走登入頁：`getByLabel('電子郵件')`、`getByLabel('密碼')` 後按 `getByRole('button', { name: '登入', exact: true })`。
 分校切換器：`getByTestId('branch-switcher')`（只有一個分校時顯示為 `current-branch` 文字）；
 登出：`getByTestId('user-menu')` → `getByRole('menuitem', { name: '登出' })`；錯誤區塊：`getByTestId('error-alert')`。

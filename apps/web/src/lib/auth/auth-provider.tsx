@@ -3,16 +3,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { requestContext } from '@/api/request-context';
-import { devAuth, type DevLoginInput } from './dev-auth';
+import * as authClient from './auth-client';
 import type { CurrentUser } from './types';
 
-/**
- * 目前使用的登入方式。正式登入（A3 #5，erp_session cookie）完成後，
- * 新增 session-auth.ts 實作 AuthAdapter 並在這裡切換。
- */
-const adapter = devAuth;
-export type LoginInput = DevLoginInput;
-export const AUTH_MODE = adapter.mode;
+export type LoginInput =
+  { kind: 'password'; email: string; password: string } | { kind: 'dev'; userId: string };
 
 type AuthState =
   | { status: 'loading'; user: null }
@@ -33,8 +28,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    adapter
-      .restore()
+    authClient
+      .restoreSession()
       .catch(() => null)
       .then((user) => {
         if (cancelled) return;
@@ -59,7 +54,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (input: LoginInput) => {
-      const user = await adapter.login(input);
+      const user =
+        input.kind === 'password'
+          ? await authClient.loginWithPassword(input.email, input.password)
+          : await authClient.loginAsDevUser(input.userId);
       queryClient.clear();
       setState({ status: 'authenticated', user });
     },
@@ -67,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    await adapter.logout();
+    await authClient.logout();
     queryClient.clear();
     setState({ status: 'unauthenticated', user: null });
   }, [queryClient]);

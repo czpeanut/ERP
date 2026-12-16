@@ -2,7 +2,7 @@
 
 import { LogOut, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { AUTH_MODE, useAuth, useCurrentUser } from '@/lib/auth/auth-provider';
+import { useAuth, useCurrentUser } from '@/lib/auth/auth-provider';
 import { rolesInBranch, isHqAdmin } from '@/lib/auth/permissions';
 import { useBranch } from '@/lib/branch/branch-provider';
 import { ROLE_LABELS } from '@/lib/labels';
@@ -38,20 +38,14 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" aria-label="使用者選單" data-testid="user-menu">
           <UserRound className="size-4" />
-          <span className="hidden max-w-32 truncate sm:inline">
-            {user.name ?? '開發模式使用者'}
-          </span>
+          <span className="hidden max-w-32 truncate sm:inline">{user.name}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="space-y-0.5">
-          <p>{user.name ?? '開發模式使用者'}</p>
+          <p>{user.name}</p>
           {roleText && <p className="text-xs font-normal text-muted-foreground">{roleText}</p>}
-          {AUTH_MODE === 'dev' && (
-            <p className="truncate font-mono text-xs font-normal text-muted-foreground">
-              {user.id}
-            </p>
-          )}
+          <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={handleLogout}>

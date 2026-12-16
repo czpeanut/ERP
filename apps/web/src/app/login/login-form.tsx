@@ -3,11 +3,12 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ErrorAlert } from '@/components/common/error-alert';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AUTH_MODE, useAuth } from '@/lib/auth/auth-provider';
+import { Separator } from '@/components/ui/separator';
+import { SHOW_DEV_LOGIN } from '@/lib/auth/auth-client';
+import { useAuth, type LoginInput } from '@/lib/auth/auth-provider';
 
 /** 只接受站內路徑，避免 ?next= 被拿來導向外部網站。 */
 function safeNext(next: string | null): string {
@@ -19,7 +20,6 @@ export function LoginForm() {
   const { state, login } = useAuth();
   const router = useRouter();
   const next = safeNext(useSearchParams().get('next'));
-  const [userId, setUserId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -27,12 +27,11 @@ export function LoginForm() {
     if (state.status === 'authenticated') router.replace(next);
   }, [state.status, next, router]);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submit(input: LoginInput) {
     setSubmitting(true);
     setError(null);
     try {
-      await login({ userId });
+      await login(input);
     } catch (err) {
       setError(err);
     } finally {
@@ -40,33 +39,67 @@ export function LoginForm() {
     }
   }
 
+  const disabled = submitting || state.status === 'loading';
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {AUTH_MODE === 'dev' && (
-        <Alert>
-          <AlertDescription>
-            開發模式：以使用者 ID 模擬登入（後端需
-            DEV_AUTH=true）。正式的帳號密碼登入完成後會取代此畫面。
-          </AlertDescription>
-        </Alert>
+    <div className="space-y-4">
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          void submit({
+            kind: 'password',
+            email: String(form.get('email') ?? ''),
+            password: String(form.get('password') ?? ''),
+          });
+        }}
+      >
+        <div className="space-y-2">
+          <Label htmlFor="email">電子郵件</Label>
+          <Input id="email" name="email" type="email" autoComplete="username" required />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">密碼</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+          />
+        </div>
+        {error !== null && <ErrorAlert error={error} />}
+        <Button type="submit" className="w-full" disabled={disabled}>
+          {submitting ? '登入中…' : '登入'}
+        </Button>
+      </form>
+
+      {SHOW_DEV_LOGIN && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-muted-foreground">
+            開發模式：以使用者 ID 登入
+          </summary>
+          <form
+            className="mt-3 space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = new FormData(e.currentTarget);
+              void submit({ kind: 'dev', userId: String(form.get('userId') ?? '') });
+            }}
+          >
+            <Separator />
+            <p className="text-xs text-muted-foreground">
+              送出 x-dev-user-id 標頭，後端需 DEV_AUTH=true 且非 production。
+            </p>
+            <Label htmlFor="userId">使用者 ID</Label>
+            <Input id="userId" name="userId" required className="font-mono" />
+            <Button type="submit" variant="outline" className="w-full" disabled={disabled}>
+              以使用者 ID 登入
+            </Button>
+          </form>
+        </details>
       )}
-      <div className="space-y-2">
-        <Label htmlFor="userId">使用者 ID</Label>
-        <Input
-          id="userId"
-          name="userId"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-          placeholder="例如 01a27f48-421c-…"
-          autoComplete="username"
-          required
-          className="font-mono"
-        />
-      </div>
-      {error !== null && <ErrorAlert error={error} />}
-      <Button type="submit" className="w-full" disabled={submitting || state.status === 'loading'}>
-        {submitting ? '登入中…' : '登入'}
-      </Button>
-    </form>
+    </div>
   );
 }
