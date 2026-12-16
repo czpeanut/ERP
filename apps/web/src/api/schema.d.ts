@@ -228,6 +228,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentsController_list"];
+        put?: never;
+        post: operations["StudentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentsController_duplicates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StudentsController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["StudentsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["StudentsController_update"];
+        trace?: never;
+    };
+    "/students/{id}/guardians/{guardianId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["StudentsController_linkGuardian"];
+        post?: never;
+        delete: operations["StudentsController_unlinkGuardian"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardians": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GuardiansController_list"];
+        put?: never;
+        post: operations["GuardiansController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guardians/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GuardiansController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["GuardiansController_update"];
+        trace?: never;
+    };
     "/audit-logs": {
         parameters: {
             query?: never;
@@ -544,6 +640,181 @@ export interface components {
             totalSessions?: number;
             /** @example 20 */
             capacity?: number;
+        };
+        StudentDto: {
+            id: string;
+            /**
+             * @description 學號
+             * @example S202700001
+             */
+            code: string;
+            /** @example 陳小明 */
+            name: string;
+            /** @example 2014-05-01 */
+            birthDate: string | null;
+            /** @example 某某國中 */
+            school: string | null;
+            /** @example 國一 */
+            grade: string | null;
+            phone: string | null;
+            note: string | null;
+            active: boolean;
+        };
+        /** @enum {string} */
+        EnrollmentStatus: "ACTIVE" | "TRANSFERRED" | "SUSPENDED" | "WITHDRAWN" | "COMPLETED";
+        DuplicateCandidateDto: {
+            id: string;
+            code: string;
+            name: string;
+        };
+        StudentGuardianDto: {
+            guardianId: string;
+            /** @example 陳媽媽 */
+            name: string;
+            /** @example 0922-000-001 */
+            phone: string;
+            email: string | null;
+            lineId: string | null;
+            /**
+             * @description 與學生的關係：父、母、其他
+             * @example 母
+             */
+            relation: string;
+            /** @description 主要聯絡人 */
+            isPrimary: boolean;
+        };
+        StudentEnrollmentDto: {
+            id: string;
+            classId: string;
+            /** @example 2027S-MATH-G7A */
+            classCode: string;
+            /** @example 2027 春季 國一數學 A 班 */
+            className: string;
+            status: components["schemas"]["EnrollmentStatus"];
+            /** @example 2027-02-10T03:00:00.000Z */
+            enrolledAt: string;
+        };
+        StudentDetailDto: {
+            id: string;
+            /**
+             * @description 學號
+             * @example S202700001
+             */
+            code: string;
+            /** @example 陳小明 */
+            name: string;
+            /** @example 2014-05-01 */
+            birthDate: string | null;
+            /** @example 某某國中 */
+            school: string | null;
+            /** @example 國一 */
+            grade: string | null;
+            phone: string | null;
+            note: string | null;
+            active: boolean;
+            guardians: components["schemas"]["StudentGuardianDto"][];
+            /** @description 只含目前分校的報名 */
+            enrollments: components["schemas"]["StudentEnrollmentDto"][];
+        };
+        StudentGuardianInput: {
+            /** @description 既有家長的 ID；省略時以下方資料新增家長 */
+            guardianId?: string;
+            /** @example 陳媽媽 */
+            name?: string;
+            /** @example 0922-000-001 */
+            phone?: string;
+            email?: string;
+            lineId?: string;
+            /** @example 母 */
+            relation: string;
+            /** @description 主要聯絡人；都未指定時第一位為主要聯絡人 */
+            isPrimary?: boolean;
+        };
+        CreateStudentDto: {
+            /**
+             * @description 學號；省略時自動產生，格式為 S + 西元年（台北時間）+ 5 位流水號，例如 S202700001。資料轉移時可帶入舊學號。
+             * @example S202700001
+             */
+            code?: string;
+            /** @example 陳小明 */
+            name: string;
+            /** @example 2014-05-01 */
+            birthDate?: string | null;
+            school?: string | null;
+            grade?: string | null;
+            phone?: string | null;
+            note?: string | null;
+            guardians?: components["schemas"]["StudentGuardianInput"][];
+            /** @description 姓名＋電話與既有學生相同時會回 409 DUPLICATE；確認不是同一人後帶 true 重新送出 */
+            allowDuplicate?: boolean;
+        };
+        UpdateStudentDto: {
+            /**
+             * @description 學號；省略時自動產生，格式為 S + 西元年（台北時間）+ 5 位流水號，例如 S202700001。資料轉移時可帶入舊學號。
+             * @example S202700001
+             */
+            code?: string;
+            /** @example 陳小明 */
+            name?: string;
+            /** @example 2014-05-01 */
+            birthDate?: string | null;
+            school?: string | null;
+            grade?: string | null;
+            phone?: string | null;
+            note?: string | null;
+            /** @description 停用（例如畢業、不再上課） */
+            active?: boolean;
+        };
+        LinkGuardianDto: {
+            /** @example 父 */
+            relation: string;
+            /** @description 設為主要聯絡人（其他家長會自動取消） */
+            isPrimary?: boolean;
+        };
+        GuardianDto: {
+            id: string;
+            /** @example 陳媽媽 */
+            name: string;
+            /** @example 0922-000-001 */
+            phone: string;
+            email: string | null;
+            lineId: string | null;
+        };
+        GuardianStudentDto: {
+            studentId: string;
+            /** @example S202700001 */
+            code: string;
+            /** @example 陳小明 */
+            name: string;
+            /** @example 母 */
+            relation: string;
+            isPrimary: boolean;
+        };
+        GuardianDetailDto: {
+            id: string;
+            /** @example 陳媽媽 */
+            name: string;
+            /** @example 0922-000-001 */
+            phone: string;
+            email: string | null;
+            lineId: string | null;
+            students: components["schemas"]["GuardianStudentDto"][];
+        };
+        CreateGuardianDto: {
+            /** @example 陳媽媽 */
+            name: string;
+            /** @example 0922-000-001 */
+            phone: string;
+            email?: string | null;
+            lineId?: string | null;
+        };
+        UpdateGuardianDto: {
+            /** @example 陳媽媽 */
+            name?: string;
+            /** @example 0922-000-001 */
+            phone?: string;
+            email?: string | null;
+            lineId?: string | null;
         };
         AuditLogDto: {
             /**
@@ -1438,6 +1709,436 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description 依姓名或學號搜尋 */
+                q?: string;
+                /** @description 依學生或家長電話搜尋（忽略 - 與空白，至少 3 碼） */
+                phone?: string;
+                /** @description 只列出啟用中的學生（預設 true） */
+                active?: boolean;
+                /** @description 只列出在目前分校有此狀態報名的學生 */
+                enrollmentStatus?: components["schemas"]["EnrollmentStatus"];
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["StudentDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_duplicates: {
+        parameters: {
+            query: {
+                name: string;
+                /** @description 學生或家長電話 */
+                phone: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateCandidateDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_remove: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStudentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_linkGuardian: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+                guardianId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkGuardianDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentsController_unlinkGuardian: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+                guardianId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    GuardiansController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description 依姓名搜尋 */
+                q?: string;
+                /** @description 依電話搜尋（忽略 - 與空白，至少 3 碼） */
+                phone?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["GuardianDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    GuardiansController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGuardianDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    GuardiansController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    GuardiansController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGuardianDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
