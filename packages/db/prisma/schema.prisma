@@ -173,19 +173,40 @@ model BranchSetting {
 }
 
 model User {
-  id           String   @id @default(uuid(7))
-  email        String   @unique
-  name         String
-  passwordHash String?
-  active       Boolean  @default(true)
-  createdAt    DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+  id               String    @id @default(uuid(7))
+  email            String    @unique
+  name             String
+  passwordHash     String? // argon2id
+  active           Boolean   @default(true)
+  failedLoginCount Int       @default(0) // 連續登入失敗次數，成功登入後歸零
+  lockedUntil      DateTime? @db.Timestamptz(3) // 連續失敗 5 次後鎖定到此時間
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
 
   roles    UserBranchRole[]
   teacher  Teacher?
   guardian Guardian?
+  sessions UserSession[]
 
   @@map("users")
+}
+
+/// 登入 Session。cookie 只存隨機 token；資料庫只存 token 的 SHA-256，資料庫外洩也無法冒用。
+/// 登出、帳號停用、改密碼時寫入 revokedAt，Session 立即失效。
+model UserSession {
+  id         String    @id @default(uuid(7))
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  tokenHash  String    @unique // SHA-256(token) 的 hex
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime  @default(now()) @db.Timestamptz(3) // 滑動逾時用
+  expiresAt  DateTime  @db.Timestamptz(3) // 絕對到期時間
+  revokedAt  DateTime? @db.Timestamptz(3)
+  ip         String?
+  userAgent  String?
+
+  @@index([userId])
+  @@map("user_sessions")
 }
 
 /// 使用者在某分校的角色。HQ_ADMIN 的 branchId 為 null，代表所有分校。

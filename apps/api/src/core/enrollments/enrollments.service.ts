@@ -1,0 +1,271 @@
+import { ConflictException, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import type { Prisma } from '@erp/db';
+import { EnrollmentStatus, ErrorCode, toTaipeiDateString } from '@erp/shared';
+import { DomainEventBus } from '../../common/events/domain-event-bus';
+import { type Page, pageArgs, toPage } from '../../common/http/pagination';
+import { PrismaService } from '../../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { ClassesService, type ClassInfo } from '../classes/classes.service';
+import { notFound } from '../shared/not-found';
+import type {
+  CreateEnrollmentDto,
+  EnrollmentDto,
+  EnrollmentListQueryDto,
+  WithdrawEnrollmentDto,
+} from './enrollments.dto';
+
+/** 仍佔用名額、不可重複報名的狀態。 */
+const CURRENT: EnrollmentStatus[] = [EnrollmentStatus.ACTIVE, EnrollmentStatus.SUSPENDED];
+
+const withNames = {
+  student: { select: { code: true, name: true } },
+  class: { select: { code: true, name: true } },
+} as const;
+type EnrollmentWithNames = Prisma.EnrollmentGetPayload<{ include: typeof withNames }>;
+
+/**
+ * 報名、插班、退班。報名屬於分校，所有查詢都以 branchId 過濾。
+ *
+ * 交易語意：報名與 `enrollment.created` 事件在同一個交易內處理；訂閱者（A1 產生帳單）
+ * 失敗時整筆報名回復，不會有「報名成功但沒有帳單」的狀態。退班與 `enrollment.withdrawn` 亦同。
+ */
+@Injectable()
+export class EnrollmentsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly classes: ClassesService,
+    private readonly events: DomainEventBus,
+    private readonly audit: AuditService,
+  ) {}
+
+  /** 班級名單。 */
+  async listByClass(
+    branchId: string,
+    classId: string,
+    query: EnrollmentListQueryDto,
+  ): Promise<Page<EnrollmentDto>> {
+    await this.classes.findInBranch(branchId, classId);
+    return this.search({ branchId, classId, ...statusFilter(query) }, query, [
+      { student: { code: 'asc' } },
+    ]);
+  }
+
+  /** 學生在目前分校的報名紀錄（其他分校的不會出現）。 */
+  async listByStudent(
+    branchId: string,
+    studentId: string,
+    query: EnrollmentListQueryDto,
+  ): Promise<Page<EnrollmentDto>> {
+    if (
+      !(await this.prisma.student.findUnique({ where: { id: studentId }, select: { id: true } }))
+    ) {
+      throw notFound('找不到這位學生');
+    }
+    return this.search({ branchId, studentId, ...statusFilter(query) }, query, [
+      { enrolledAt: 'desc' },
+    ]);
+  }
+
+  async get(branchId: string, id: string): Promise<EnrollmentDto> {
+    return toEnrollmentDto(await this.find(this.prisma, branchId, id));
+  }
+
+  /**
+   * 報名（含插班）。檢查：班級為 OPEN、未額滿、學生沒有重複報名同一班。
+   * 以 `SELECT … FOR UPDATE` 鎖住班級，同一班的報名依序處理，名額不會超賣。
+   */
+  enroll(
+    branchId: string,
+    classId: string,
+    dto: CreateEnrollmentDto,
+    actorUserId: string | null,
+  ): Promise<EnrollmentDto> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT id FROM classes WHERE id = ${classId} AND "branchId" = ${branchId} FOR UPDATE`;
+      const klass = await this.classes.assertEnrollable(branchId, classId, tx);
+
+      const student = await tx.student.findUnique({
+        where: { id: dto.studentId },
+        select: { id: true, active: true },
+      });
+      if (!student) throw notFound('找不到這位學生');
+      if (!student.active) {
+        throw new UnprocessableEntityException({
+          code: ErrorCode.CONSTRAINT_VIOLATION,
+          message: '學生資料已停用，請先重新啟用',
+        });
+      }
+
+      const existing = await tx.enrollment.findFirst({
+        where: { classId, studentId: student.id, status: { in: CURRENT } },
+        select: { id: true },
+      });
+      if (existing) {
+        throw new ConflictException({
+          code: ErrorCode.CONFLICT,
+          message: '學生已報名這個班級',
+          details: { enrollmentId: existing.id },
+        });
+      }
+
+      const active = await tx.enrollment.count({
+        where: { classId, status: EnrollmentStatus.ACTIVE },
+      });
+      if (active >= klass.capacity) {
+        throw new ConflictException({
+          code: ErrorCode.CONFLICT,
+          message: `班級已額滿（上限 ${klass.capacity} 人）`,
+          details: { capacity: klass.capacity, activeEnrollmentCount: active },
+        });
+      }
+
+      const startSessionSeq = resolveStartSeq(klass, dto.startSessionSeq);
+      const created = await tx.enrollment.create({
+        data: { studentId: student.id, classId, branchId, startSessionSeq },
+        include: withNames,
+      });
+      await this.audit.record(
+        { action: 'create', entity: 'enrollments', entityId: created.id, after: created },
+        tx,
+      );
+      await this.events.publish(tx, 'enrollment.created', {
+        enrollmentId: created.id,
+        studentId: created.studentId,
+        classId,
+        branchId,
+        startSessionSeq,
+        actorUserId,
+      });
+      return toEnrollmentDto(created);
+    });
+  }
+
+  /** 退班：ACTIVE／SUSPENDED → WITHDRAWN，並發出 `enrollment.withdrawn`（Phase 2 由 A1 計算退費）。 */
+  withdraw(
+    branchId: string,
+    id: string,
+    dto: WithdrawEnrollmentDto,
+    actorUserId: string | null,
+  ): Promise<EnrollmentDto> {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await this.find(tx, branchId, id);
+      if (!CURRENT.includes(before.status as EnrollmentStatus)) {
+        throw new ConflictException({
+          code: ErrorCode.CONFLICT,
+          message: '只有在讀或休學中的報名可以退班',
+          details: { status: before.status },
+        });
+      }
+      const klass = await this.classes.findInBranch(branchId, before.classId, tx);
+      if (klass.status === 'CLOSED') {
+        throw new ConflictException({
+          code: ErrorCode.CONFLICT,
+          message: '班級已結業，不能退班',
+        });
+      }
+
+      const withdrawnAt = new Date();
+      // 以原狀態作為條件更新，避免兩個請求同時退班。
+      const { count } = await tx.enrollment.updateMany({
+        where: { id, branchId, status: before.status },
+        data: { status: EnrollmentStatus.WITHDRAWN, endedAt: withdrawnAt },
+      });
+      if (count === 0) {
+        throw new ConflictException({
+          code: ErrorCode.CONFLICT,
+          message: '報名狀態已被變更，請重新整理',
+        });
+      }
+      const after = await this.find(tx, branchId, id);
+      await this.audit.record(
+        {
+          action: 'withdraw',
+          entity: 'enrollments',
+          entityId: id,
+          before: { status: before.status, endedAt: before.endedAt },
+          after: { status: after.status, endedAt: after.endedAt, reason: dto.reason ?? null },
+        },
+        tx,
+      );
+      await this.events.publish(tx, 'enrollment.withdrawn', {
+        enrollmentId: id,
+        studentId: after.studentId,
+        classId: after.classId,
+        branchId,
+        withdrawnAt: withdrawnAt.toISOString(),
+        actorUserId,
+      });
+      return toEnrollmentDto(after);
+    });
+  }
+
+  private async search(
+    where: Prisma.EnrollmentWhereInput,
+    query: EnrollmentListQueryDto,
+    orderBy: Prisma.EnrollmentOrderByWithRelationInput[],
+  ): Promise<Page<EnrollmentDto>> {
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.enrollment.findMany({
+        where,
+        include: withNames,
+        orderBy: [...orderBy, { id: 'asc' }],
+        ...pageArgs(query),
+      }),
+      this.prisma.enrollment.count({ where }),
+    ]);
+    return toPage(rows.map(toEnrollmentDto), total, query);
+  }
+
+  private async find(
+    db: Prisma.TransactionClient,
+    branchId: string,
+    id: string,
+  ): Promise<EnrollmentWithNames> {
+    const e = await db.enrollment.findFirst({ where: { id, branchId }, include: withNames });
+    if (!e) throw notFound('找不到這筆報名');
+    return e;
+  }
+}
+
+/**
+ * 插班從第幾堂開始。
+ * TODO(#37)：A2 提供「下一堂未上的課」查詢後，開班後的預設值改為呼叫該方法。
+ */
+function resolveStartSeq(klass: ClassInfo, requested: number | undefined): number {
+  if (requested !== undefined) {
+    if (requested > klass.totalSessions) {
+      throw new UnprocessableEntityException({
+        code: ErrorCode.CONSTRAINT_VIOLATION,
+        message: `開始堂次不能超過總堂數（${klass.totalSessions} 堂）`,
+      });
+    }
+    return requested;
+  }
+  if (toTaipeiDateString(new Date()) < klass.termStart) return 1;
+  throw new UnprocessableEntityException({
+    code: ErrorCode.CONSTRAINT_VIOLATION,
+    message: '班級已開課，請指定從第幾堂開始上（startSessionSeq）',
+  });
+}
+
+function statusFilter(q: EnrollmentListQueryDto): Prisma.EnrollmentWhereInput {
+  return q.status ? { status: q.status } : {};
+}
+
+function toEnrollmentDto(e: EnrollmentWithNames): EnrollmentDto {
+  return {
+    id: e.id,
+    branchId: e.branchId,
+    studentId: e.studentId,
+    studentCode: e.student.code,
+    studentName: e.student.name,
+    classId: e.classId,
+    classCode: e.class.code,
+    className: e.class.name,
+    status: e.status as EnrollmentStatus,
+    startSessionSeq: e.startSessionSeq,
+    enrolledAt: e.enrolledAt.toISOString(),
+    endedAt: e.endedAt?.toISOString() ?? null,
+  };
+}
