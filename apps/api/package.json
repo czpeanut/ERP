@@ -18,6 +18,7 @@
     "@nestjs/event-emitter": "^3.1.0",
     "@nestjs/platform-express": "^11.2.13",
     "@nestjs/swagger": "^11.4.8",
+    "@node-rs/argon2": "^2.2.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.10",

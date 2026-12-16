@@ -32,6 +32,7 @@ Teacher ─ TeacherAvailability / TeacherAvailabilityException
         ─ LeaveRequest ─ Substitution（Session 的代課）
 
 User ─ UserBranchRole（User × Branch × Role）
+     ─ UserSession（登入 Session）
 ```
 
 ## 重要設計
@@ -64,6 +65,14 @@ User ─ UserBranchRole（User × Branch × Role）
 - 以該堂課的日期比對 `effectiveFrom`／`effectiveTo`；調薪新增一筆，不修改舊費率。
 - 代課那一堂：鐘點費歸 `Substitution.substituteTeacherId`，用**代課老師**的費率查找。
 - `PayrollLine.amount = mulDivRoundHalfUp(hourlyRate, minutes, 60)`；`hourlyRate` 與 `teacherRateId` 一併寫入，事後費率變動不影響已結算的資料。
+
+### 登入與 Session
+
+- 密碼以 argon2id 雜湊（`@node-rs/argon2`），存在 `User.passwordHash`。
+- 登入成功建立 `UserSession`：cookie `erp_session` 只存隨機 token，資料庫只存 `SHA-256(token)`（`tokenHash`）。
+- 登出、帳號停用、改密碼時寫入 `revokedAt`，Session 立即失效；`expiresAt` 為絕對到期時間，`lastSeenAt` 供滑動逾時。
+- 連續登入失敗累計在 `User.failedLoginCount`，達 5 次設定 `lockedUntil`（15 分鐘）；成功登入後歸零。
+- 接入方式：A3 在 `core/auth` 實作 `SessionAuthenticator`，於 `onModuleInit` 呼叫 `AuthenticationService.registerSessionAuthenticator`。權限守衛不用改。
 
 ### 時間
 
