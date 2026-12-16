@@ -7,26 +7,48 @@ import type { ErpRequest } from './access.decorators';
 export const DEV_USER_HEADER = 'x-dev-user-id';
 
 /**
- * 辨識目前使用者。
+ * 由請求辨識登入的使用者（例如讀 Session cookie），回傳使用者 ID；未登入回傳 null。
+ * 實作放在 core/auth（A3），於 onModuleInit 呼叫 `AuthenticationService.registerSessionAuthenticator`。
+ * 回傳的使用者若已停用，AuthenticationService 仍會視為未登入。
+ */
+export interface SessionAuthenticator {
+  authenticate(req: ErpRequest): Promise<string | null>;
+}
+
+/**
+ * 辨識目前使用者，依序：
+ * 1. 開發用標頭 x-dev-user-id（只在 DEV_AUTH=true 且非 production 時有效）
+ * 2. 已註冊的 SessionAuthenticator（正式登入，A3 實作）
  *
- * Phase 0 只有「開發用標頭」：DEV_AUTH=true 且非 production 時，以 x-dev-user-id 指定使用者。
- * 正式登入（帳密／Session）由 A3 在 Phase 1 實作，替換 resolveUser 的內容即可，
- * 權限守衛與各模組不需要修改。
+ * 權限守衛與各模組只透過 resolveUser 取得使用者，不需要知道登入方式。
  */
 @Injectable()
 export class AuthenticationService {
+  private sessionAuthenticator: SessionAuthenticator | null = null;
+
   constructor(private readonly prisma: PrismaService) {}
 
   static devAuthEnabled(): boolean {
     return process.env.DEV_AUTH === 'true' && process.env.NODE_ENV !== 'production';
   }
 
+  /** 註冊正式登入的實作。只能註冊一次，避免兩個模組互相覆蓋。 */
+  registerSessionAuthenticator(authenticator: SessionAuthenticator): void {
+    if (this.sessionAuthenticator && this.sessionAuthenticator !== authenticator) {
+      throw new Error('SessionAuthenticator 已註冊過，只能有一個登入實作');
+    }
+    this.sessionAuthenticator = authenticator;
+  }
+
   async resolveUser(req: ErpRequest): Promise<AuthUser | null> {
-    if (!AuthenticationService.devAuthEnabled()) return null;
-    const raw = req.headers[DEV_USER_HEADER];
-    const userId = Array.isArray(raw) ? raw[0] : raw;
-    if (!userId) return null;
-    return this.loadUser(userId);
+    if (AuthenticationService.devAuthEnabled()) {
+      const raw = req.headers[DEV_USER_HEADER];
+      const devUserId = Array.isArray(raw) ? raw[0] : raw;
+      if (devUserId) return this.loadUser(devUserId);
+    }
+    if (!this.sessionAuthenticator) return null;
+    const userId = await this.sessionAuthenticator.authenticate(req);
+    return userId ? this.loadUser(userId) : null;
   }
 
   async loadUser(userId: string): Promise<AuthUser | null> {

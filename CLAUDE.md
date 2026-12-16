@@ -96,7 +96,7 @@ pnpm db:check                     # 檢查 migration 與 schema 一致（需要 
 ```
 
 開發時用 `x-dev-user-id: <使用者 ID>` 標頭模擬登入（需 `DEV_AUTH=true` 且非 production）。
-正式登入於 Phase 1 由 A3 實作。
+正式登入（`erp_session` cookie）由 A3 在 `core/auth` 實作 `SessionAuthenticator` 接入，見 `docs/schema.md`「登入與 Session」。
 
 ## 技術注意事項
 
