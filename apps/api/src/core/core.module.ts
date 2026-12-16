@@ -1,10 +1,21 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from './audit/audit.module';
 import { BranchesController } from './branches/branches.controller';
+import { ClassesController } from './classes/classes.controller';
+import { ClassesService } from './classes/classes.service';
+import { ClassroomsController } from './classrooms/classrooms.controller';
+import { ClassroomsService } from './classrooms/classrooms.service';
+import { CoursesController } from './courses/courses.controller';
+import { CoursesService } from './courses/courses.service';
 
-/** 基礎模組（擁有者：A3）：帳號權限、分校、學生、班級、報名、出缺勤、稽核。 */
+/**
+ * 基礎模組（擁有者：A3）：帳號權限、分校、學生、班級、報名、出缺勤、稽核。
+ * 其他模組可使用的 service 由 exports 匯出，import 路徑為 `../core/<名稱>.service`。
+ */
 @Module({
   imports: [AuditModule],
-  controllers: [BranchesController],
+  controllers: [BranchesController, CoursesController, ClassroomsController, ClassesController],
+  providers: [CoursesService, ClassroomsService, ClassesService],
+  exports: [ClassesService],
 })
 export class CoreModule {}

@@ -211,6 +211,1052 @@
         ]
       }
     },
+    "/courses": {
+      "get": {
+        "operationId": "CoursesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "依代碼或名稱搜尋",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subject",
+            "required": false,
+            "in": "query",
+            "description": "科目",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "只列出啟用中的課程（預設 true）",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageMetaDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/CourseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      },
+      "post": {
+        "operationId": "CoursesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/courses/{id}": {
+      "get": {
+        "operationId": "CoursesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      },
+      "patch": {
+        "operationId": "CoursesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      },
+      "delete": {
+        "operationId": "CoursesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "courses"
+        ]
+      }
+    },
+    "/classrooms": {
+      "get": {
+        "operationId": "ClassroomsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "依名稱搜尋",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "只列出啟用中的教室（預設 true）",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageMetaDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ClassroomDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classrooms"
+        ]
+      },
+      "post": {
+        "operationId": "ClassroomsController_create",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassroomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classrooms"
+        ]
+      }
+    },
+    "/classrooms/{id}": {
+      "get": {
+        "operationId": "ClassroomsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classrooms"
+        ]
+      },
+      "patch": {
+        "operationId": "ClassroomsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClassroomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classrooms"
+        ]
+      },
+      "delete": {
+        "operationId": "ClassroomsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classrooms"
+        ]
+      }
+    },
+    "/classes": {
+      "get": {
+        "operationId": "ClassesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "依代碼或名稱搜尋",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ClassStatus"
+            }
+          },
+          {
+            "name": "courseId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageMetaDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ClassDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      },
+      "post": {
+        "operationId": "ClassesController_create",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      }
+    },
+    "/classes/{id}": {
+      "get": {
+        "operationId": "ClassesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      },
+      "patch": {
+        "operationId": "ClassesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClassDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      },
+      "delete": {
+        "operationId": "ClassesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      }
+    },
+    "/classes/{id}/open": {
+      "post": {
+        "operationId": "ClassesController_open",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      }
+    },
+    "/classes/{id}/close": {
+      "post": {
+        "operationId": "ClassesController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "classes"
+        ]
+      }
+    },
     "/audit-logs": {
       "get": {
         "operationId": "AuditLogsController_list",
@@ -657,6 +1703,355 @@
           "county",
           "travelBufferMinutes"
         ]
+      },
+      "CourseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "MATH-G7"
+          },
+          "name": {
+            "type": "string",
+            "example": "國一數學"
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "gradeLevel": {
+            "type": "string",
+            "nullable": true,
+            "example": "國一"
+          },
+          "defaultHourlyRate": {
+            "type": "number",
+            "nullable": true,
+            "example": 600,
+            "description": "預設鐘點費（元／小時），老師沒有個別費率時使用"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "subject",
+          "gradeLevel",
+          "defaultHourlyRate",
+          "active"
+        ]
+      },
+      "CreateCourseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "MATH-G7",
+            "description": "課程代碼，全公司唯一；英數字與 -"
+          },
+          "name": {
+            "type": "string",
+            "example": "國一數學"
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "gradeLevel": {
+            "type": "string",
+            "nullable": true,
+            "example": "國一"
+          },
+          "defaultHourlyRate": {
+            "type": "number",
+            "nullable": true,
+            "example": 600
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "subject"
+        ]
+      },
+      "UpdateCourseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "MATH-G7",
+            "description": "課程代碼，全公司唯一；英數字與 -"
+          },
+          "name": {
+            "type": "string",
+            "example": "國一數學"
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "gradeLevel": {
+            "type": "string",
+            "nullable": true,
+            "example": "國一"
+          },
+          "defaultHourlyRate": {
+            "type": "number",
+            "nullable": true,
+            "example": 600
+          },
+          "active": {
+            "type": "boolean",
+            "description": "停用後不能再用來開新班級"
+          }
+        }
+      },
+      "ClassroomDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "A101"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 20,
+            "description": "容納人數"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "name",
+          "capacity",
+          "active"
+        ]
+      },
+      "CreateClassroomDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "A101",
+            "description": "分校內唯一"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "name",
+          "capacity"
+        ]
+      },
+      "UpdateClassroomDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "A101",
+            "description": "分校內唯一"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 20
+          },
+          "active": {
+            "type": "boolean",
+            "description": "停用後不能再排課"
+          }
+        }
+      },
+      "ClassCourseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "MATH-G7"
+          },
+          "name": {
+            "type": "string",
+            "example": "國一數學"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "ClassStatus": {
+        "type": "string",
+        "enum": [
+          "PLANNED",
+          "OPEN",
+          "CLOSED"
+        ]
+      },
+      "ClassDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "course": {
+            "$ref": "#/components/schemas/ClassCourseDto"
+          },
+          "code": {
+            "type": "string",
+            "example": "2027S-MATH-G7A"
+          },
+          "name": {
+            "type": "string",
+            "example": "2027 春季 國一數學 A 班"
+          },
+          "termStart": {
+            "type": "string",
+            "example": "2027-02-16",
+            "description": "開班日（台北日期）"
+          },
+          "termEnd": {
+            "type": "string",
+            "example": "2027-05-11",
+            "description": "結業日（台北日期）"
+          },
+          "totalSessions": {
+            "type": "number",
+            "example": 12,
+            "description": "整期總堂數，插班與退費計算的分母"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 20,
+            "description": "人數上限"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassStatus"
+              }
+            ]
+          },
+          "activeEnrollmentCount": {
+            "type": "number",
+            "example": 8,
+            "description": "目前在讀（ACTIVE）的報名數"
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "courseId",
+          "course",
+          "code",
+          "name",
+          "termStart",
+          "termEnd",
+          "totalSessions",
+          "capacity",
+          "status",
+          "activeEnrollmentCount"
+        ]
+      },
+      "CreateClassDto": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "2027S-MATH-G7A",
+            "description": "分校內唯一；英數字與 -"
+          },
+          "name": {
+            "type": "string",
+            "example": "2027 春季 國一數學 A 班"
+          },
+          "termStart": {
+            "type": "string",
+            "example": "2027-02-16"
+          },
+          "termEnd": {
+            "type": "string",
+            "example": "2027-05-11"
+          },
+          "totalSessions": {
+            "type": "number",
+            "example": 12
+          },
+          "capacity": {
+            "type": "number",
+            "example": 20
+          }
+        },
+        "required": [
+          "courseId",
+          "code",
+          "name",
+          "termStart",
+          "termEnd",
+          "totalSessions",
+          "capacity"
+        ]
+      },
+      "UpdateClassDto": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "2027S-MATH-G7A",
+            "description": "分校內唯一；英數字與 -"
+          },
+          "name": {
+            "type": "string",
+            "example": "2027 春季 國一數學 A 班"
+          },
+          "termStart": {
+            "type": "string",
+            "example": "2027-02-16"
+          },
+          "termEnd": {
+            "type": "string",
+            "example": "2027-05-11"
+          },
+          "totalSessions": {
+            "type": "number",
+            "example": 12
+          },
+          "capacity": {
+            "type": "number",
+            "example": 20
+          }
+        }
       },
       "AuditLogDto": {
         "type": "object",
