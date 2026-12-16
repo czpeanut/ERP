@@ -68,6 +68,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuditLogsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audit-logs/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuditLogsController_listAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -123,6 +155,33 @@ export interface components {
              * @example 30
              */
             travelBufferMinutes: number;
+        };
+        AuditLogDto: {
+            /**
+             * @description 流水號（字串）
+             * @example 1024
+             */
+            id: string;
+            userId: string | null;
+            /** @description 操作者姓名 */
+            userName: string | null;
+            branchId: string | null;
+            /** @example update */
+            action: string;
+            /** @example students */
+            entity: string;
+            entityId: string;
+            /** @description 修改前的資料 */
+            before?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 修改後的資料 */
+            after?: {
+                [key: string]: unknown;
+            } | null;
+            ip: string | null;
+            /** @example 2027-03-02T11:00:00.000Z */
+            createdAt: string;
         };
     };
     responses: never;
@@ -244,6 +303,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentBranchDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuditLogsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description 資料表名稱，例如 students、invoices */
+                entity?: string;
+                /** @description 資料 ID（需同時指定 entity 才有意義） */
+                entityId?: string;
+                /** @description 動作，例如 create、update、void */
+                action?: string;
+                /** @description 操作者的使用者 ID */
+                userId?: string;
+                /** @description 起始日期（台北日期，含當天） */
+                from?: string;
+                /** @description 結束日期（台北日期，含當天） */
+                to?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["AuditLogDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuditLogsController_listAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description 資料表名稱，例如 students、invoices */
+                entity?: string;
+                /** @description 資料 ID（需同時指定 entity 才有意義） */
+                entityId?: string;
+                /** @description 動作，例如 create、update、void */
+                action?: string;
+                /** @description 操作者的使用者 ID */
+                userId?: string;
+                /** @description 起始日期（台北日期，含當天） */
+                from?: string;
+                /** @description 結束日期（台北日期，含當天） */
+                to?: string;
+                /** @description 只看某個分校；省略表示全部（含不屬於分校的紀錄） */
+                branchId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["AuditLogDto"][];
+                    };
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
