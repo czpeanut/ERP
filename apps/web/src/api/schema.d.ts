@@ -324,6 +324,70 @@ export interface paths {
         patch: operations["GuardiansController_update"];
         trace?: never;
     };
+    "/classes/{classId}/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EnrollmentsController_listByClass"];
+        put?: never;
+        post: operations["EnrollmentsController_enroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/students/{studentId}/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EnrollmentsController_listByStudent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enrollments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EnrollmentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/enrollments/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EnrollmentsController_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/audit-logs": {
         parameters: {
             query?: never;
@@ -815,6 +879,45 @@ export interface components {
             phone?: string;
             email?: string | null;
             lineId?: string | null;
+        };
+        EnrollmentDto: {
+            id: string;
+            branchId: string;
+            studentId: string;
+            /** @example S202700001 */
+            studentCode: string;
+            /** @example 陳小明 */
+            studentName: string;
+            classId: string;
+            /** @example 2027S-MATH-G7A */
+            classCode: string;
+            /** @example 2027 春季 國一數學 A 班 */
+            className: string;
+            status: components["schemas"]["EnrollmentStatus"];
+            /**
+             * @description 從第幾堂開始上（插班時大於 1）
+             * @example 1
+             */
+            startSessionSeq: number;
+            /** @example 2027-02-10T03:00:00.000Z */
+            enrolledAt: string;
+            /** @description 退班、轉班、結業的時間 */
+            endedAt: string | null;
+        };
+        CreateEnrollmentDto: {
+            studentId: string;
+            /**
+             * @description 插班：從第幾堂開始上（1 起算，不可超過總堂數）。省略時：開班日前報名為 1；開班日當天或之後報名必須指定。
+             * @example 5
+             */
+            startSessionSeq?: number;
+        };
+        WithdrawEnrollmentDto: {
+            /**
+             * @description 退班原因（記錄在稽核日誌）
+             * @example 家長要求
+             */
+            reason?: string;
         };
         AuditLogDto: {
             /**
@@ -2139,6 +2242,191 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GuardianDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EnrollmentsController_listByClass: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["EnrollmentStatus"];
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["EnrollmentDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EnrollmentsController_enroll: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEnrollmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EnrollmentsController_listByStudent: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["EnrollmentStatus"];
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["EnrollmentDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EnrollmentsController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EnrollmentsController_withdraw: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawEnrollmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

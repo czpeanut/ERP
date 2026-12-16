@@ -8,6 +8,8 @@ import { ClassroomsController } from './classrooms/classrooms.controller';
 import { ClassroomsService } from './classrooms/classrooms.service';
 import { CoursesController } from './courses/courses.controller';
 import { CoursesService } from './courses/courses.service';
+import { EnrollmentsController } from './enrollments/enrollments.controller';
+import { EnrollmentsService } from './enrollments/enrollments.service';
 import { GuardiansController } from './guardians/guardians.controller';
 import { GuardiansService } from './guardians/guardians.service';
 import { StudentsController } from './students/students.controller';
@@ -26,6 +28,7 @@ import { StudentsService } from './students/students.service';
     ClassesController,
     StudentsController,
     GuardiansController,
+    EnrollmentsController,
   ],
   providers: [
     BranchesService,
@@ -34,6 +37,7 @@ import { StudentsService } from './students/students.service';
     ClassesService,
     StudentsService,
     GuardiansService,
+    EnrollmentsService,
   ],
   exports: [ClassesService, StudentsService],
 })

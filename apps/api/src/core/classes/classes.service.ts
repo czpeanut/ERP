@@ -49,15 +49,20 @@ export class ClassesService {
     return toClassInfo(await this.find(db, branchId, classId));
   }
 
-  /** 確認班級可以報名（存在於該分校且未結業），否則丟出 404／409。 */
+  /** 確認班級可以報名（存在於該分校且為開課中 OPEN），否則丟出 404／409。 */
   async assertEnrollable(
     branchId: string,
     classId: string,
     db: Prisma.TransactionClient = this.prisma,
   ): Promise<ClassInfo> {
     const klass = await this.findInBranch(branchId, classId, db);
-    if (klass.status === ClassStatus.CLOSED) {
-      throw new ConflictException({ code: ErrorCode.CONFLICT, message: '班級已結業，不能報名' });
+    if (klass.status !== ClassStatus.OPEN) {
+      throw new ConflictException({
+        code: ErrorCode.CONFLICT,
+        message:
+          klass.status === ClassStatus.CLOSED ? '班級已結業，不能報名' : '班級尚未開班，不能報名',
+        details: { status: klass.status },
+      });
     }
     return klass;
   }
