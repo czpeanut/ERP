@@ -676,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TimetableController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1474,6 +1490,33 @@ export interface components {
         CancelSessionDto: {
             /** @example 颱風停課 */
             reason: string;
+        };
+        TimetableTeacherDto: {
+            id: string;
+            name: string;
+        };
+        TimetableEntryDto: {
+            /** @description true：其他分校的課堂，只顯示為忙碌 */
+            busy: boolean;
+            /** @description 忙碌時為 null */
+            id: string | null;
+            branchId: string;
+            classId: string | null;
+            /** @description 第幾堂 */
+            seq: number | null;
+            teacher: components["schemas"]["TimetableTeacherDto"];
+            classroomId: string | null;
+            /** @example 2027-03-02T11:00:00.000Z */
+            startsAt: string;
+            /** @example 2027-03-02T13:00:00.000Z */
+            endsAt: string;
+            /**
+             * @description 忙碌時為 null
+             * @enum {string|null}
+             */
+            status: "SCHEDULED" | "COMPLETED" | "CANCELLED" | null;
+            isMakeup: boolean | null;
+            cancelReason: string | null;
         };
     };
     responses: never;
@@ -3898,6 +3941,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TimetableController_list: {
+        parameters: {
+            query: {
+                /** @description 老師課表（可跨分校） */
+                teacherId?: string;
+                /** @description 教室課表（目前分校） */
+                classroomId?: string;
+                /** @description 班級課表（目前分校） */
+                classId?: string;
+                /** @description 台北日期（含） */
+                from: string;
+                /** @description 台北日期（含），最多 93 天 */
+                to: string;
+                /** @description 包含已取消的課堂（預設 false） */
+                includeCancelled?: boolean;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimetableEntryDto"][];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

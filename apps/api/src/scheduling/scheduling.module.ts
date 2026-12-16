@@ -12,6 +12,8 @@ import { SessionsController } from './sessions/sessions.controller';
 import { SessionsService } from './sessions/sessions.service';
 import { TeachersController } from './teachers/teachers.controller';
 import { TeachersService } from './teachers/teachers.service';
+import { TimetableController } from './timetable/timetable.controller';
+import { TimetableService } from './timetable/timetable.service';
 
 /** 排課模組（擁有者：A2）：老師與可授課時段、排課、衝突檢查、請假代課。 */
 @Module({
@@ -23,6 +25,7 @@ import { TeachersService } from './teachers/teachers.service';
     HolidaysController,
     ClassSchedulesController,
     SessionsController,
+    TimetableController,
   ],
   providers: [
     TeachersService,
@@ -31,6 +34,7 @@ import { TeachersService } from './teachers/teachers.service';
     HolidaysService,
     ClassSchedulesService,
     SessionsService,
+    TimetableService,
   ],
 })
 export class SchedulingModule {}
