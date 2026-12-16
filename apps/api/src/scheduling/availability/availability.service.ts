@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, TeacherAvailability, TeacherAvailabilityException } from '@erp/db';
 import { ErrorCode } from '@erp/shared';
+import { AuditService } from '../../core/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { addDays, dateOnly, daysBetween, formatDateOnly, taipeiMinuteToUtc } from '../shared/dates';
 import type {
@@ -11,7 +12,28 @@ import type {
   CreateAvailabilityRuleDto,
   UpdateAvailabilityRuleDto,
 } from './availability.dto';
+import type { TeacherWriteScope } from '../teachers/teacher-access';
 import { type AvailabilitySlot, expandAvailability } from './expand-availability';
+
+/** 稽核日誌的實體名稱（資料表名稱）。 */
+const RULES = 'teacher_availabilities';
+const EXCEPTIONS = 'teacher_availability_exceptions';
+
+/**
+ * 找出可異動的每週時段。分校主任、行政只能異動「任何分校」或目前分校的時段；
+ * 其他分校的時段一律當作找不到（不透露存在）。
+ */
+function ruleWhere(
+  teacherId: string,
+  ruleId: string,
+  scope: TeacherWriteScope,
+): Prisma.TeacherAvailabilityWhereInput {
+  return {
+    id: ruleId,
+    teacherId,
+    ...(scope.kind === 'branch' ? { OR: [{ branchId: null }, { branchId: scope.branchId }] } : {}),
+  };
+}
 
 /** 展開可授課時段時，一次最多查詢的天數（約一季）。 */
 export const MAX_AVAILABILITY_DAYS = 93;
@@ -71,7 +93,10 @@ export function assertDateRange(from: string, to: string, maxDays: number): void
  */
 @Injectable()
 export class AvailabilityService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   // ───────────── 每週固定時段 ─────────────
 
@@ -83,7 +108,6 @@ export class AvailabilityService {
     return rules.map(toRuleDto);
   }
 
-  // TODO(#6)：AuditService 合併後，寫入操作改在交易內記錄稽核日誌。
   async createRule(
     teacherId: string,
     currentBranchId: string,
@@ -91,64 +115,88 @@ export class AvailabilityService {
   ): Promise<AvailabilityRuleDto> {
     const effectiveTo = dto.effectiveTo ?? null;
     assertRuleShape({ ...dto, effectiveTo });
-    const rule = await this.prisma.teacherAvailability.create({
-      data: {
-        teacherId,
-        branchId: dto.currentBranchOnly ? currentBranchId : null,
-        weekday: dto.weekday,
-        startMinute: dto.startMinute,
-        endMinute: dto.endMinute,
-        effectiveFrom: dateOnly(dto.effectiveFrom),
-        effectiveTo: effectiveTo === null ? null : dateOnly(effectiveTo),
-      },
+    return this.prisma.$transaction(async (tx) => {
+      const rule = toRuleDto(
+        await tx.teacherAvailability.create({
+          data: {
+            teacherId,
+            branchId: dto.currentBranchOnly ? currentBranchId : null,
+            weekday: dto.weekday,
+            startMinute: dto.startMinute,
+            endMinute: dto.endMinute,
+            effectiveFrom: dateOnly(dto.effectiveFrom),
+            effectiveTo: effectiveTo === null ? null : dateOnly(effectiveTo),
+          },
+        }),
+      );
+      await this.audit.record(
+        { action: 'create', entity: RULES, entityId: rule.id, after: rule },
+        tx,
+      );
+      return rule;
     });
-    return toRuleDto(rule);
   }
 
   async updateRule(
     teacherId: string,
     ruleId: string,
     currentBranchId: string,
+    scope: TeacherWriteScope,
     dto: UpdateAvailabilityRuleDto,
   ): Promise<AvailabilityRuleDto> {
-    const existing = await this.prisma.teacherAvailability.findFirst({
-      where: { id: ruleId, teacherId },
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.teacherAvailability.findFirst({
+        where: ruleWhere(teacherId, ruleId, scope),
+      });
+      if (!existing) throw notFound('找不到這個可授課時段');
+      const current = toRuleDto(existing);
+      const next = {
+        weekday: dto.weekday ?? current.weekday,
+        startMinute: dto.startMinute ?? current.startMinute,
+        endMinute: dto.endMinute ?? current.endMinute,
+        effectiveFrom: dto.effectiveFrom ?? current.effectiveFrom,
+        effectiveTo: dto.effectiveTo === undefined ? current.effectiveTo : dto.effectiveTo,
+      };
+      assertRuleShape(next);
+      const branchId =
+        dto.currentBranchOnly === undefined
+          ? current.branchId
+          : dto.currentBranchOnly
+            ? currentBranchId
+            : null;
+      const rule = toRuleDto(
+        await tx.teacherAvailability.update({
+          where: { id: ruleId },
+          data: {
+            branchId,
+            weekday: next.weekday,
+            startMinute: next.startMinute,
+            endMinute: next.endMinute,
+            effectiveFrom: dateOnly(next.effectiveFrom),
+            effectiveTo: next.effectiveTo === null ? null : dateOnly(next.effectiveTo),
+          },
+        }),
+      );
+      await this.audit.record(
+        { action: 'update', entity: RULES, entityId: ruleId, before: current, after: rule },
+        tx,
+      );
+      return rule;
     });
-    if (!existing) throw notFound('找不到這個可授課時段');
-    const current = toRuleDto(existing);
-    const next = {
-      weekday: dto.weekday ?? current.weekday,
-      startMinute: dto.startMinute ?? current.startMinute,
-      endMinute: dto.endMinute ?? current.endMinute,
-      effectiveFrom: dto.effectiveFrom ?? current.effectiveFrom,
-      effectiveTo: dto.effectiveTo === undefined ? current.effectiveTo : dto.effectiveTo,
-    };
-    assertRuleShape(next);
-    const branchId =
-      dto.currentBranchOnly === undefined
-        ? current.branchId
-        : dto.currentBranchOnly
-          ? currentBranchId
-          : null;
-    const rule = await this.prisma.teacherAvailability.update({
-      where: { id: ruleId },
-      data: {
-        branchId,
-        weekday: next.weekday,
-        startMinute: next.startMinute,
-        endMinute: next.endMinute,
-        effectiveFrom: dateOnly(next.effectiveFrom),
-        effectiveTo: next.effectiveTo === null ? null : dateOnly(next.effectiveTo),
-      },
-    });
-    return toRuleDto(rule);
   }
 
-  async deleteRule(teacherId: string, ruleId: string): Promise<void> {
-    const { count } = await this.prisma.teacherAvailability.deleteMany({
-      where: { id: ruleId, teacherId },
+  async deleteRule(teacherId: string, ruleId: string, scope: TeacherWriteScope): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.teacherAvailability.findFirst({
+        where: ruleWhere(teacherId, ruleId, scope),
+      });
+      if (!existing) throw notFound('找不到這個可授課時段');
+      await tx.teacherAvailability.delete({ where: { id: ruleId } });
+      await this.audit.record(
+        { action: 'delete', entity: RULES, entityId: ruleId, before: toRuleDto(existing) },
+        tx,
+      );
     });
-    if (count === 0) throw notFound('找不到這個可授課時段');
   }
 
   // ───────────── 特定日期例外 ─────────────
@@ -174,17 +222,37 @@ export class AvailabilityService {
     const startsAt = new Date(dto.startsAt);
     const endsAt = new Date(dto.endsAt);
     if (!(startsAt.getTime() < endsAt.getTime())) throw invalid('開始時間必須早於結束時間');
-    const created = await this.prisma.teacherAvailabilityException.create({
-      data: { teacherId, kind: dto.kind, startsAt, endsAt, reason: dto.reason ?? null },
+    return this.prisma.$transaction(async (tx) => {
+      const created = toExceptionDto(
+        await tx.teacherAvailabilityException.create({
+          data: { teacherId, kind: dto.kind, startsAt, endsAt, reason: dto.reason ?? null },
+        }),
+      );
+      await this.audit.record(
+        { action: 'create', entity: EXCEPTIONS, entityId: created.id, after: created },
+        tx,
+      );
+      return created;
     });
-    return toExceptionDto(created);
   }
 
   async deleteException(teacherId: string, exceptionId: string): Promise<void> {
-    const { count } = await this.prisma.teacherAvailabilityException.deleteMany({
-      where: { id: exceptionId, teacherId },
+    await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.teacherAvailabilityException.findFirst({
+        where: { id: exceptionId, teacherId },
+      });
+      if (!existing) throw notFound('找不到這個例外時段');
+      await tx.teacherAvailabilityException.delete({ where: { id: exceptionId } });
+      await this.audit.record(
+        {
+          action: 'delete',
+          entity: EXCEPTIONS,
+          entityId: exceptionId,
+          before: toExceptionDto(existing),
+        },
+        tx,
+      );
     });
-    if (count === 0) throw notFound('找不到這個例外時段');
   }
 
   // ───────────── 展開 ─────────────

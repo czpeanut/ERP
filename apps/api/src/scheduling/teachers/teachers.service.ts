@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, Teacher } from '@erp/db';
 import { ErrorCode } from '@erp/shared';
 import { type Page, pageArgs, toPage } from '../../common/http/pagination';
+import { AuditService } from '../../core/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type {
   CreateTeacherDto,
@@ -24,7 +25,10 @@ export function teacherNotFound(): NotFoundException {
 
 @Injectable()
 export class TeachersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(query: TeacherListQueryDto): Promise<Page<TeacherDto>> {
     const where: Prisma.TeacherWhereInput = {
@@ -75,25 +79,39 @@ export class TeachersService {
     return teacher;
   }
 
-  // TODO(#6)：AuditService 合併後，寫入操作改在交易內記錄稽核日誌。
   async create(dto: CreateTeacherDto): Promise<TeacherDto> {
-    return this.prisma.teacher.create({
-      data: { name: dto.name, phone: dto.phone ?? null, userId: dto.userId ?? null },
-      select: teacherSelect,
+    return this.prisma.$transaction(async (tx) => {
+      const teacher = await tx.teacher.create({
+        data: { name: dto.name, phone: dto.phone ?? null, userId: dto.userId ?? null },
+        select: teacherSelect,
+      });
+      await this.audit.record(
+        { action: 'create', entity: 'teachers', entityId: teacher.id, after: teacher },
+        tx,
+      );
+      return teacher;
     });
   }
 
   async update(id: string, dto: UpdateTeacherDto): Promise<TeacherDto> {
-    await this.require(id);
-    return this.prisma.teacher.update({
-      where: { id },
-      data: {
-        ...(dto.name !== undefined ? { name: dto.name } : {}),
-        ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
-        ...(dto.userId !== undefined ? { userId: dto.userId } : {}),
-        ...(dto.active !== undefined ? { active: dto.active } : {}),
-      },
-      select: teacherSelect,
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.teacher.findUnique({ where: { id }, select: teacherSelect });
+      if (!before) throw teacherNotFound();
+      const after = await tx.teacher.update({
+        where: { id },
+        data: {
+          ...(dto.name !== undefined ? { name: dto.name } : {}),
+          ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
+          ...(dto.userId !== undefined ? { userId: dto.userId } : {}),
+          ...(dto.active !== undefined ? { active: dto.active } : {}),
+        },
+        select: teacherSelect,
+      });
+      await this.audit.record(
+        { action: 'update', entity: 'teachers', entityId: id, before, after },
+        tx,
+      );
+      return after;
     });
   }
 }

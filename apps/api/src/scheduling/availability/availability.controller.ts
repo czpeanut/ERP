@@ -3,7 +3,7 @@ import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from
 import { BranchScoped, CurrentBranch, CurrentUser } from '../../common/auth/access.decorators';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { uuidPipe } from '../shared/params';
-import { assertCanManageTeacher } from '../teachers/teacher-access';
+import { type TeacherWriteScope, teacherWriteScope } from '../teachers/teacher-access';
 import { TeachersService } from '../teachers/teachers.service';
 import {
   AvailabilityExceptionDto,
@@ -17,7 +17,7 @@ import {
 } from './availability.dto';
 import { AvailabilityService } from './availability.service';
 
-/** 能維護老師時段的角色；老師本人只能維護自己的（見 assertCanManageTeacher）。 */
+/** 能維護老師時段的角色；老師本人只能維護自己的（見 teacherWriteScope）。 */
 const MAINTAINERS = ['BRANCH_MANAGER', 'STAFF', 'TEACHER'] as const;
 
 /**
@@ -32,9 +32,13 @@ export class AvailabilityController {
     private readonly availability: AvailabilityService,
   ) {}
 
-  private async authorize(user: AuthUser, branchId: string, teacherId: string): Promise<void> {
+  private async authorize(
+    user: AuthUser,
+    branchId: string,
+    teacherId: string,
+  ): Promise<TeacherWriteScope> {
     const teacher = await this.teachers.require(teacherId);
-    assertCanManageTeacher(user, branchId, teacher);
+    return teacherWriteScope(user, branchId, teacher);
   }
 
   // ───────────── 展開後的實際時段 ─────────────
@@ -89,8 +93,8 @@ export class AvailabilityController {
     @Param('ruleId', uuidPipe) ruleId: string,
     @Body() dto: UpdateAvailabilityRuleDto,
   ): Promise<AvailabilityRuleDto> {
-    await this.authorize(user, branchId, teacherId);
-    return this.availability.updateRule(teacherId, ruleId, branchId, dto);
+    const scope = await this.authorize(user, branchId, teacherId);
+    return this.availability.updateRule(teacherId, ruleId, branchId, scope, dto);
   }
 
   @Delete('availability-rules/:ruleId')
@@ -103,8 +107,8 @@ export class AvailabilityController {
     @Param('teacherId', uuidPipe) teacherId: string,
     @Param('ruleId', uuidPipe) ruleId: string,
   ): Promise<void> {
-    await this.authorize(user, branchId, teacherId);
-    await this.availability.deleteRule(teacherId, ruleId);
+    const scope = await this.authorize(user, branchId, teacherId);
+    await this.availability.deleteRule(teacherId, ruleId, scope);
   }
 
   // ───────────── 特定日期例外 ─────────────

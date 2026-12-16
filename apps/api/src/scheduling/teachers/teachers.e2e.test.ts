@@ -28,6 +28,7 @@ const ids = {} as Record<
   string
 >;
 const createdTeacherIds: string[] = [];
+let ntpRuleId = '';
 
 beforeAll(async () => {
   const branch = (code: string) =>
@@ -199,12 +200,47 @@ describe('可授課時段', () => {
       })
       .expect(201);
     expect(ntpOnly.body.branchId).toBe(ids.ntp);
+    ntpRuleId = ntpOnly.body.id;
 
     const list = await http()
       .get(`/teachers/${ids.ownTeacher}/availability-rules`)
       .set(as(ids.teacherUser, ids.tpe))
       .expect(200);
     expect(list.body).toHaveLength(2);
+  });
+
+  it('其他分校的行政不能修改或刪除只適用另一分校的時段（回 404）；老師本人與總部可以', async () => {
+    const patch = await http()
+      .patch(`/teachers/${ids.ownTeacher}/availability-rules/${ntpRuleId}`)
+      .set(as(ids.staff, ids.tpe))
+      .send({ currentBranchOnly: true })
+      .expect(404);
+    expect(patch.body.code).toBe('NOT_FOUND');
+    await http()
+      .patch(`/teachers/${ids.ownTeacher}/availability-rules/${ntpRuleId}`)
+      .set(as(ids.staff, ids.tpe))
+      .send({ currentBranchOnly: false })
+      .expect(404);
+    await http()
+      .delete(`/teachers/${ids.ownTeacher}/availability-rules/${ntpRuleId}`)
+      .set(as(ids.staff, ids.tpe))
+      .expect(404);
+    const stillThere = await prisma.teacherAvailability.findUnique({ where: { id: ntpRuleId } });
+    expect(stillThere?.branchId).toBe(ids.ntp);
+
+    // 老師本人不受分校限制（在台北分校操作也能改板橋的時段）
+    await http()
+      .patch(`/teachers/${ids.ownTeacher}/availability-rules/${ntpRuleId}`)
+      .set(as(ids.teacherUser, ids.tpe))
+      .send({ endMinute: 13 * 60 })
+      .expect(200);
+    // 總部可以改任何分校的時段
+    const hq = await http()
+      .patch(`/teachers/${ids.ownTeacher}/availability-rules/${ntpRuleId}`)
+      .set(as(ids.hq, ids.tpe))
+      .send({ endMinute: 12 * 60 })
+      .expect(200);
+    expect(hq.body).toMatchObject({ branchId: ids.ntp, endMinute: 12 * 60 });
   });
 
   it('body 不接受 branchId', async () => {
@@ -346,5 +382,63 @@ describe('可授課時段', () => {
       .query({ from: '2027-03-01' })
       .set(as(ids.staff, ids.tpe))
       .expect(400);
+  });
+});
+
+describe('稽核日誌', () => {
+  it('老師與可授課時段的寫入都記錄稽核日誌', async () => {
+    const created = await http()
+      .post('/teachers')
+      .set(as(ids.staff, ids.tpe))
+      .send({ name: `${tag} 稽核老師` })
+      .expect(201);
+    createdTeacherIds.push(created.body.id);
+    await http()
+      .patch(`/teachers/${created.body.id}`)
+      .set(as(ids.staff, ids.tpe))
+      .send({ phone: '02-1234-5678' })
+      .expect(200);
+    const rule = await http()
+      .post(`/teachers/${created.body.id}/availability-rules`)
+      .set(as(ids.staff, ids.tpe))
+      .send({ weekday: 1, startMinute: 600, endMinute: 720, effectiveFrom: '2027-03-01' })
+      .expect(201);
+    await http()
+      .patch(`/teachers/${created.body.id}/availability-rules/${rule.body.id}`)
+      .set(as(ids.staff, ids.tpe))
+      .send({ endMinute: 780 })
+      .expect(200);
+    await http()
+      .delete(`/teachers/${created.body.id}/availability-rules/${rule.body.id}`)
+      .set(as(ids.staff, ids.tpe))
+      .expect(204);
+    const ex = await http()
+      .post(`/teachers/${created.body.id}/availability-exceptions`)
+      .set(as(ids.staff, ids.tpe))
+      .send({ kind: 'EXTRA', startsAt: '2027-03-06T02:00:00Z', endsAt: '2027-03-06T04:00:00Z' })
+      .expect(201);
+    await http()
+      .delete(`/teachers/${created.body.id}/availability-exceptions/${ex.body.id}`)
+      .set(as(ids.staff, ids.tpe))
+      .expect(204);
+
+    const logs = await prisma.auditLog.findMany({
+      where: { entityId: { in: [created.body.id, rule.body.id, ex.body.id] } },
+      orderBy: { id: 'asc' },
+    });
+    expect(logs.map((l) => `${l.entity}:${l.action}`)).toEqual([
+      'teachers:create',
+      'teachers:update',
+      'teacher_availabilities:create',
+      'teacher_availabilities:update',
+      'teacher_availabilities:delete',
+      'teacher_availability_exceptions:create',
+      'teacher_availability_exceptions:delete',
+    ]);
+    expect(logs.every((l) => l.userId === ids.staff && l.branchId === ids.tpe)).toBe(true);
+    expect(logs[1]).toMatchObject({
+      before: expect.objectContaining({ phone: null }),
+      after: expect.objectContaining({ phone: '02-1234-5678' }),
+    });
   });
 });
