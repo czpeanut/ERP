@@ -382,3 +382,44 @@ describe('修改學生與家長關係', () => {
     expect(all.body.total).toBe(1);
   });
 });
+
+describe('審查修正', () => {
+  it('電話搜尋沒有數字 → 400（不會變成比對全部）', async () => {
+    await http().get('/students?phone=---').set(tpe()).expect(400);
+    await http().get('/guardians?phone=%20-%20').set(tpe()).expect(400);
+    await http().get('/students?phone=09-1').set(tpe()).expect(200);
+  });
+
+  it('同時設定不同家長為主要聯絡人，最後只有一位', async () => {
+    const student = await http()
+      .post('/students')
+      .set(tpe())
+      .send({ name: `${tag}並行主要` })
+      .expect(201);
+    created.students.push(student.body.id);
+    const guardianIds = await Promise.all(
+      [1, 2, 3, 4].map(async (i) => {
+        const g = await http()
+          .post('/guardians')
+          .set(tpe())
+          .send({ name: `${tag}並行家長${i}`, phone: phone(i) })
+          .expect(201);
+        created.guardians.push(g.body.id);
+        return g.body.id as string;
+      }),
+    );
+    const results = await Promise.all(
+      guardianIds.map((g) =>
+        http()
+          .put(`/students/${student.body.id}/guardians/${g}`)
+          .set(tpe())
+          .send({ relation: '其他', isPrimary: true }),
+      ),
+    );
+    expect(results.map((r) => r.status)).toEqual([204, 204, 204, 204]);
+    const primaries = await prisma.studentGuardian.count({
+      where: { studentId: student.body.id, isPrimary: true },
+    });
+    expect(primaries).toBe(1);
+  });
+});
