@@ -1,0 +1,868 @@
+// 補習班 ERP 資料模型 v1
+//
+// 擁有者：A0（架構／整合 Agent）。其他 Agent 需要改資料表時，開 Issue 給 A0，不要直接修改本檔。
+// 規則：
+// - 金額欄位一律 Int（新台幣元）。
+// - 時間點一律 timestamptz（UTC）；只有日期意義的欄位用 date（台北日期）。
+// - 每天中的時刻（例如每週二 19:00）以「台北時間午夜起算的分鐘數」存成 Int。
+// - 帶 branchId 的表是「分校層級」資料，查詢必須經過分校權限守衛。
+// - 帳務表（InvoiceLine、PaymentAllocation、Payment、Receipt）只新增不修改，由資料庫 trigger 強制。
+// - 部分約束（排課不重疊、TeacherRate 必須指定課程或班級等）Prisma 無法表達，
+//   寫在 migration SQL 中，見 docs/schema.md。
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  runtime      = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── 列舉（需與 packages/shared/src/enums 一致） ─────────────────────────────
+
+enum Role {
+  HQ_ADMIN
+  BRANCH_MANAGER
+  STAFF
+  TEACHER
+  GUARDIAN
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  TRANSFERRED
+  SUSPENDED
+  WITHDRAWN
+  COMPLETED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+}
+
+enum InvoiceStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  VOID
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LEAVE
+  LATE
+}
+
+// 以下列舉只在資料庫與後端使用
+
+enum ClassStatus {
+  PLANNED
+  OPEN
+  CLOSED
+}
+
+enum FeeItemKind {
+  TUITION
+  MATERIAL
+  REGISTRATION
+  OTHER
+}
+
+enum InvoiceLineKind {
+  TUITION
+  MATERIAL
+  REGISTRATION
+  OTHER
+  DISCOUNT
+}
+
+enum DiscountKind {
+  AMOUNT // 折抵固定金額
+  PERCENT // 依萬分比折扣，例如 9000 = 打九折
+}
+
+enum RefundTierKind {
+  BEFORE_START // 開課前
+  ELAPSED_AT_MOST // 已上課比例不超過 elapsedNum / elapsedDen
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RefundStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum AvailabilityExceptionKind {
+  UNAVAILABLE
+  EXTRA
+}
+
+enum PayrollPeriodStatus {
+  DRAFT
+  LOCKED
+}
+
+enum ImportStatus {
+  VALIDATING
+  FAILED
+  IMPORTED
+}
+
+// ───────────────────────────── 分校與帳號 ─────────────────────────────
+
+model Branch {
+  id        String   @id @default(uuid(7))
+  code      String   @unique // 例如 "TPE-01"，也用作收據字軌前綴
+  name      String
+  county    String // 所在縣市，例如 "臺北市"，決定預設退費規則
+  address   String?
+  phone     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  setting           BranchSetting?
+  userRoles         UserBranchRole[]
+  classrooms        Classroom[]
+  classes           Class[]
+  sessions          Session[]
+  enrollments       Enrollment[]
+  invoices          Invoice[]
+  payments          Payment[]
+  receipts          Receipt[]
+  receiptSequences  ReceiptSequence[]
+  refunds           Refund[]
+  adjustments       Adjustment[]
+  dailyCloses       DailyClose[]
+  refundRules       RefundRule[]
+  discountRules     DiscountRule[]
+  payrollPeriods    PayrollPeriod[]
+  holidays          Holiday[]
+  teacherAvailables TeacherAvailability[]
+
+  @@map("branches")
+}
+
+model BranchSetting {
+  branchId            String   @id
+  branch              Branch   @relation(fields: [branchId], references: [id])
+  travelBufferMinutes Int      @default(30) // 老師同一天跨分校上課，兩堂之間至少間隔的分鐘數
+  invoiceDueDays      Int      @default(7) // 帳單預設繳費期限（天）
+  updatedAt           DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("branch_settings")
+}
+
+model User {
+  id           String   @id @default(uuid(7))
+  email        String   @unique
+  name         String
+  passwordHash String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  roles    UserBranchRole[]
+  teacher  Teacher?
+  guardian Guardian?
+
+  @@map("users")
+}
+
+/// 使用者在某分校的角色。HQ_ADMIN 的 branchId 為 null，代表所有分校。
+model UserBranchRole {
+  id        String   @id @default(uuid(7))
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  branchId  String?
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  role      Role
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, branchId, role])
+  @@index([branchId])
+  @@map("user_branch_roles")
+}
+
+// ───────────────────────────── 學生與家長（全公司共用） ─────────────────────────────
+
+model Student {
+  id        String    @id @default(uuid(7))
+  code      String    @unique // 學號
+  name      String
+  birthDate DateTime? @db.Date
+  school    String?
+  grade     String?
+  phone     String?
+  note      String?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  guardians   StudentGuardian[]
+  enrollments Enrollment[]
+  invoices    Invoice[]
+  payments    Payment[]
+  attendances Attendance[]
+
+  @@index([name])
+  @@map("students")
+}
+
+model Guardian {
+  id        String   @id @default(uuid(7))
+  userId    String?  @unique // 家長入口帳號（Phase 3）
+  user      User?    @relation(fields: [userId], references: [id])
+  name      String
+  phone     String
+  email     String?
+  lineId    String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  students StudentGuardian[]
+  payments Payment[]
+
+  @@index([phone])
+  @@map("guardians")
+}
+
+model StudentGuardian {
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+  guardianId String
+  guardian   Guardian @relation(fields: [guardianId], references: [id])
+  relation   String // 父、母、其他
+  isPrimary  Boolean  @default(false)
+
+  @@id([studentId, guardianId])
+  @@map("student_guardians")
+}
+
+// ───────────────────────────── 課程、班級、教室 ─────────────────────────────
+
+/// 課程由總部統一定義，各分校開班。
+model Course {
+  id                String   @id @default(uuid(7))
+  code              String   @unique
+  name              String
+  subject           String
+  gradeLevel        String?
+  defaultHourlyRate Int? // 課程預設鐘點費（元／小時），費率查找的最後一層
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+
+  classes      Class[]
+  teacherRates TeacherRate[]
+
+  @@map("courses")
+}
+
+model Classroom {
+  id       String  @id @default(uuid(7))
+  branchId String
+  branch   Branch  @relation(fields: [branchId], references: [id])
+  name     String
+  capacity Int
+  active   Boolean @default(true)
+
+  schedules ClassSchedule[]
+  sessions  Session[]
+
+  @@unique([branchId, name])
+  @@map("classrooms")
+}
+
+model Class {
+  id            String      @id @default(uuid(7))
+  branchId      String
+  branch        Branch      @relation(fields: [branchId], references: [id])
+  courseId      String
+  course        Course      @relation(fields: [courseId], references: [id])
+  code          String // 分校內唯一，例如 "2027S-MATH-G7A"
+  name          String
+  termStart     DateTime    @db.Date
+  termEnd       DateTime    @db.Date
+  totalSessions Int // 整期總堂數，插班比例計費與退費計算的分母
+  capacity      Int
+  status        ClassStatus @default(PLANNED)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+
+  schedules    ClassSchedule[]
+  sessions     Session[]
+  enrollments  Enrollment[]
+  feePlans     FeePlan[]
+  teacherRates TeacherRate[]
+
+  @@unique([branchId, code])
+  @@index([courseId])
+  @@map("classes")
+}
+
+/// 班級的週期上課規則，用來展開成實際課堂（Session）。
+model ClassSchedule {
+  id            String     @id @default(uuid(7))
+  classId       String
+  class         Class      @relation(fields: [classId], references: [id])
+  weekday       Int // 0 = 星期日 … 6 = 星期六（台北時間）
+  startMinute   Int // 台北時間午夜起算的分鐘數，例如 19:00 = 1140
+  endMinute     Int
+  teacherId     String
+  teacher       Teacher    @relation(fields: [teacherId], references: [id])
+  classroomId   String?
+  classroom     Classroom? @relation(fields: [classroomId], references: [id])
+  effectiveFrom DateTime   @db.Date
+  effectiveTo   DateTime?  @db.Date
+
+  @@index([classId])
+  @@map("class_schedules")
+}
+
+/// 實際的一堂課。老師與教室不可重疊由資料庫 exclusion constraint 強制（取消的課除外）。
+model Session {
+  id           String        @id @default(uuid(7))
+  classId      String
+  class        Class         @relation(fields: [classId], references: [id])
+  branchId     String // 冗餘自 Class，供分校範圍查詢與約束使用
+  branch       Branch        @relation(fields: [branchId], references: [id])
+  seq          Int // 第幾堂（1 起算）；補課沿用原堂次
+  teacherId    String
+  teacher      Teacher       @relation(fields: [teacherId], references: [id])
+  classroomId  String?
+  classroom    Classroom?    @relation(fields: [classroomId], references: [id])
+  startsAt     DateTime      @db.Timestamptz(3)
+  endsAt       DateTime      @db.Timestamptz(3)
+  status       SessionStatus @default(SCHEDULED)
+  isMakeup     Boolean       @default(false)
+  makeupForId  String?       @unique
+  makeupFor    Session?      @relation("Makeup", fields: [makeupForId], references: [id])
+  makeup       Session?      @relation("Makeup")
+  cancelReason String?
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  attendances  Attendance[]
+  substitution Substitution?
+  payrollLine  PayrollLine?
+
+  @@index([branchId, startsAt])
+  @@index([teacherId, startsAt])
+  @@index([classId, seq])
+  @@map("sessions")
+}
+
+model Attendance {
+  id        String           @id @default(uuid(7))
+  sessionId String
+  session   Session          @relation(fields: [sessionId], references: [id])
+  studentId String
+  student   Student          @relation(fields: [studentId], references: [id])
+  status    AttendanceStatus
+  note      String?
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+
+  @@unique([sessionId, studentId])
+  @@map("attendances")
+}
+
+model Holiday {
+  id       String   @id @default(uuid(7))
+  date     DateTime @db.Date
+  name     String
+  branchId String? // null = 所有分校
+  branch   Branch?  @relation(fields: [branchId], references: [id])
+
+  @@index([date])
+  @@map("holidays")
+}
+
+// ───────────────────────────── 老師、時段、鐘點費率 ─────────────────────────────
+
+model Teacher {
+  id        String   @id @default(uuid(7))
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id])
+  name      String
+  phone     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  availabilities   TeacherAvailability[]
+  exceptions       TeacherAvailabilityException[]
+  rates            TeacherRate[]
+  schedules        ClassSchedule[]
+  sessions         Session[]
+  leaveRequests    LeaveRequest[]
+  substitutionsIn  Substitution[]                 @relation("SubstituteTeacher")
+  substitutionsOut Substitution[]                 @relation("OriginalTeacher")
+  payrollLines     PayrollLine[]
+
+  @@map("teachers")
+}
+
+/// 老師每週固定可授課時段。branchId 為 null 表示任何分校皆可。
+model TeacherAvailability {
+  id            String    @id @default(uuid(7))
+  teacherId     String
+  teacher       Teacher   @relation(fields: [teacherId], references: [id])
+  branchId      String?
+  branch        Branch?   @relation(fields: [branchId], references: [id])
+  weekday       Int
+  startMinute   Int
+  endMinute     Int
+  effectiveFrom DateTime  @db.Date
+  effectiveTo   DateTime? @db.Date
+
+  @@index([teacherId, weekday])
+  @@map("teacher_availabilities")
+}
+
+/// 特定日期的例外：請假以外的不可上課，或加開可上課時段。
+model TeacherAvailabilityException {
+  id        String                    @id @default(uuid(7))
+  teacherId String
+  teacher   Teacher                   @relation(fields: [teacherId], references: [id])
+  kind      AvailabilityExceptionKind
+  startsAt  DateTime                  @db.Timestamptz(3)
+  endsAt    DateTime                  @db.Timestamptz(3)
+  reason    String?
+
+  @@index([teacherId, startsAt])
+  @@map("teacher_availability_exceptions")
+}
+
+/// 鐘點費率：老師 × 課程，或 老師 × 班級（二擇一，由 CHECK 約束強制）。
+/// 查找順序：老師×班級 → 老師×課程 → Course.defaultHourlyRate。
+/// 調薪時新增一筆並設定前一筆的 effectiveTo，不修改舊資料。
+model TeacherRate {
+  id            String    @id @default(uuid(7))
+  teacherId     String
+  teacher       Teacher   @relation(fields: [teacherId], references: [id])
+  courseId      String?
+  course        Course?   @relation(fields: [courseId], references: [id])
+  classId       String?
+  class         Class?    @relation(fields: [classId], references: [id])
+  hourlyRate    Int
+  effectiveFrom DateTime  @db.Date
+  effectiveTo   DateTime? @db.Date
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  payrollLines PayrollLine[]
+
+  @@index([teacherId, classId])
+  @@index([teacherId, courseId])
+  @@map("teacher_rates")
+}
+
+model LeaveRequest {
+  id           String         @id @default(uuid(7))
+  teacherId    String
+  teacher      Teacher        @relation(fields: [teacherId], references: [id])
+  startsAt     DateTime       @db.Timestamptz(3)
+  endsAt       DateTime       @db.Timestamptz(3)
+  reason       String?
+  status       ApprovalStatus @default(PENDING)
+  approvedById String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
+
+  substitutions Substitution[]
+
+  @@index([teacherId, startsAt])
+  @@map("leave_requests")
+}
+
+model Substitution {
+  id                  String        @id @default(uuid(7))
+  sessionId           String        @unique
+  session             Session       @relation(fields: [sessionId], references: [id])
+  originalTeacherId   String
+  originalTeacher     Teacher       @relation("OriginalTeacher", fields: [originalTeacherId], references: [id])
+  substituteTeacherId String
+  substituteTeacher   Teacher       @relation("SubstituteTeacher", fields: [substituteTeacherId], references: [id])
+  leaveRequestId      String?
+  leaveRequest        LeaveRequest? @relation(fields: [leaveRequestId], references: [id])
+  createdAt           DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@map("substitutions")
+}
+
+model PayrollPeriod {
+  id       String              @id @default(uuid(7))
+  branchId String
+  branch   Branch              @relation(fields: [branchId], references: [id])
+  year     Int
+  month    Int
+  status   PayrollPeriodStatus @default(DRAFT)
+  lockedAt DateTime?           @db.Timestamptz(3)
+
+  lines PayrollLine[]
+
+  @@unique([branchId, year, month])
+  @@map("payroll_periods")
+}
+
+/// 一堂課一筆鐘點費。金額 = 分鐘數 × 時薪 ÷ 60，四捨五入到元。
+model PayrollLine {
+  id            String        @id @default(uuid(7))
+  periodId      String
+  period        PayrollPeriod @relation(fields: [periodId], references: [id])
+  teacherId     String
+  teacher       Teacher       @relation(fields: [teacherId], references: [id])
+  sessionId     String        @unique
+  session       Session       @relation(fields: [sessionId], references: [id])
+  teacherRateId String? // null 表示採用課程預設費率
+  teacherRate   TeacherRate?  @relation(fields: [teacherRateId], references: [id])
+  minutes       Int
+  hourlyRate    Int
+  amount        Int
+
+  @@index([periodId, teacherId])
+  @@map("payroll_lines")
+}
+
+// ───────────────────────────── 報名與收費方案 ─────────────────────────────
+
+model Enrollment {
+  id              String           @id @default(uuid(7))
+  studentId       String
+  student         Student          @relation(fields: [studentId], references: [id])
+  classId         String
+  class           Class            @relation(fields: [classId], references: [id])
+  branchId        String
+  branch          Branch           @relation(fields: [branchId], references: [id])
+  status          EnrollmentStatus @default(ACTIVE)
+  startSessionSeq Int              @default(1) // 從第幾堂開始上（插班時大於 1）
+  enrolledAt      DateTime         @default(now()) @db.Timestamptz(3)
+  endedAt         DateTime?        @db.Timestamptz(3)
+  transferredToId String?          @unique
+  transferredTo   Enrollment?      @relation("Transfer", fields: [transferredToId], references: [id])
+  transferredFrom Enrollment?      @relation("Transfer")
+
+  invoices Invoice[]
+  refunds  Refund[]
+
+  @@index([classId, status])
+  @@index([studentId])
+  @@index([branchId])
+  @@map("enrollments")
+}
+
+/// 按期收費方案；一個班級可有多個方案（例如一般、早鳥）。
+model FeePlan {
+  id        String   @id @default(uuid(7))
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id])
+  name      String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  items FeePlanItem[]
+
+  @@map("fee_plans")
+}
+
+model FeePlanItem {
+  id        String      @id @default(uuid(7))
+  feePlanId String
+  feePlan   FeePlan     @relation(fields: [feePlanId], references: [id])
+  kind      FeeItemKind
+  name      String
+  amount    Int
+  prorate   Boolean     @default(true) // 插班時是否依剩餘堂數比例計算（教材費通常為 false）
+
+  @@map("fee_plan_items")
+}
+
+model DiscountRule {
+  id        String       @id @default(uuid(7))
+  branchId  String? // null = 所有分校適用
+  branch    Branch?      @relation(fields: [branchId], references: [id])
+  name      String // 早鳥、手足、舊生⋯
+  kind      DiscountKind
+  value     Int // AMOUNT：元；PERCENT：萬分比
+  stackable Boolean      @default(false)
+  active    Boolean      @default(true)
+  validFrom DateTime?    @db.Date
+  validTo   DateTime?    @db.Date
+
+  invoiceLines InvoiceLine[]
+
+  @@map("discount_rules")
+}
+
+// ───────────────────────────── 帳務 ─────────────────────────────
+
+model Invoice {
+  id           String        @id @default(uuid(7))
+  branchId     String
+  branch       Branch        @relation(fields: [branchId], references: [id])
+  studentId    String
+  student      Student       @relation(fields: [studentId], references: [id])
+  enrollmentId String?
+  enrollment   Enrollment?   @relation(fields: [enrollmentId], references: [id])
+  number       String // 分校內唯一
+  issuedAt     DateTime      @default(now()) @db.Timestamptz(3)
+  dueDate      DateTime      @db.Date
+  status       InvoiceStatus @default(OPEN)
+  totalAmount  Int // = 各明細加總，建立時寫入
+  voidReason   String?
+  createdById  String
+
+  lines       InvoiceLine[]
+  allocations PaymentAllocation[]
+  adjustments Adjustment[]
+  refunds     Refund[]
+
+  @@unique([branchId, number])
+  @@index([studentId])
+  @@index([branchId, status])
+  @@map("invoices")
+}
+
+/// 帳單明細。只新增不修改（trigger 強制）；折扣為負數金額。
+model InvoiceLine {
+  id             String          @id @default(uuid(7))
+  invoiceId      String
+  invoice        Invoice         @relation(fields: [invoiceId], references: [id])
+  kind           InvoiceLineKind
+  description    String
+  amount         Int
+  discountRuleId String?
+  discountRule   DiscountRule?   @relation(fields: [discountRuleId], references: [id])
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([invoiceId])
+  @@map("invoice_lines")
+}
+
+/// 收款。只新增不修改、不可刪除；沖正以一筆負數收款表示（reversalOfId 指向原收款）。
+model Payment {
+  id           String        @id @default(uuid(7))
+  branchId     String
+  branch       Branch        @relation(fields: [branchId], references: [id])
+  studentId    String?
+  student      Student?      @relation(fields: [studentId], references: [id])
+  guardianId   String?
+  guardian     Guardian?     @relation(fields: [guardianId], references: [id])
+  method       PaymentMethod
+  amount       Int
+  businessDate DateTime      @db.Date // 歸屬的營業日（台北日期），日結以此為準
+  receivedAt   DateTime      @default(now()) @db.Timestamptz(3)
+  receivedById String
+  note         String?
+  reversalOfId String?       @unique
+  reversalOf   Payment?      @relation("Reversal", fields: [reversalOfId], references: [id])
+  reversedBy   Payment?      @relation("Reversal")
+
+  allocations PaymentAllocation[]
+  receipt     Receipt?
+
+  @@index([branchId, businessDate])
+  @@map("payments")
+}
+
+/// 一筆收款沖到哪些帳單、各沖多少。只新增不修改。
+model PaymentAllocation {
+  id        String   @id @default(uuid(7))
+  paymentId String
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id])
+  amount    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([invoiceId])
+  @@index([paymentId])
+  @@map("payment_allocations")
+}
+
+/// 帳單調整（加收或減收），須主管核准後才計入。
+model Adjustment {
+  id           String         @id @default(uuid(7))
+  branchId     String
+  branch       Branch         @relation(fields: [branchId], references: [id])
+  invoiceId    String
+  invoice      Invoice        @relation(fields: [invoiceId], references: [id])
+  amount       Int // 正數加收、負數減收
+  reason       String
+  status       ApprovalStatus @default(PENDING)
+  createdById  String
+  approvedById String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  decidedAt    DateTime?      @db.Timestamptz(3)
+
+  @@index([invoiceId])
+  @@map("adjustments")
+}
+
+/// 分校的退費規則（含生效日期）。依縣市規定設定，一個分校同一時間只有一套生效。
+model RefundRule {
+  id            String    @id @default(uuid(7))
+  branchId      String
+  branch        Branch    @relation(fields: [branchId], references: [id])
+  name          String
+  effectiveFrom DateTime  @db.Date
+  effectiveTo   DateTime? @db.Date
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  tiers   RefundRuleTier[]
+  refunds Refund[]
+
+  @@index([branchId, effectiveFrom])
+  @@map("refund_rules")
+}
+
+/// 退費區間，依 seq 由小到大比對，第一個符合的區間生效；都不符合則不退費。
+model RefundRuleTier {
+  id                String         @id @default(uuid(7))
+  refundRuleId      String
+  refundRule        RefundRule     @relation(fields: [refundRuleId], references: [id])
+  seq               Int
+  kind              RefundTierKind
+  elapsedNum        Int? // ELAPSED_AT_MOST 時使用，例如 1/3
+  elapsedDen        Int?
+  refundBasisPoints Int // 退還比例（萬分比），例如 9000 = 90%
+
+  @@unique([refundRuleId, seq])
+  @@map("refund_rule_tiers")
+}
+
+model Refund {
+  id                String       @id @default(uuid(7))
+  branchId          String
+  branch            Branch       @relation(fields: [branchId], references: [id])
+  enrollmentId      String
+  enrollment        Enrollment   @relation(fields: [enrollmentId], references: [id])
+  invoiceId         String?
+  invoice           Invoice?     @relation(fields: [invoiceId], references: [id])
+  refundRuleId      String?
+  refundRule        RefundRule?  @relation(fields: [refundRuleId], references: [id])
+  calculatedAmount  Int
+  approvedAmount    Int?
+  calculationDetail Json // 計算依據：已上堂數、總堂數、套用的區間與比例
+  status            RefundStatus @default(PENDING)
+  requestedById     String
+  approvedById      String?
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+  decidedAt         DateTime?    @db.Timestamptz(3)
+  paidAt            DateTime?    @db.Timestamptz(3)
+
+  @@index([branchId, status])
+  @@map("refunds")
+}
+
+/// 收據：各分校自己的字軌與年度連號，例如 "TPE-01-2027-000123"。作廢只標記，不刪除。
+model Receipt {
+  id         String    @id @default(uuid(7))
+  branchId   String
+  branch     Branch    @relation(fields: [branchId], references: [id])
+  paymentId  String    @unique
+  payment    Payment   @relation(fields: [paymentId], references: [id])
+  year       Int
+  seq        Int
+  number     String
+  issuedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  voidedAt   DateTime? @db.Timestamptz(3)
+  voidReason String?
+
+  @@unique([branchId, number])
+  @@unique([branchId, year, seq])
+  @@map("receipts")
+}
+
+/// 收據流水號計數器。取號時以 SELECT … FOR UPDATE 鎖定該列，確保連號不跳號。
+model ReceiptSequence {
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id])
+  year     Int
+  nextSeq  Int    @default(1)
+
+  @@id([branchId, year])
+  @@map("receipt_sequences")
+}
+
+/// 日結：關帳後該分校該營業日的收款不可再新增（trigger 強制）。
+model DailyClose {
+  id           String   @id @default(uuid(7))
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id])
+  businessDate DateTime @db.Date
+  closedAt     DateTime @default(now()) @db.Timestamptz(3)
+  closedById   String
+  totals       Json // 依付款方式的金額彙總
+
+  @@unique([branchId, businessDate])
+  @@map("daily_closes")
+}
+
+// ───────────────────────────── 稽核與資料轉移 ─────────────────────────────
+
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  userId    String?
+  branchId  String?
+  action    String // create / update / delete / approve / void …
+  entity    String
+  entityId  String
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entity, entityId])
+  @@index([branchId, createdAt])
+  @@map("audit_logs")
+}
+
+model ImportBatch {
+  id           String       @id @default(uuid(7))
+  source       String // 舊系統名稱
+  entity       String // students / guardians / classes / enrollments / payments / invoices
+  fileName     String
+  fileSha256   String
+  status       ImportStatus @default(VALIDATING)
+  totalRows    Int          @default(0)
+  importedRows Int          @default(0)
+  errors       Json? // [{ row, field, message }]
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  finishedAt   DateTime?    @db.Timestamptz(3)
+
+  @@map("import_batches")
+}
+
+/// 舊系統 ID 與新系統 ID 的對照，讓匯入可以重複執行而不重複建檔。
+model LegacyIdMap {
+  source        String
+  entity        String
+  legacyId      String
+  newId         String
+  importBatchId String?
+
+  @@id([source, entity, legacyId])
+  @@index([entity, newId])
+  @@map("legacy_id_maps")
+}

@@ -1,0 +1,100 @@
+# 資料模型說明（v1）
+
+> 擁有者：A0。資料表定義以 [`packages/db/prisma/schema.prisma`](../packages/db/prisma/schema.prisma) 為準，本文件說明設計理由與 Prisma 無法表達的約束。
+
+## 範圍：全公司共用 vs. 分校層級
+
+| 範圍                             | 資料表                                                                                                                                                              | 說明                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 全公司共用                       | `users`、`teachers`、`students`、`guardians`、`courses`                                                                                                             | 學生可在多個分校報名，不重複建檔；老師可在多個分校授課；課程由總部定義 |
+| 分校層級（有 `branchId`）        | `classes`、`classrooms`、`sessions`、`enrollments`、`invoices`、`payments`、`receipts`、`refunds`、`adjustments`、`daily_closes`、`refund_rules`、`payroll_periods` | 查詢必須以 `@CurrentBranch()` 過濾                                     |
+| 可選分校（`branchId` 可為 null） | `discount_rules`、`holidays`、`teacher_availabilities`、`user_branch_roles`                                                                                         | null 表示所有分校適用                                                  |
+
+`sessions.branchId`、`enrollments.branchId` 是由 `classes` 冗餘而來，讓分校範圍查詢與約束不必 join。建立時必須與所屬班級一致。
+
+## 主要關係
+
+```
+Branch ─ BranchSetting（交通緩衝分鐘數、繳費期限）
+       ─ RefundRule ─ RefundRuleTier
+       ─ Class ─ ClassSchedule（週期規則）─ 展開成 → Session ─ Attendance
+               ─ FeePlan ─ FeePlanItem
+               ─ Enrollment（Student × Class）
+       ─ Invoice ─ InvoiceLine
+                 ─ PaymentAllocation ─ Payment ─ Receipt
+                 ─ Adjustment
+       ─ Refund
+       ─ DailyClose
+       ─ PayrollPeriod ─ PayrollLine（一堂課一筆）
+
+Teacher ─ TeacherAvailability / TeacherAvailabilityException
+        ─ TeacherRate（× Course 或 × Class）
+        ─ LeaveRequest ─ Substitution（Session 的代課）
+
+User ─ UserBranchRole（User × Branch × Role）
+```
+
+## 重要設計
+
+### 按期收費與插班
+
+- `Class.totalSessions` 是整期總堂數，是插班比例計費與退費計算的分母。
+- 插班時 `Enrollment.startSessionSeq` 記錄從第幾堂開始上；應收 = `prorateByRemainingSessions(項目金額, 剩餘堂數, 總堂數)`，只套用在 `FeePlanItem.prorate = true` 的項目（教材費通常不按比例）。
+- 轉班：原報名 `status = TRANSFERRED`、`transferredToId` 指向新報名；差額以新帳單或退費處理。
+
+### 帳務（分錄式）
+
+- `Invoice.totalAmount` 在建立時寫入，等於明細加總；之後的變動透過 `Adjustment`（核准後才計入）。
+- 已收金額 = 該帳單所有 `PaymentAllocation.amount` 加總。`Invoice.status` 是由這些紀錄推導出的快取欄位。
+- 收款沖正：新增一筆負數 `Payment`，`reversalOfId` 指向原收款，並建立對應的負數 `PaymentAllocation`。
+- 收據編號：`<分校代碼>-<年度>-<6 位流水號>`，例如 `TPE-01-2027-000123`。取號時在同一個交易中對 `receipt_sequences` 該列 `SELECT … FOR UPDATE`，確保連號不跳號。
+
+### 退費規則
+
+- 每個分校各自設定，可有多個版本（`effectiveFrom`／`effectiveTo`）。
+- `RefundRuleTier` 依 `seq` 由小到大比對，第一個符合的區間生效；都不符合則不退費。
+  - `BEFORE_START`：開課前
+  - `ELAPSED_AT_MOST`：已上堂數 ÷ 總堂數 ≤ `elapsedNum ÷ elapsedDen`
+- 退費金額 = `applyBasisPoints(已繳金額, refundBasisPoints)`，計算依據寫入 `Refund.calculationDetail`，主管核准後才成立。
+- seed 中的規則是**範本**，上線前必須依各縣市規定核對。
+
+### 鐘點費
+
+- 查找順序：`TeacherRate`（老師 × 班級）→ `TeacherRate`（老師 × 課程）→ `Course.defaultHourlyRate`。
+- 以該堂課的日期比對 `effectiveFrom`／`effectiveTo`；調薪新增一筆，不修改舊費率。
+- 代課那一堂：鐘點費歸 `Substitution.substituteTeacherId`，用**代課老師**的費率查找。
+- `PayrollLine.amount = mulDivRoundHalfUp(hourlyRate, minutes, 60)`；`hourlyRate` 與 `teacherRateId` 一併寫入，事後費率變動不影響已結算的資料。
+
+### 時間
+
+- 時間點：`timestamptz`（UTC）。日期：`date`（台北日期）。每天的時刻：午夜起算的分鐘數。
+- `weekday`：0 = 星期日 … 6 = 星期六。
+
+## 資料庫層約束
+
+寫在 [`migrations/*_constraints_and_ledger_guards/migration.sql`](../packages/db/prisma/migrations)，測試在 [`packages/db/src/constraints.test.ts`](../packages/db/src/constraints.test.ts)。
+
+| 約束                                  | 內容                                                                                   |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `sessions_teacher_no_overlap`         | 同一老師未取消的課堂時間不可重疊（跨分校）                                             |
+| `sessions_classroom_no_overlap`       | 同一教室未取消的課堂時間不可重疊                                                       |
+| `teacher_rates_target_chk`            | 費率必須指定課程或班級其中之一                                                         |
+| `teacher_rates_*_no_overlap`          | 同一老師同一課程（或班級）的費率生效期間不可重疊                                       |
+| `user_branch_roles_hq_scope_chk`      | HQ_ADMIN 不可指定分校，其他角色必須指定                                                |
+| 時段 CHECK                            | `weekday` 0–6、`startMinute < endMinute ≤ 1440`、`startsAt < endsAt`                   |
+| 金額 CHECK                            | 收費項目不可為負、收款與沖帳金額不可為 0、折扣萬分比 ≤ 10000 等                        |
+| `refund_rule_tiers_chk`               | 區間種類與 `elapsedNum`／`elapsedDen` 的組合必須合法                                   |
+| `*_immutable` trigger                 | `invoice_lines`、`payments`、`payment_allocations`、`daily_closes` 不可 UPDATE／DELETE |
+| `receipts_void_only` trigger          | 收據只能作廢一次，不可改其他欄位、不可刪除                                             |
+| `payments_reject_after_close` trigger | 已日結的分校營業日不可新增收款                                                         |
+
+應用層檢查（不在資料庫）：
+
+- 老師同一天跨分校上課的交通緩衝（`BranchSetting.travelBufferMinutes`，用 `violatesBuffer`）
+- 課堂是否落在老師可授課時段內
+- 學生同時段重複報名
+
+## 資料轉移
+
+- `ImportBatch`：每次匯入一筆，記錄來源檔的 SHA-256、成功與失敗筆數、錯誤清單。
+- `LegacyIdMap`：舊系統 ID → 新系統 ID。匯入前先查這張表，已匯入過的資料只更新不新增，因此可重複執行。

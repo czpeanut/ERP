@@ -1,0 +1,68 @@
+import {
+  applyDecorators,
+  createParamDecorator,
+  ExecutionContext,
+  SetMetadata,
+} from '@nestjs/common';
+import { ApiHeader, ApiSecurity } from '@nestjs/swagger';
+import { BRANCH_HEADER, type Role } from '@erp/shared';
+import type { AuthUser } from './auth-user';
+
+/**
+ * 每個 API 都必須宣告存取方式，否則應用程式啟動時直接失敗（見 AccessDeclarationCheck）。
+ * 這是「預設拒絕」：多個 Agent 平行開發時，忘了加權限的 API 不會意外對外開放。
+ */
+export const ACCESS_KEY = 'erp:access';
+
+export type AccessRule =
+  | { kind: 'public' }
+  | { kind: 'authenticated' }
+  | { kind: 'hq' }
+  | { kind: 'branch'; roles: Role[] };
+
+/** 不需登入，例如健康檢查。 */
+export const Public = () => SetMetadata(ACCESS_KEY, { kind: 'public' } satisfies AccessRule);
+
+/** 需登入，但不限分校，例如「我可以進入哪些分校」。 */
+export const Authenticated = () =>
+  applyDecorators(
+    SetMetadata(ACCESS_KEY, { kind: 'authenticated' } satisfies AccessRule),
+    ApiSecurity('session'),
+  );
+
+/** 只有總部管理者可用，例如跨分校報表、新增分校。 */
+export const HqOnly = () =>
+  applyDecorators(
+    SetMetadata(ACCESS_KEY, { kind: 'hq' } satisfies AccessRule),
+    ApiSecurity('session'),
+  );
+
+/**
+ * 分校層級的 API。請求必須帶 x-branch-id 標頭，且使用者在該分校擁有指定角色之一
+ * （未指定角色表示該分校的任何角色皆可）。總部管理者可進入所有分校。
+ * Handler 以 @CurrentBranch() 取得已驗證的分校 ID，所有查詢都必須用它過濾。
+ */
+export const BranchScoped = (...roles: Role[]) =>
+  applyDecorators(
+    SetMetadata(ACCESS_KEY, { kind: 'branch', roles } satisfies AccessRule),
+    ApiSecurity('session'),
+    ApiHeader({ name: BRANCH_HEADER, required: true, description: '目前操作的分校 ID' }),
+  );
+
+export interface ErpRequest {
+  user?: AuthUser;
+  branchId?: string;
+  headers: Record<string, string | string[] | undefined>;
+}
+
+export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionContext): AuthUser => {
+  const user = ctx.switchToHttp().getRequest<ErpRequest>().user;
+  if (!user) throw new Error('CurrentUser 只能用在需要登入的 API');
+  return user;
+});
+
+export const CurrentBranch = createParamDecorator((_: unknown, ctx: ExecutionContext): string => {
+  const branchId = ctx.switchToHttp().getRequest<ErpRequest>().branchId;
+  if (!branchId) throw new Error('CurrentBranch 只能用在 @BranchScoped() 的 API');
+  return branchId;
+});

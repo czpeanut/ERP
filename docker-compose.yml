@@ -1,0 +1,48 @@
+# 本機開發與試用：docker compose up --build
+# 啟動後：前端 http://localhost:3000、API http://localhost:3001、API 文件 http://localhost:3001/docs
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: erp
+      POSTGRES_PASSWORD: erp
+      POSTGRES_DB: erp
+    ports: ['5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U erp']
+      interval: 2s
+      retries: 30
+
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: runtime }
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+      API_PORT: '3001'
+      # 開發用登入（x-dev-user-id 標頭）；正式環境務必移除
+      NODE_ENV: development
+      DEV_AUTH: 'true'
+    ports: ['3001:3001']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { NEXT_PUBLIC_API_URL: 'http://localhost:3001' }
+    environment:
+      # 伺服器端元件在容器內呼叫 API；瀏覽器端用建置時的 NEXT_PUBLIC_API_URL
+      API_INTERNAL_URL: http://api:3001
+    ports: ['3000:3000']
+    depends_on: [api]
+
+volumes:
+  pgdata:

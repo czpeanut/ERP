@@ -1,0 +1,185 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/me/branches": {
+      "get": {
+        "operationId": "BranchesController_myBranches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BranchSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "branches"
+        ]
+      }
+    },
+    "/branches/current": {
+      "get": {
+        "operationId": "BranchesController_current",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentBranchDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "branches"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "補習班 ERP API",
+    "description": "分校層級的 API 需帶 x-branch-id 標頭。登入方式於 Phase 1 實作。",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "erp_session"
+      }
+    },
+    "schemas": {
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "database": {
+            "type": "string",
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status",
+          "database"
+        ]
+      },
+      "BranchSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "TPE-01"
+          },
+          "name": {
+            "type": "string",
+            "example": "台北總校"
+          },
+          "county": {
+            "type": "string",
+            "example": "臺北市"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "county"
+        ]
+      },
+      "CurrentBranchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "TPE-01"
+          },
+          "name": {
+            "type": "string",
+            "example": "台北總校"
+          },
+          "county": {
+            "type": "string",
+            "example": "臺北市"
+          },
+          "travelBufferMinutes": {
+            "type": "number",
+            "example": 30,
+            "description": "老師跨分校上課的交通緩衝分鐘數"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "county",
+          "travelBufferMinutes"
+        ]
+      }
+    }
+  }
+}
