@@ -62,8 +62,20 @@ export default tseslint.config(
                 '跨模組請 import 該模組根目錄匯出的 service（例如 ../billing/billing.service），不要 import 內部檔案',
             },
           ],
+          paths: [
+            {
+              name: '@nestjs/event-emitter',
+              message:
+                '請用 common/events 的 DomainEventBus 與 @OnDomainEvent（@OnEvent 預設會吞掉錯誤，交易不會回復）',
+            },
+          ],
         },
       ],
     },
+  },
+  {
+    // 只有 common/events 可以直接使用 @nestjs/event-emitter
+    files: ['apps/api/src/common/events/**/*.ts'],
+    rules: { 'no-restricted-imports': 'off' },
   },
 );

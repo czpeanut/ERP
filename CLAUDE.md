@@ -1,7 +1,7 @@
 # 補習班 ERP：Agent 協作規範
 
 所有參與開發的 Agent（以及人類開發者）開始工作前都要讀這份文件。
-完整的需求與分工見 [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)，資料模型說明見 [docs/schema.md](docs/schema.md)。
+完整的需求與分工見 [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md)，資料模型與模組間事件見 [docs/schema.md](docs/schema.md)，API 的路由、分頁、錯誤格式見 [docs/api-conventions.md](docs/api-conventions.md)。
 
 ## 你是哪個 Agent
 
@@ -29,6 +29,7 @@
   pnpm openapi && pnpm --filter @erp/web api-types
   ```
   CI 會檢查 `apps/api/openapi.json` 與 `apps/web/src/api/schema.d.ts` 是否為最新。
+- **模組間事件**：模組需要通知其他模組時（例如報名後產生帳單），用 `DomainEventBus.publish(tx, ...)` 發出、`@OnDomainEvent(...)` 訂閱，事件在發出者的交易內同步處理。事件清單只有 A0 能改。不要直接用 `@OnEvent`。
 - **跨模組呼叫**：只能 import 對方模組根目錄匯出的 service（例如 `../billing/billing.service`），不可 import 對方的內部檔案，也不可直接查詢對方負責的資料表。ESLint 會擋下部分違規。
 
 ## 不可違反的規則
@@ -43,6 +44,12 @@
 - 分校層級的 handler 一律用 `@CurrentBranch()` 取得分校 ID，**所有查詢都要用它過濾**。不要從 request body 或 query 拿分校 ID。
 - 不要在模組裡自己判斷「使用者能不能進入這個分校」，這只在 `apps/api/src/common/auth/access.guard.ts` 實作一次。
 - 範例：`apps/api/src/core/branches/branches.controller.ts`。
+
+### 錯誤
+
+- 資料庫約束造成的錯誤（時段重疊、帳務修改、重複值⋯）由全域 filter 轉成標準錯誤回應，**不用自己 catch**。
+- 業務規則錯誤丟 Nest 的 HttpException，body 帶 `@erp/shared` 的 `ErrorCode`：`throw new ConflictException({ code: ErrorCode.CONFLICT, message: '班級已額滿' })`。
+- 錯誤訊息用繁體中文、寫給使用者看。
 
 ### 金額
 
