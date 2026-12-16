@@ -78,3 +78,45 @@ jobs:
           docker build -f apps/api/Dockerfile --target runtime -t erp-api .
           docker build -f apps/api/Dockerfile --target migrate -t erp-migrate .
           docker build -f apps/web/Dockerfile -t erp-web .
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: check
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      # 測試資料工廠直接寫入 docker compose 的資料庫
+      DATABASE_URL: postgresql://erp:erp@localhost:5432/erp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: 建置共用套件（shared、db）
+        run: pnpm build:packages
+
+      - name: 以 docker compose 啟動全系統（db、migrate、api、web）
+        run: docker compose up -d --build
+
+      - name: 安裝 Playwright 瀏覽器
+        run: pnpm --filter @erp/e2e exec playwright install --with-deps chromium
+
+      - name: E2E 測試
+        run: pnpm --filter @erp/e2e e2e --trace off
+
+      - name: 失敗時輸出服務 log
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: 上傳測試報告
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
