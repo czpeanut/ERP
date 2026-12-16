@@ -94,6 +94,25 @@ User ─ UserBranchRole（User × Branch × Role）
 - 課堂是否落在老師可授課時段內
 - 學生同時段重複報名
 
+## 模組間事件
+
+定義在 [`apps/api/src/common/events/domain-events.ts`](../apps/api/src/common/events/domain-events.ts)（擁有者：A0）。
+
+**交易語意**：事件在發出者的資料庫交易內**同步**處理。
+
+- 發出：`await bus.publish(tx, 'enrollment.created', payload)`，`tx` 是目前的 Prisma 交易。
+- 訂閱：`@OnDomainEvent('enrollment.created') async handle(event: DomainEvent<'enrollment.created'>)`，寫入一律用 `event.tx`。
+- 任何訂閱者丟出錯誤 → `publish` 丟出同一個錯誤 → 整個交易回復（發出者的寫入也不保留）。報名成功就一定有帳單，不會有一半成功的狀態。
+- 訂閱者不可做外部 I/O（寄信、呼叫外部 API）；這類工作之後以佇列另外處理。
+- 不要直接用 `@OnEvent`：它預設會吞掉錯誤，交易不會回復。ESLint 會擋下 `@nestjs/event-emitter` 的直接使用。
+
+| 事件                   | 發出者                  | 訂閱者                           | 內容                                                                                 |
+| ---------------------- | ----------------------- | -------------------------------- | ------------------------------------------------------------------------------------ |
+| `enrollment.created`   | A3 報名                 | A1：依預設收費方案產生帳單       | `enrollmentId`、`studentId`、`classId`、`branchId`、`startSessionSeq`、`actorUserId` |
+| `enrollment.withdrawn` | A3 退班                 | Phase 2：A1 計算退費             | `enrollmentId`、`studentId`、`classId`、`branchId`、`withdrawnAt`、`actorUserId`     |
+| `session.cancelled`    | A2 取消課堂             | Phase 2：補課需求；Phase 3：通知 | `sessionId`、`classId`、`branchId`、`seq`、`reason`、`actorUserId`                   |
+| `session.rescheduled`  | A2 改期／換老師／換教室 | Phase 3：通知                    | `sessionId`、`classId`、`branchId`、`previous`、`current`、`actorUserId`             |
+
 ## 資料轉移
 
 - `ImportBatch`：每次匯入一筆，記錄來源檔的 SHA-256、成功與失敗筆數、錯誤清單。

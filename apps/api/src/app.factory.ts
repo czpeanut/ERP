@@ -2,6 +2,7 @@ import type { INestApplication, LogLevel } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { ErrorResponseDto } from './common/http/error-response.dto';
 
 export async function createApp(
   logger: LogLevel[] | false = ['error', 'warn', 'log'],
@@ -19,5 +20,5 @@ export function buildOpenApi(app: INestApplication): OpenAPIObject {
     .setDescription('分校層級的 API 需帶 x-branch-id 標頭。登入方式於 Phase 1 實作。')
     .addSecurity('session', { type: 'apiKey', in: 'cookie', name: 'erp_session' })
     .build();
-  return SwaggerModule.createDocument(app, config);
+  return SwaggerModule.createDocument(app, config, { extraModels: [ErrorResponseDto] });
 }

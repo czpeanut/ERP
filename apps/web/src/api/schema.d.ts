@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/branches": {
         parameters: {
             query?: never;
@@ -61,6 +77,29 @@ export interface components {
             status: string;
             /** @example ok */
             database: string;
+        };
+        /** @enum {string} */
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "SESSION_CONFLICT" | "CONFLICT" | "DUPLICATE" | "LEDGER_IMMUTABLE" | "DAY_CLOSED" | "CONSTRAINT_VIOLATION" | "INTERNAL";
+        ErrorResponseDto: {
+            /** @example 409 */
+            statusCode: number;
+            /** @example SESSION_CONFLICT */
+            code: components["schemas"]["ErrorCode"];
+            /** @example 老師在這個時段已有其他課程 */
+            message: string;
+            /**
+             * @example {
+             *       "constraint": "sessions_teacher_no_overlap"
+             *     }
+             */
+            details?: {
+                [key: string]: unknown;
+            };
+        };
+        PageMetaDto: {
+            total: number;
+            page: number;
+            pageSize: number;
         };
         BranchSummaryDto: {
             id: string;
@@ -111,6 +150,52 @@ export interface operations {
                     "application/json": components["schemas"]["HealthDto"];
                 };
             };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchesController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description 依代碼或名稱搜尋 */
+                q?: string;
+                /** @description 只列出啟用中的分校（預設 true） */
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["BranchSummaryDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
         };
     };
     BranchesController_myBranches: {
@@ -128,6 +213,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BranchSummaryDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
         };
@@ -150,6 +244,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentBranchDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
         };

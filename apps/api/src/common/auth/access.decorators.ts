@@ -4,9 +4,17 @@ import {
   ExecutionContext,
   SetMetadata,
 } from '@nestjs/common';
-import { ApiHeader, ApiSecurity } from '@nestjs/swagger';
+import { ApiDefaultResponse, ApiHeader, ApiSecurity } from '@nestjs/swagger';
 import { BRANCH_HEADER, type Role } from '@erp/shared';
+import { ErrorResponseDto } from '../http/error-response.dto';
 import type { AuthUser } from './auth-user';
+
+/** 每個 API 的 OpenAPI 都宣告錯誤回應格式。 */
+const ApiErrors = () =>
+  ApiDefaultResponse({
+    type: ErrorResponseDto,
+    description: '錯誤（格式見 docs/api-conventions.md）',
+  });
 
 /**
  * 每個 API 都必須宣告存取方式，否則應用程式啟動時直接失敗（見 AccessDeclarationCheck）。
@@ -21,13 +29,15 @@ export type AccessRule =
   | { kind: 'branch'; roles: Role[] };
 
 /** 不需登入，例如健康檢查。 */
-export const Public = () => SetMetadata(ACCESS_KEY, { kind: 'public' } satisfies AccessRule);
+export const Public = () =>
+  applyDecorators(SetMetadata(ACCESS_KEY, { kind: 'public' } satisfies AccessRule), ApiErrors());
 
 /** 需登入，但不限分校，例如「我可以進入哪些分校」。 */
 export const Authenticated = () =>
   applyDecorators(
     SetMetadata(ACCESS_KEY, { kind: 'authenticated' } satisfies AccessRule),
     ApiSecurity('session'),
+    ApiErrors(),
   );
 
 /** 只有總部管理者可用，例如跨分校報表、新增分校。 */
@@ -35,6 +45,7 @@ export const HqOnly = () =>
   applyDecorators(
     SetMetadata(ACCESS_KEY, { kind: 'hq' } satisfies AccessRule),
     ApiSecurity('session'),
+    ApiErrors(),
   );
 
 /**
@@ -46,6 +57,7 @@ export const BranchScoped = (...roles: Role[]) =>
   applyDecorators(
     SetMetadata(ACCESS_KEY, { kind: 'branch', roles } satisfies AccessRule),
     ApiSecurity('session'),
+    ApiErrors(),
     ApiHeader({ name: BRANCH_HEADER, required: true, description: '目前操作的分校 ID' }),
   );
 
