@@ -29,7 +29,7 @@ export interface paths {
         };
         get: operations["BranchesController_list"];
         put?: never;
-        post?: never;
+        post: operations["BranchesController_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -66,6 +66,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/branches/current/setting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["BranchesController_updateSetting"];
+        trace?: never;
+    };
+    "/branches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchesController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["BranchesController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["BranchesController_update"];
         trace?: never;
     };
     "/courses": {
@@ -283,6 +315,73 @@ export interface components {
              * @example 30
              */
             travelBufferMinutes: number;
+            /**
+             * @description 帳單預設繳費期限（天）
+             * @example 7
+             */
+            invoiceDueDays: number;
+        };
+        UpdateBranchSettingDto: {
+            /** @example 30 */
+            travelBufferMinutes?: number;
+            /** @example 7 */
+            invoiceDueDays?: number;
+        };
+        BranchSettingDto: {
+            /**
+             * @description 老師同一天跨分校上課，兩堂之間至少間隔的分鐘數
+             * @example 30
+             */
+            travelBufferMinutes: number;
+            /**
+             * @description 帳單預設繳費期限（天）
+             * @example 7
+             */
+            invoiceDueDays: number;
+        };
+        CreateBranchDto: {
+            /**
+             * @description 分校代碼，全公司唯一，也是收據字軌前綴；建立後不可修改。大寫英數字與 -
+             * @example TPE-01
+             */
+            code: string;
+            /** @example 台北總校 */
+            name: string;
+            /**
+             * @description 所在縣市，決定預設退費規則
+             * @example 臺北市
+             */
+            county: string;
+            address?: string | null;
+            phone?: string | null;
+            /** @description 省略的設定使用預設值 */
+            setting?: components["schemas"]["UpdateBranchSettingDto"];
+        };
+        BranchDto: {
+            id: string;
+            /** @example TPE-01 */
+            code: string;
+            /** @example 台北總校 */
+            name: string;
+            /** @example 臺北市 */
+            county: string;
+            address: string | null;
+            phone: string | null;
+            active: boolean;
+            setting: components["schemas"]["BranchSettingDto"];
+        };
+        UpdateBranchDto: {
+            /** @example 台北總校 */
+            name?: string;
+            /**
+             * @description 所在縣市，決定預設退費規則
+             * @example 臺北市
+             */
+            county?: string;
+            address?: string | null;
+            phone?: string | null;
+            /** @description 停用後無法再被選為操作分校 */
+            active?: boolean;
         };
         CourseDto: {
             id: string;
@@ -547,6 +646,38 @@ export interface operations {
             };
         };
     };
+    BranchesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBranchDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     BranchesController_myBranches: {
         parameters: {
             query?: never;
@@ -593,6 +724,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CurrentBranchDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchesController_updateSetting: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBranchSettingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchSettingDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBranchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

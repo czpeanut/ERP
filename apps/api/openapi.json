@@ -124,6 +124,50 @@
         "tags": [
           "branches"
         ]
+      },
+      "post": {
+        "operationId": "BranchesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBranchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "branches"
+        ]
       }
     },
     "/me/branches": {
@@ -186,6 +230,203 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CurrentBranchDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "branches"
+        ]
+      }
+    },
+    "/branches/current/setting": {
+      "patch": {
+        "operationId": "BranchesController_updateSetting",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBranchSettingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchSettingDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "branches"
+        ]
+      }
+    },
+    "/branches/{id}": {
+      "get": {
+        "operationId": "BranchesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "branches"
+        ]
+      },
+      "patch": {
+        "operationId": "BranchesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBranchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "branches"
+        ]
+      },
+      "delete": {
+        "operationId": "BranchesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchDto"
                 }
               }
             }
@@ -1694,6 +1935,11 @@
             "type": "number",
             "example": 30,
             "description": "老師跨分校上課的交通緩衝分鐘數"
+          },
+          "invoiceDueDays": {
+            "type": "number",
+            "example": 7,
+            "description": "帳單預設繳費期限（天）"
           }
         },
         "required": [
@@ -1701,8 +1947,155 @@
           "code",
           "name",
           "county",
-          "travelBufferMinutes"
+          "travelBufferMinutes",
+          "invoiceDueDays"
         ]
+      },
+      "UpdateBranchSettingDto": {
+        "type": "object",
+        "properties": {
+          "travelBufferMinutes": {
+            "type": "number",
+            "example": 30,
+            "minimum": 0,
+            "maximum": 240
+          },
+          "invoiceDueDays": {
+            "type": "number",
+            "example": 7,
+            "minimum": 0,
+            "maximum": 365
+          }
+        }
+      },
+      "BranchSettingDto": {
+        "type": "object",
+        "properties": {
+          "travelBufferMinutes": {
+            "type": "number",
+            "example": 30,
+            "description": "老師同一天跨分校上課，兩堂之間至少間隔的分鐘數"
+          },
+          "invoiceDueDays": {
+            "type": "number",
+            "example": 7,
+            "description": "帳單預設繳費期限（天）"
+          }
+        },
+        "required": [
+          "travelBufferMinutes",
+          "invoiceDueDays"
+        ]
+      },
+      "CreateBranchDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "TPE-01",
+            "description": "分校代碼，全公司唯一，也是收據字軌前綴；建立後不可修改。大寫英數字與 -"
+          },
+          "name": {
+            "type": "string",
+            "example": "台北總校"
+          },
+          "county": {
+            "type": "string",
+            "example": "臺北市",
+            "description": "所在縣市，決定預設退費規則"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "setting": {
+            "description": "省略的設定使用預設值",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateBranchSettingDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "county"
+        ]
+      },
+      "BranchDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "TPE-01"
+          },
+          "name": {
+            "type": "string",
+            "example": "台北總校"
+          },
+          "county": {
+            "type": "string",
+            "example": "臺北市"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "setting": {
+            "$ref": "#/components/schemas/BranchSettingDto"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "county",
+          "address",
+          "phone",
+          "active",
+          "setting"
+        ]
+      },
+      "UpdateBranchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "台北總校"
+          },
+          "county": {
+            "type": "string",
+            "example": "臺北市",
+            "description": "所在縣市，決定預設退費規則"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean",
+            "description": "停用後無法再被選為操作分校"
+          }
+        }
       },
       "CourseDto": {
         "type": "object",

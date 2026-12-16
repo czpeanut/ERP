@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from './audit/audit.module';
 import { BranchesController } from './branches/branches.controller';
+import { BranchesService } from './branches/branches.service';
 import { ClassesController } from './classes/classes.controller';
 import { ClassesService } from './classes/classes.service';
 import { ClassroomsController } from './classrooms/classrooms.controller';
@@ -15,7 +16,7 @@ import { CoursesService } from './courses/courses.service';
 @Module({
   imports: [AuditModule],
   controllers: [BranchesController, CoursesController, ClassroomsController, ClassesController],
-  providers: [CoursesService, ClassroomsService, ClassesService],
+  providers: [BranchesService, CoursesService, ClassroomsService, ClassesService],
   exports: [ClassesService],
 })
 export class CoreModule {}
