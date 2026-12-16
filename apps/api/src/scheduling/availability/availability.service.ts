@@ -261,16 +261,21 @@ export class AvailabilityService {
    * 老師在 [from, to]（台北日期，含兩端）之間的實際可授課時段。
    * 排課衝突檢查也用這個方法判斷課堂是否超出可授課時段。
    */
-  async getSlots(teacherId: string, from: string, to: string): Promise<AvailabilitySlot[]> {
+  async getSlots(
+    teacherId: string,
+    from: string,
+    to: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<AvailabilitySlot[]> {
     const [rules, exceptions] = await Promise.all([
-      this.prisma.teacherAvailability.findMany({
+      db.teacherAvailability.findMany({
         where: {
           teacherId,
           effectiveFrom: { lte: dateOnly(to) },
           OR: [{ effectiveTo: null }, { effectiveTo: { gte: dateOnly(from) } }],
         },
       }),
-      this.prisma.teacherAvailabilityException.findMany({
+      db.teacherAvailabilityException.findMany({
         where: {
           teacherId,
           endsAt: { gt: taipeiMinuteToUtc(from, 0) },

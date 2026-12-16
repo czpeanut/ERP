@@ -3791,6 +3791,62 @@
           "teacher-availability"
         ]
       }
+    },
+    "/scheduling/check": {
+      "post": {
+        "operationId": "ConflictsController_check",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConflictCheckRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictCheckResultDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "scheduling"
+        ]
+      }
     }
   },
   "info": {
@@ -5407,6 +5463,168 @@
           "kind",
           "startsAt",
           "endsAt"
+        ]
+      },
+      "CandidateSessionDto": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "description": "班級（必須屬於目前分校）"
+          },
+          "teacherId": {
+            "type": "string"
+          },
+          "classroomId": {
+            "type": "string",
+            "nullable": true,
+            "description": "教室；null 表示不指定"
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "2027-03-02T11:00:00.000Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2027-03-02T13:00:00.000Z"
+          }
+        },
+        "required": [
+          "classId",
+          "teacherId",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "ConflictCheckRequestDto": {
+        "type": "object",
+        "properties": {
+          "candidates": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateSessionDto"
+            }
+          },
+          "excludeSessionIds": {
+            "description": "不列入比對的既有課堂（改期、換老師時填原課堂 ID，避免和自己衝突）",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "candidates"
+        ]
+      },
+      "ConflictingSlotDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SESSION",
+              "CANDIDATE"
+            ]
+          },
+          "sessionId": {
+            "type": "string",
+            "nullable": true,
+            "description": "既有課堂 ID；其他分校的課堂只顯示為忙碌，不提供 ID（總部除外）"
+          },
+          "candidateIndex": {
+            "type": "number",
+            "nullable": true,
+            "description": "同一批的候選課堂位置"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string",
+            "nullable": true,
+            "description": "其他分校的課堂不提供（總部除外）"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sessionId",
+          "candidateIndex",
+          "branchId",
+          "classId",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "ConflictDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "TEACHER_OVERLAP",
+              "CLASSROOM_OVERLAP",
+              "TRAVEL_BUFFER",
+              "OUTSIDE_AVAILABILITY",
+              "STUDENT_OVERLAP"
+            ],
+            "description": "TEACHER_OVERLAP 老師時段重疊；CLASSROOM_OVERLAP 教室時段重疊；TRAVEL_BUFFER 跨分校交通緩衝不足；OUTSIDE_AVAILABILITY 超出老師可授課時段；STUDENT_OVERLAP 學生同時段有其他課"
+          },
+          "candidateIndex": {
+            "type": "number",
+            "description": "衝突的候選課堂在 candidates 中的位置（0 起算）"
+          },
+          "message": {
+            "type": "string",
+            "example": "老師在這個時段已有其他課程"
+          },
+          "conflictingWith": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConflictingSlotDto"
+              }
+            ]
+          },
+          "bufferMinutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "交通緩衝不足時要求的分鐘數"
+          }
+        },
+        "required": [
+          "type",
+          "candidateIndex",
+          "message",
+          "conflictingWith",
+          "bufferMinutes"
+        ]
+      },
+      "ConflictCheckResultDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "沒有任何衝突"
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConflictDto"
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "conflicts"
         ]
       }
     }

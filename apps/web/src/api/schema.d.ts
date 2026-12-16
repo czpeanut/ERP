@@ -548,6 +548,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/scheduling/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConflictsController_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1178,6 +1194,54 @@ export interface components {
             endsAt: string;
             /** @example 研習 */
             reason?: string;
+        };
+        CandidateSessionDto: {
+            /** @description 班級（必須屬於目前分校） */
+            classId: string;
+            teacherId: string;
+            /** @description 教室；null 表示不指定 */
+            classroomId?: string | null;
+            /** @example 2027-03-02T11:00:00.000Z */
+            startsAt: string;
+            /** @example 2027-03-02T13:00:00.000Z */
+            endsAt: string;
+        };
+        ConflictCheckRequestDto: {
+            candidates: components["schemas"]["CandidateSessionDto"][];
+            /** @description 不列入比對的既有課堂（改期、換老師時填原課堂 ID，避免和自己衝突） */
+            excludeSessionIds?: string[];
+        };
+        ConflictingSlotDto: {
+            /** @enum {string} */
+            kind: "SESSION" | "CANDIDATE";
+            /** @description 既有課堂 ID；其他分校的課堂只顯示為忙碌，不提供 ID（總部除外） */
+            sessionId: string | null;
+            /** @description 同一批的候選課堂位置 */
+            candidateIndex: number | null;
+            branchId: string;
+            /** @description 其他分校的課堂不提供（總部除外） */
+            classId: string | null;
+            startsAt: string;
+            endsAt: string;
+        };
+        ConflictDto: {
+            /**
+             * @description TEACHER_OVERLAP 老師時段重疊；CLASSROOM_OVERLAP 教室時段重疊；TRAVEL_BUFFER 跨分校交通緩衝不足；OUTSIDE_AVAILABILITY 超出老師可授課時段；STUDENT_OVERLAP 學生同時段有其他課
+             * @enum {string}
+             */
+            type: "TEACHER_OVERLAP" | "CLASSROOM_OVERLAP" | "TRAVEL_BUFFER" | "OUTSIDE_AVAILABILITY" | "STUDENT_OVERLAP";
+            /** @description 衝突的候選課堂在 candidates 中的位置（0 起算） */
+            candidateIndex: number;
+            /** @example 老師在這個時段已有其他課程 */
+            message: string;
+            conflictingWith: components["schemas"]["ConflictingSlotDto"] | null;
+            /** @description 交通緩衝不足時要求的分鐘數 */
+            bufferMinutes: number | null;
+        };
+        ConflictCheckResultDto: {
+            /** @description 沒有任何衝突 */
+            ok: boolean;
+            conflicts: components["schemas"]["ConflictDto"][];
         };
     };
     responses: never;
@@ -3215,6 +3279,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ConflictsController_check: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConflictCheckRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConflictCheckResultDto"];
+                };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
             default: {
