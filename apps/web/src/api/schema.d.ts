@@ -564,6 +564,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HolidaysController_list"];
+        put?: never;
+        post: operations["HolidaysController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/holidays/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["HolidaysController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ClassSchedulesController_list"];
+        put?: never;
+        post: operations["ClassSchedulesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ClassSchedulesController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["ClassSchedulesController_update"];
+        trace?: never;
+    };
+    "/classes/{classId}/sessions/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SessionsController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["SessionsController_update"];
+        trace?: never;
+    };
+    "/sessions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SessionsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1242,6 +1354,126 @@ export interface components {
             /** @description 沒有任何衝突 */
             ok: boolean;
             conflicts: components["schemas"]["ConflictDto"][];
+        };
+        HolidayDto: {
+            id: string;
+            /** @example 2027-04-05 */
+            date: string;
+            /** @example 清明節 */
+            name: string;
+            /** @description null 表示所有分校停課（總部設定） */
+            branchId: string | null;
+        };
+        CreateHolidayDto: {
+            /** @example 2027-04-05 */
+            date: string;
+            /** @example 清明節 */
+            name: string;
+            /** @description true：所有分校停課（只限總部）；false 或省略：只有目前分校（x-branch-id）停課 */
+            allBranches?: boolean;
+        };
+        ClassScheduleDto: {
+            id: string;
+            classId: string;
+            /** @description 0 = 星期日 … 6 = 星期六（台北時間） */
+            weekday: number;
+            /**
+             * @description 台北時間午夜起算的分鐘數
+             * @example 1140
+             */
+            startMinute: number;
+            /** @example 1260 */
+            endMinute: number;
+            teacherId: string;
+            classroomId: string | null;
+            /** @example 2027-02-16 */
+            effectiveFrom: string;
+            effectiveTo: string | null;
+        };
+        CreateClassScheduleDto: {
+            weekday: number;
+            /** @example 1140 */
+            startMinute: number;
+            /** @example 1260 */
+            endMinute: number;
+            teacherId: string;
+            classroomId?: string | null;
+            /** @example 2027-02-16 */
+            effectiveFrom: string;
+            effectiveTo?: string | null;
+        };
+        UpdateClassScheduleDto: {
+            weekday?: number;
+            startMinute?: number;
+            endMinute?: number;
+            teacherId?: string;
+            /** @description 傳 null 表示不指定教室 */
+            classroomId?: string | null;
+            effectiveFrom?: string;
+            /** @description 傳 null 表示無結束日 */
+            effectiveTo?: string | null;
+        };
+        GenerateSessionsDto: {
+            /** @description true：只預覽展開結果與衝突，不寫入 */
+            dryRun?: boolean;
+        };
+        PlannedSessionDto: {
+            /** @description 預覽時為 null */
+            id: string | null;
+            seq: number;
+            /**
+             * @description 台北日期
+             * @example 2027-03-02
+             */
+            date: string;
+            startsAt: string;
+            endsAt: string;
+            teacherId: string;
+            classroomId: string | null;
+        };
+        GenerateSessionsResultDto: {
+            /** @description 是否已寫入（預覽或有衝突時為 false） */
+            created: boolean;
+            sessions: components["schemas"]["PlannedSessionDto"][];
+            /** @description 衝突清單；candidateIndex 對應 sessions 的位置 */
+            conflicts: components["schemas"]["ConflictDto"][];
+        };
+        UpdateSessionDto: {
+            /**
+             * @description 改期：新的開始時間
+             * @example 2027-03-04T11:00:00.000Z
+             */
+            startsAt?: string;
+            /**
+             * @description 改期：新的結束時間
+             * @example 2027-03-04T13:00:00.000Z
+             */
+            endsAt?: string;
+            /** @description 換老師 */
+            teacherId?: string;
+            /** @description 換教室；null 表示不指定 */
+            classroomId?: string | null;
+        };
+        SessionDto: {
+            id: string;
+            classId: string;
+            branchId: string;
+            /** @description 第幾堂（1 起算） */
+            seq: number;
+            teacherId: string;
+            classroomId: string | null;
+            /** @example 2027-03-02T11:00:00.000Z */
+            startsAt: string;
+            /** @example 2027-03-02T13:00:00.000Z */
+            endsAt: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "COMPLETED" | "CANCELLED";
+            isMakeup: boolean;
+            cancelReason: string | null;
+        };
+        CancelSessionDto: {
+            /** @example 颱風停課 */
+            reason: string;
         };
     };
     responses: never;
@@ -3313,6 +3545,359 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConflictCheckResultDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    HolidaysController_list: {
+        parameters: {
+            query: {
+                /** @description 台北日期（含） */
+                from: string;
+                /** @description 台北日期（含） */
+                to: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    HolidaysController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHolidayDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    HolidaysController_remove: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClassSchedulesController_list: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassScheduleDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClassSchedulesController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateClassScheduleDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassScheduleDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClassSchedulesController_remove: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClassSchedulesController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateClassScheduleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassScheduleDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SessionsController_generate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateSessionsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerateSessionsResultDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SessionsController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    SessionsController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
