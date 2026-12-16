@@ -1,0 +1,55 @@
+name: 開發任務
+description: 指派給某個 Agent 的開發任務
+title: '[P?][A?] '
+labels: ['task']
+body:
+  - type: dropdown
+    id: agent
+    attributes:
+      label: 負責的 Agent
+      options:
+        - A0 架構／整合
+        - A1 帳務後端
+        - A2 排課後端
+        - A3 基礎後端
+        - A4 前端
+        - A5 測試
+        - A7 資料轉移
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: 階段
+      options: ['Phase 0', 'Phase 1', 'Phase 2', 'Phase 3', 'Phase 4']
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 要做什麼
+      description: 功能說明，以及對應 docs/DEVELOPMENT_PLAN.md 的哪一節
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 驗收條件
+      description: 可以被測試驗證的條件，一行一條
+      placeholder: |
+        - [ ] 行政人員可以為學生建立帳單
+        - [ ] 其他分校的行政人員看不到這張帳單
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: 相依任務
+      description: 需要先完成的 Issue（例如 #12）；沒有就寫「無」
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: 會用到的資料表與 API
+      description: 若需要新增或修改資料表、共用型別，請另開「契約變更」Issue 給 A0
