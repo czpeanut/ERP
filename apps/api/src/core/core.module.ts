@@ -17,6 +17,8 @@ import { GuardiansController } from './guardians/guardians.controller';
 import { GuardiansService } from './guardians/guardians.service';
 import { StudentsController } from './students/students.controller';
 import { StudentsService } from './students/students.service';
+import { BranchUsersController, MeController, UsersController } from './users/users.controller';
+import { UsersService } from './users/users.service';
 
 /**
  * 基礎模組（擁有者：A3）：帳號權限、分校、學生、班級、報名、出缺勤、稽核。
@@ -33,6 +35,9 @@ import { StudentsService } from './students/students.service';
     StudentsController,
     GuardiansController,
     EnrollmentsController,
+    UsersController,
+    BranchUsersController,
+    MeController,
   ],
   providers: [
     AuthService,
@@ -44,6 +49,7 @@ import { StudentsService } from './students/students.service';
     StudentsService,
     GuardiansService,
     EnrollmentsService,
+    UsersService,
   ],
   exports: [ClassesService, StudentsService],
 })
