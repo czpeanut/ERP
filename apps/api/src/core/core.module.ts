@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from './audit/audit.module';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { SessionsService } from './auth/sessions.service';
 import { BranchesController } from './branches/branches.controller';
 import { BranchesService } from './branches/branches.service';
 import { ClassesController } from './classes/classes.controller';
@@ -22,6 +25,7 @@ import { StudentsService } from './students/students.service';
 @Module({
   imports: [AuditModule],
   controllers: [
+    AuthController,
     BranchesController,
     CoursesController,
     ClassroomsController,
@@ -31,6 +35,8 @@ import { StudentsService } from './students/students.service';
     EnrollmentsController,
   ],
   providers: [
+    AuthService,
+    SessionsService,
     BranchesService,
     CoursesService,
     ClassroomsService,
