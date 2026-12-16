@@ -7,7 +7,7 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPrismaClient } from '@erp/db';
 import { PrismaModule } from '../../prisma/prisma.module';
-import { SessionQueriesModule, SessionQueriesService } from '../sessions.service';
+import { SessionQueriesModule, SessionQueriesService } from '../session-query.service';
 
 const prisma = createPrismaClient();
 const tag = `a2q${Date.now()}`;

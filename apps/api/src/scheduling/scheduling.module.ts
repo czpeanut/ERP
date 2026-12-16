@@ -8,7 +8,7 @@ import { ConflictCheckService } from './conflicts/conflict-check.service';
 import { ConflictsController } from './conflicts/conflicts.controller';
 import { HolidaysController } from './holidays/holidays.controller';
 import { HolidaysService } from './holidays/holidays.service';
-import { SessionQueriesModule } from './session-queries/session-queries.service';
+import { SessionQueriesModule } from './session-query/session-query.service';
 import { SessionsController } from './sessions/sessions.controller';
 import { SessionsService } from './sessions/sessions.service';
 import { TeachersController } from './teachers/teachers.controller';
