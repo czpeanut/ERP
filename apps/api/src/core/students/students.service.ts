@@ -266,6 +266,8 @@ export class StudentsService {
     guardianId: string,
     dto: LinkGuardianDto,
   ) {
+    // 鎖住學生，同一位學生的家長關係依序變更，並行設定主要聯絡人時不會出現兩位
+    await tx.$queryRaw`SELECT id FROM students WHERE id = ${studentId} FOR UPDATE`;
     const key = { studentId_guardianId: { studentId, guardianId } };
     const before = await tx.studentGuardian.findUnique({ where: key });
     // 主要聯絡人只有一位：設定新的主要聯絡人時，取消其他家長的
@@ -297,7 +299,9 @@ export class StudentsService {
 
   /** 學生本人或家長的電話部分符合（只比對數字）。 */
   private async idsByPhone(phone: string): Promise<string[]> {
-    const pattern = `%${phoneDigits(phone)}%`;
+    const digits = phoneDigits(phone);
+    if (digits.length === 0) return []; // 沒有數字時不可變成 LIKE '%%' 比對全部
+    const pattern = `%${digits}%`;
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT s.id FROM students s
       WHERE ${Prisma.raw(PHONE_DIGITS_SQL('s.phone'))} LIKE ${pattern}

@@ -97,6 +97,7 @@ export class GuardiansService {
   /** 電話（只比對數字、部分符合）對應的家長 ID。 */
   async idsByPhone(phone: string): Promise<string[]> {
     const digits = phoneDigits(phone);
+    if (digits.length === 0) return []; // 沒有數字時不可變成 LIKE '%%' 比對全部
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM guardians
       WHERE ${Prisma.raw(PHONE_DIGITS_SQL('phone'))} LIKE ${`%${digits}%`}`;
