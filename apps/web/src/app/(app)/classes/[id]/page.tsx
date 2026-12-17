@@ -34,6 +34,7 @@ import { ENROLLMENT_STATUS_LABELS } from '@/lib/labels';
 import { useApiMutation } from '@/lib/use-api-mutation';
 import { useListParams } from '@/lib/use-list-params';
 import { ClassFormDialog } from '../class-form-dialog';
+import { ClassScheduleSection } from './class-schedule-section';
 import { EnrollDialog } from './enroll-dialog';
 import { WithdrawDialog } from './withdraw-dialog';
 
@@ -176,6 +177,8 @@ export default function ClassDetailPage() {
           </dl>
         </CardContent>
       </Card>
+
+      <ClassScheduleSection klass={klass} canEdit={canEdit} />
 
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">學生名單</h2>

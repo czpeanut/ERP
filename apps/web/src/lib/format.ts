@@ -48,3 +48,8 @@ const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'] as const;
 export function formatWeekday(weekday: number): string {
   return `星期${WEEKDAYS[weekday] ?? '?'}`;
 }
+
+/** 0 → "日"、2 → "二" */
+export function formatWeekdayShort(weekday: number): string {
+  return WEEKDAYS[weekday] ?? '?';
+}

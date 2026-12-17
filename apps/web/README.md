@@ -47,6 +47,13 @@ src/
 4. 列表用 `<DataTable>` + `<PaginationBar>`（對應 API 的 `{ items, total, page, pageSize }`）。
 5. 金額用 `formatMoney()`（整數元、千分位），時間點用 `formatDateTime()`（台北時間）。不要用 `parseFloat`。
 
+## 日曆（FullCalendar）
+
+- 一律用 `components/calendar/calendar.tsx` 的 `<Calendar>`（繁體中文、24 小時制、星期一開始）。
+- 日曆時區固定 `UTC`，事件時間用 `lib/calendar-time.ts` 的 `isoToCalendar()` 平移 8 小時成台北牆上時間，
+  拖拉後用 `calendarToIso()` 換回。使用者電腦不在台北時區也會顯示台北時間（台灣沒有日光節約時間）。
+- 每週固定時段（星期幾＋分鐘數）畫在參考週 2023-01-02～08：`weeklySlotToCalendar()` / `calendarToWeeklySlot()`。
+
 ## 登入
 
 `lib/auth/auth-client.ts`，兩種方式都以 `GET /auth/me` 取得使用者與各分校角色：
