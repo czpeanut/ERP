@@ -17,6 +17,7 @@ import {
 } from 'class-validator';
 import { EnrollmentStatus } from '@erp/shared';
 import { PageQueryDto } from '../../common/http/pagination';
+import { PHONE_SEARCH_PATTERN } from '../shared/phone';
 import { IsTaipeiDate } from '../../common/http/validators';
 import { PHONE_PATTERN } from '../guardians/guardians.dto';
 
@@ -199,7 +200,7 @@ export class StudentListQueryDto extends PageQueryDto {
 
   @ApiPropertyOptional({ description: '依學生或家長電話搜尋（忽略 - 與空白，至少 3 碼）' })
   @IsOptional()
-  @Matches(/^[0-9\- ]{3,30}$/, { message: 'phone 至少要有 3 碼數字' })
+  @Matches(PHONE_SEARCH_PATTERN, { message: 'phone 至少要有 3 碼數字' })
   phone?: string;
 
   @ApiPropertyOptional({ description: '只列出啟用中的學生（預設 true）' })

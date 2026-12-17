@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { PageQueryDto } from '../../common/http/pagination';
+import { PHONE_SEARCH_PATTERN } from '../shared/phone';
 
 export const PHONE_PATTERN = /^\+?[0-9][0-9\- ()#]{5,29}$/;
 
@@ -59,6 +60,6 @@ export class GuardianListQueryDto extends PageQueryDto {
 
   @ApiPropertyOptional({ description: '依電話搜尋（忽略 - 與空白，至少 3 碼）' })
   @IsOptional()
-  @Matches(/^[0-9\- ]{3,30}$/, { message: 'phone 至少要有 3 碼數字' })
+  @Matches(PHONE_SEARCH_PATTERN, { message: 'phone 至少要有 3 碼數字' })
   phone?: string;
 }
