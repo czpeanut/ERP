@@ -81,12 +81,14 @@ describe('nextUnheldSessionSeq', () => {
 
   it('第 1 堂開始時間（含）→ 第 1 堂；開始後 → 下一堂', async () => {
     expect(await next(at('2031-03-04', '19:00'))).toBe(1);
-    expect(await next(at('2031-03-04', '19:01'))).toBe(3);
+    expect(await next(at('2031-03-04', '19:01'))).toBe(2);
   });
 
-  it('取消的課堂與補課堂不列入', async () => {
-    // 3/5 之後：第 2 堂已取消、3/12 是補課堂，下一堂是第 3 堂
-    expect(await next(at('2031-03-05'))).toBe(3);
+  it('原定時間還沒到的取消課堂算尚未上（之後會補課）；已過的取消課堂與補課堂不列入', async () => {
+    // 3/5：第 2 堂原定 3/11，已取消、3/12 補課 → 插班生從第 2 堂開始上
+    expect(await next(at('2031-03-05'))).toBe(2);
+    // 3/11 20:00：第 2 堂原定時間已過（補課 3/12 是補課堂，不列入）→ 第 3 堂
+    expect(await next(at('2031-03-11', '20:00'))).toBe(3);
   });
 
   it('全部上完、沒有課堂、或其他分校 → null', async () => {
@@ -99,6 +101,6 @@ describe('nextUnheldSessionSeq', () => {
     const seq = await prisma.$transaction((tx) =>
       service.nextUnheldSessionSeq(ids.tpe, ids.klass, at('2031-03-10'), tx),
     );
-    expect(seq).toBe(3);
+    expect(seq).toBe(2);
   });
 });

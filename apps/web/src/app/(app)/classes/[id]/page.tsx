@@ -36,6 +36,7 @@ import { useListParams } from '@/lib/use-list-params';
 import { ClassFormDialog } from '../class-form-dialog';
 import { ClassScheduleSection } from './class-schedule-section';
 import { EnrollDialog } from './enroll-dialog';
+import { FeePlanSection } from './fee-plan-section';
 import { WithdrawDialog } from './withdraw-dialog';
 
 type Enrollment = components['schemas']['EnrollmentDto'];
@@ -145,8 +146,8 @@ export default function ClassDetailPage() {
               {!closed && (
                 <Button
                   onClick={() => setEnrolling(true)}
-                  disabled={full}
-                  title={full ? '已額滿' : undefined}
+                  disabled={full || klass.status !== 'OPEN'}
+                  title={klass.status !== 'OPEN' ? '開班後才能報名' : full ? '已額滿' : undefined}
                 >
                   <UserPlus className="size-4" />
                   報名
@@ -179,6 +180,8 @@ export default function ClassDetailPage() {
       </Card>
 
       <ClassScheduleSection klass={klass} canEdit={canEdit} />
+
+      <FeePlanSection klass={klass} canEdit={canEdit} />
 
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">學生名單</h2>

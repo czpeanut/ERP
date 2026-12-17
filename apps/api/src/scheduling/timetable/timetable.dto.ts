@@ -49,9 +49,14 @@ export class TimetableEntryDto {
   @ApiProperty({ type: String, nullable: true, description: '忙碌時為 null' }) id!: string | null;
   @ApiProperty() branchId!: string;
   @ApiProperty({ type: String, nullable: true }) classId!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: '2027S-MATH-G7A' })
+  classCode!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: '2027 春季 國一數學 A 班' })
+  className!: string | null;
   @ApiProperty({ type: Number, nullable: true, description: '第幾堂' }) seq!: number | null;
   @ApiProperty({ type: TimetableTeacherDto }) teacher!: TimetableTeacherDto;
   @ApiProperty({ type: String, nullable: true }) classroomId!: string | null;
+  @ApiProperty({ type: String, nullable: true, example: 'A101' }) classroomName!: string | null;
   @ApiProperty({ example: '2027-03-02T11:00:00.000Z' }) startsAt!: string;
   @ApiProperty({ example: '2027-03-02T13:00:00.000Z' }) endsAt!: string;
   @ApiProperty({ enum: SESSION_STATUSES, nullable: true, description: '忙碌時為 null' })

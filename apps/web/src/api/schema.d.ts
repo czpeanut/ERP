@@ -612,6 +612,214 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/classes/{classId}/fee-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeePlansController_list"];
+        put?: never;
+        post: operations["FeePlansController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fee-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FeePlansController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["FeePlansController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["FeePlansController_update"];
+        trace?: never;
+    };
+    "/fee-plans/{id}/set-default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FeePlansController_setDefault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InvoicesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InvoicesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InvoicesController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_list"];
+        put?: never;
+        post: operations["PaymentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_reverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReceiptsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receipts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReceiptsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receipts/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReceiptsController_pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/receipts/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReceiptsController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teachers": {
         parameters: {
             query?: never;
@@ -1394,7 +1602,7 @@ export interface components {
         CreateEnrollmentDto: {
             studentId: string;
             /**
-             * @description 插班：從第幾堂開始上（1 起算，不可超過總堂數）。省略時：開班日前報名為 1；開班日當天或之後報名必須指定。
+             * @description 插班：從第幾堂開始上（1 起算，不可超過總堂數）。省略時為下一堂尚未上的課；還沒排課且未到開班日時為 1。
              * @example 5
              */
             startSessionSeq?: number;
@@ -1491,6 +1699,294 @@ export interface components {
             ip: string | null;
             /** @example 2027-03-02T11:00:00.000Z */
             createdAt: string;
+        };
+        /** @enum {string} */
+        FeeItemKind: "TUITION" | "MATERIAL" | "REGISTRATION" | "OTHER";
+        FeePlanItemDto: {
+            id: string;
+            kind: components["schemas"]["FeeItemKind"];
+            /** @example 學費 */
+            name: string;
+            /**
+             * @description 整期金額（元）
+             * @example 12000
+             */
+            amount: number;
+            /** @description 插班時是否依剩餘堂數比例計算 */
+            prorate: boolean;
+        };
+        FeePlanDto: {
+            id: string;
+            classId: string;
+            /** @example 一般 */
+            name: string;
+            /** @description 報名時自動開帳單使用的方案；每班恰有一個 */
+            isDefault: boolean;
+            /**
+             * @description 各項目金額加總（元）
+             * @example 13500
+             */
+            totalAmount: number;
+            /** @description 已被帳單使用：不可刪除、不可修改項目（可改名稱、設為預設），需要調整請新增方案 */
+            locked: boolean;
+            items: components["schemas"]["FeePlanItemDto"][];
+            createdAt: string;
+        };
+        FeePlanItemInputDto: {
+            kind: components["schemas"]["FeeItemKind"];
+            /** @example 學費 */
+            name: string;
+            /**
+             * @description 整期金額（整數元）
+             * @example 12000
+             */
+            amount: number;
+            /** @description 插班時是否依剩餘堂數比例計算。未指定時：學費（TUITION）為 true，其他為 false */
+            prorate?: boolean;
+        };
+        CreateFeePlanDto: {
+            /** @example 一般 */
+            name: string;
+            /** @description 設為預設方案。班級的第一個方案一律為預設 */
+            isDefault?: boolean;
+            items: components["schemas"]["FeePlanItemInputDto"][];
+        };
+        UpdateFeePlanDto: {
+            /** @example 一般 */
+            name?: string;
+            /** @description 整批替換項目；方案已被帳單使用時不可修改 */
+            items?: components["schemas"]["FeePlanItemInputDto"][];
+        };
+        InvoiceStudentDto: {
+            id: string;
+            /** @example S2027-0001 */
+            code: string;
+            /** @example 王小明 */
+            name: string;
+        };
+        /** @enum {string} */
+        InvoiceStatus: "OPEN" | "PARTIALLY_PAID" | "PAID" | "VOID";
+        InvoiceDto: {
+            id: string;
+            branchId: string;
+            /**
+             * @description 分校內唯一，格式 INV-<年度>-<6 位流水號>
+             * @example INV-2027-000123
+             */
+            number: string;
+            studentId: string;
+            student: components["schemas"]["InvoiceStudentDto"];
+            enrollmentId: string | null;
+            /** @description 開立時間（UTC） */
+            issuedAt: string;
+            /**
+             * @description 繳費期限（台北日期）
+             * @example 2027-03-09
+             */
+            dueDate: string;
+            status: components["schemas"]["InvoiceStatus"];
+            /**
+             * @description 明細加總（元），開立時寫入
+             * @example 8467
+             */
+            totalAmount: number;
+            /**
+             * @description 應收 = totalAmount + 已核准調整（元）
+             * @example 8467
+             */
+            dueAmount: number;
+            /**
+             * @description 已收（沖帳加總，元）
+             * @example 0
+             */
+            paidAmount: number;
+            /**
+             * @description 未付餘額（元）；作廢為 0
+             * @example 8467
+             */
+            balanceAmount: number;
+            voidReason: string | null;
+        };
+        /** @enum {string} */
+        InvoiceLineKind: "TUITION" | "MATERIAL" | "REGISTRATION" | "OTHER" | "DISCOUNT";
+        InvoiceLineDto: {
+            id: string;
+            kind: components["schemas"]["InvoiceLineKind"];
+            /** @example 學費（插班：第 5 堂起，8/12 堂） */
+            description: string;
+            /**
+             * @description 金額（元）；折扣為負數
+             * @example 6667
+             */
+            amount: number;
+        };
+        InvoiceDetailDto: {
+            id: string;
+            branchId: string;
+            /**
+             * @description 分校內唯一，格式 INV-<年度>-<6 位流水號>
+             * @example INV-2027-000123
+             */
+            number: string;
+            studentId: string;
+            student: components["schemas"]["InvoiceStudentDto"];
+            enrollmentId: string | null;
+            /** @description 開立時間（UTC） */
+            issuedAt: string;
+            /**
+             * @description 繳費期限（台北日期）
+             * @example 2027-03-09
+             */
+            dueDate: string;
+            status: components["schemas"]["InvoiceStatus"];
+            /**
+             * @description 明細加總（元），開立時寫入
+             * @example 8467
+             */
+            totalAmount: number;
+            /**
+             * @description 應收 = totalAmount + 已核准調整（元）
+             * @example 8467
+             */
+            dueAmount: number;
+            /**
+             * @description 已收（沖帳加總，元）
+             * @example 0
+             */
+            paidAmount: number;
+            /**
+             * @description 未付餘額（元）；作廢為 0
+             * @example 8467
+             */
+            balanceAmount: number;
+            voidReason: string | null;
+            lines: components["schemas"]["InvoiceLineDto"][];
+        };
+        VoidInvoiceDto: {
+            /** @example 報名資料輸入錯誤，重新開立 */
+            reason: string;
+        };
+        /** @enum {string} */
+        PaymentMethod: "CASH" | "BANK_TRANSFER" | "CARD";
+        PaymentAllocationDto: {
+            invoiceId: string;
+            /** @example INV-2027-000123 */
+            invoiceNumber: string;
+            /**
+             * @description 沖帳金額（元）；沖正為負數
+             * @example 5000
+             */
+            amount: number;
+        };
+        PaymentReceiptDto: {
+            id: string;
+            /** @example TPE-01-2027-000123 */
+            number: string;
+            issuedAt: string;
+            voidedAt: string | null;
+            voidReason: string | null;
+        };
+        PaymentDto: {
+            id: string;
+            branchId: string;
+            studentId: string | null;
+            guardianId: string | null;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description 金額（元）；沖正為負數
+             * @example 10000
+             */
+            amount: number;
+            /**
+             * @description 歸屬的營業日（台北日期）
+             * @example 2027-03-02
+             */
+            businessDate: string;
+            receivedAt: string;
+            receivedById: string;
+            note: string | null;
+            /** @description 這筆是沖正時，指向原收款 */
+            reversalOfId: string | null;
+            /** @description 已被沖正時，指向沖正的那筆收款 */
+            reversedById: string | null;
+            allocations: components["schemas"]["PaymentAllocationDto"][];
+            /**
+             * @description 未沖帳金額（預收款，元）
+             * @example 0
+             */
+            unallocatedAmount: number;
+            receipt: components["schemas"]["PaymentReceiptDto"] | null;
+        };
+        AllocationInputDto: {
+            invoiceId: string;
+            /**
+             * @description 沖到這張帳單的金額（正整數元）
+             * @example 5000
+             */
+            amount: number;
+        };
+        CreatePaymentDto: {
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description 收款金額（正整數元）
+             * @example 10000
+             */
+            amount: number;
+            /**
+             * @description 營業日（台北日期）；未指定為今天。不可晚於今天，已日結的營業日不可收款
+             * @example 2027-03-02
+             */
+            businessDate?: string;
+            /** @description 付款的學生；未指定時，若沖帳的帳單都屬於同一位學生則自動帶入 */
+            studentId?: string;
+            /** @description 付款的家長（例如兄弟姊妹合併繳費） */
+            guardianId?: string;
+            /** @example 現金，找零 0 元 */
+            note?: string;
+            /** @description 沖帳明細；合計不可超過收款金額，剩下的為預收款。每張帳單只能出現一次 */
+            allocations: components["schemas"]["AllocationInputDto"][];
+        };
+        ReversePaymentDto: {
+            /** @example 金額輸入錯誤 */
+            reason: string;
+            /**
+             * @description 沖正歸屬的營業日（台北日期）；未指定為今天
+             * @example 2027-03-03
+             */
+            businessDate?: string;
+        };
+        ReceiptDto: {
+            id: string;
+            branchId: string;
+            /**
+             * @description <分校代碼>-<年度>-<6 位流水號>
+             * @example TPE-01-2027-000123
+             */
+            number: string;
+            /** @example 2027 */
+            year: number;
+            /** @example 123 */
+            seq: number;
+            paymentId: string;
+            studentId: string | null;
+            /**
+             * @description 收款金額（元）
+             * @example 10000
+             */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description 收款營業日（台北日期）
+             * @example 2027-03-02
+             */
+            businessDate: string;
+            issuedAt: string;
+            voidedAt: string | null;
+            voidReason: string | null;
+        };
+        VoidReceiptDto: {
+            /** @example 列印錯誤 */
+            reason: string;
         };
         TeacherDto: {
             id: string;
@@ -1639,6 +2135,8 @@ export interface components {
             conflictingWith: components["schemas"]["ConflictingSlotDto"] | null;
             /** @description 交通緩衝不足時要求的分鐘數 */
             bufferMinutes: number | null;
+            /** @description 學生同時段有其他課時，衝堂的學生 ID */
+            studentIds: string[] | null;
         };
         ConflictCheckResultDto: {
             /** @description 沒有任何衝突 */
@@ -1776,10 +2274,16 @@ export interface components {
             id: string | null;
             branchId: string;
             classId: string | null;
+            /** @example 2027S-MATH-G7A */
+            classCode: string | null;
+            /** @example 2027 春季 國一數學 A 班 */
+            className: string | null;
             /** @description 第幾堂 */
             seq: number | null;
             teacher: components["schemas"]["TimetableTeacherDto"];
             classroomId: string | null;
+            /** @example A101 */
+            classroomName: string | null;
             /** @example 2027-03-02T11:00:00.000Z */
             startsAt: string;
             /** @example 2027-03-02T13:00:00.000Z */
@@ -3892,6 +4396,622 @@ export interface operations {
                     "application/json": components["schemas"]["PageMetaDto"] & {
                         items: components["schemas"]["AuditLogDto"][];
                     };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_list: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFeePlanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_remove: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeePlanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    FeePlansController_setDefault: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    InvoicesController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                studentId?: string;
+                status?: components["schemas"]["InvoiceStatus"];
+                /** @description 開立日起（台北日期，含） */
+                issuedFrom?: string;
+                /** @description 開立日迄（台北日期，含） */
+                issuedTo?: string;
+                /** @description 依帳單編號搜尋 */
+                q?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["InvoiceDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    InvoicesController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    InvoicesController_void: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidInvoiceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                studentId?: string;
+                /** @description 沖到這張帳單的收款 */
+                invoiceId?: string;
+                method?: components["schemas"]["PaymentMethod"];
+                /** @description 營業日起（台北日期，含） */
+                businessDateFrom?: string;
+                /** @description 營業日迄（台北日期，含） */
+                businessDateTo?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["PaymentDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_reverse: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReversePaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReceiptsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description 依收據編號搜尋 */
+                q?: string;
+                studentId?: string;
+                /** @description 開立日起（台北日期，含） */
+                issuedFrom?: string;
+                /** @description 開立日迄（台北日期，含） */
+                issuedTo?: string;
+                /** @description true 只看已作廢、false 只看有效 */
+                voided?: boolean;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["ReceiptDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReceiptsController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReceiptsController_pdf: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF 檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReceiptsController_void: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidReceiptDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

@@ -2,6 +2,7 @@
 
 import { toTaipeiDateString } from '@erp/shared';
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/api/client';
 import { unwrap } from '@/api/errors';
@@ -18,10 +19,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { addDays, minDate, todayTaipei } from '@/lib/dates';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatMoney } from '@/lib/format';
+import { previewInvoiceLines } from '@/lib/invoice-preview';
+import { useFeePlans } from './fee-plan-section';
 import { checkInteger, parseIntegerInput } from '@/lib/parse';
 import { useApiMutation } from '@/lib/use-api-mutation';
-import { cn } from '@/lib/utils';
 
 type Klass = components['schemas']['ClassDto'];
 type Student = components['schemas']['StudentDto'];
@@ -34,6 +36,7 @@ const MAX_RANGE_DAYS = 92;
  * 有排課時列出課堂讓使用者挑選，沒有排課時直接輸入堂次。
  */
 export function EnrollDialog({ klass, onClose }: { klass: Klass; onClose: () => void }) {
+  const router = useRouter();
   const today = todayTaipei();
   const started = today >= klass.termStart;
 
@@ -74,14 +77,20 @@ export function EnrollDialog({ klass, onClose }: { klass: Klass; onClose: () => 
   const seq = parseIntegerInput(seqText);
   const errors = {
     student: student ? null : '請選擇學生',
-    seq: checkInteger(seq, '開始堂次', {
-      required: started,
-      min: 1,
-      max: klass.totalSessions,
-    }),
+    seq: checkInteger(seq, '開始堂次', { min: 1, max: klass.totalSessions }),
   };
   const hasErrors = Object.values(errors).some(Boolean);
-  const remaining = seq && !Number.isNaN(seq) ? klass.totalSessions - seq + 1 : null;
+
+  // 沒指定時後端用「下一堂尚未上的課」（未排課且未到開班日為第 1 堂），預覽用同樣的推算
+  const implicitSeq = started ? (firstUpcoming?.seq ?? null) : 1;
+  const effectiveSeq = seq !== null && !Number.isNaN(seq) ? seq : implicitSeq;
+
+  const plans = useFeePlans(klass.id);
+  const defaultPlan = plans.data?.find((p) => p.isDefault) ?? null;
+  const preview =
+    defaultPlan && effectiveSeq && effectiveSeq >= 1 && effectiveSeq <= klass.totalSessions
+      ? previewInvoiceLines(defaultPlan.items, effectiveSeq, klass.totalSessions)
+      : null;
 
   const enroll = useApiMutation({
     mutationFn: async () =>
@@ -91,10 +100,15 @@ export function EnrollDialog({ klass, onClose }: { klass: Klass; onClose: () => 
           body: { studentId: (student as Student).id, startSessionSeq: seq ?? undefined },
         }),
       ),
-    invalidate: [['enrollments'], ['classes']],
+    invalidate: [['enrollments'], ['classes'], ['fee-plans', klass.id], ['invoices']],
     successMessage: (e) => `${e.studentName} 已報名 ${e.className}`,
     toastOnError: false,
-    onSuccess: onClose,
+    onSuccess: async (e) => {
+      // 報名時後端自動開立帳單；找到該筆帳單後直接前往
+      const invoiceId = await findEnrollmentInvoice(e.studentId, e.id).catch(() => null);
+      if (invoiceId) router.push(`/invoices/${invoiceId}`);
+      else onClose();
+    },
   });
 
   return (
@@ -171,11 +185,10 @@ export function EnrollDialog({ klass, onClose }: { klass: Klass; onClose: () => 
       <Field
         label="從第幾堂開始上"
         htmlFor="startSessionSeq"
-        required={started}
         error={showErrors ? errors.seq : null}
         hint={
           started
-            ? '班級已開課，屬於插班，學費依剩餘堂數比例計算'
+            ? '班級已開課，屬於插班；不選時從下一堂尚未上的課開始'
             : '開班前報名，從第 1 堂開始；如需插班可修改'
         }
       >
@@ -212,19 +225,86 @@ export function EnrollDialog({ klass, onClose }: { klass: Klass; onClose: () => 
         )}
       </Field>
 
-      {remaining !== null && remaining > 0 && remaining <= klass.totalSessions && (
-        <p
-          className={cn(
-            'rounded-md bg-muted px-3 py-2 text-sm',
-            remaining < klass.totalSessions && 'text-amber-800',
-          )}
-          data-testid="enroll-remaining"
-        >
-          {remaining < klass.totalSessions
-            ? `插班：剩餘 ${remaining} / ${klass.totalSessions} 堂，學費依比例計算（零頭四捨五入到元）。`
-            : `整期 ${klass.totalSessions} 堂。`}
-        </p>
-      )}
+      <InvoicePreview
+        loading={plans.isPending}
+        hasPlan={!!defaultPlan}
+        planName={defaultPlan?.name}
+        seq={effectiveSeq}
+        implicit={seq === null || Number.isNaN(seq)}
+        totalSessions={klass.totalSessions}
+        preview={preview}
+      />
     </FormDialog>
+  );
+}
+
+async function findEnrollmentInvoice(studentId: string, enrollmentId: string) {
+  const page = unwrap(
+    await api.GET('/invoices', { params: { query: { studentId, pageSize: 20 } } }),
+  );
+  return page.items.find((i) => i.enrollmentId === enrollmentId)?.id ?? null;
+}
+
+function InvoicePreview({
+  loading,
+  hasPlan,
+  planName,
+  seq,
+  implicit,
+  totalSessions,
+  preview,
+}: {
+  loading: boolean;
+  hasPlan: boolean;
+  planName?: string;
+  seq: number | null;
+  implicit: boolean;
+  totalSessions: number;
+  preview: ReturnType<typeof previewInvoiceLines> | null;
+}) {
+  if (loading) return null;
+  if (!hasPlan) {
+    return (
+      <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        班級還沒有預設收費方案，無法報名。請先在班級頁建立收費方案。
+      </p>
+    );
+  }
+  if (!preview || !seq) return null;
+  const midTerm = seq > 1;
+  return (
+    <div className="rounded-md border bg-muted/40 p-3 text-sm" data-testid="enroll-preview">
+      <p className="mb-2 font-medium">
+        {midTerm
+          ? `插班：第 ${seq} 堂起，剩餘 ${preview.remaining} / ${totalSessions} 堂`
+          : `整期 ${totalSessions} 堂`}
+        {implicit && midTerm && <span className="font-normal text-muted-foreground">（預估）</span>}
+        <span className="ml-2 font-normal text-muted-foreground">方案：{planName}</span>
+      </p>
+      <ul className="space-y-1">
+        {preview.lines.map((l, i) => (
+          <li key={i} className="flex justify-between gap-2">
+            <span>
+              {l.name}
+              {l.prorated && (
+                <span className="ml-1 text-xs text-muted-foreground">
+                  （{formatMoney(l.fullAmount)} × {preview.remaining}/{totalSessions}）
+                </span>
+              )}
+            </span>
+            <span className="tabular-nums">{formatMoney(l.amount)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 flex justify-between border-t pt-2 font-semibold">
+        <span>應收合計</span>
+        <span className="tabular-nums" data-testid="enroll-preview-total">
+          {formatMoney(preview.total)}
+        </span>
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        零頭四捨五入到元；實際金額以開立的帳單為準。
+      </p>
+    </div>
   );
 }

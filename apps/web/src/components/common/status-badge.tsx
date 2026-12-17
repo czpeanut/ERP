@@ -1,10 +1,11 @@
 import type { EnrollmentStatus } from '@erp/shared';
 import type { components } from '@/api/schema';
 import { Badge } from '@/components/ui/badge';
-import { CLASS_STATUS_LABELS, ENROLLMENT_STATUS_LABELS } from '@/lib/labels';
+import { CLASS_STATUS_LABELS, ENROLLMENT_STATUS_LABELS, INVOICE_STATUS_LABELS } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 
 type ClassStatus = components['schemas']['ClassStatus'];
+type InvoiceStatus = components['schemas']['InvoiceStatus'];
 
 const tone = {
   green: 'border-emerald-200 bg-emerald-50 text-emerald-800',
@@ -47,6 +48,21 @@ export function ActiveBadge({ active }: { active: boolean }) {
   return (
     <Badge variant="outline" className={cn(tone[active ? 'green' : 'gray'])}>
       {active ? '啟用' : '停用'}
+    </Badge>
+  );
+}
+
+const INVOICE_TONE: Record<InvoiceStatus, keyof typeof tone> = {
+  OPEN: 'amber',
+  PARTIALLY_PAID: 'blue',
+  PAID: 'green',
+  VOID: 'gray',
+};
+
+export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
+  return (
+    <Badge variant="outline" className={cn(tone[INVOICE_TONE[status]])}>
+      {INVOICE_STATUS_LABELS[status]}
     </Badge>
   );
 }

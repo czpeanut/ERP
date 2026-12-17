@@ -22,6 +22,7 @@ const ids = {} as Record<
   string
 >;
 const students: string[] = [];
+const teacherIds: string[] = [];
 
 /** 模擬帳務模組的訂閱者：記錄收到的事件；failNext 時丟出錯誤讓交易回復。 */
 @Injectable()
@@ -148,6 +149,8 @@ afterAll(async () => {
     await prisma.feePlanItem.deleteMany({ where: { feePlan: { classId: { in: classIds } } } });
     await prisma.feePlan.deleteMany({ where: { classId: { in: classIds } } });
     await prisma.enrollment.deleteMany({ where: { branchId: { in: branchIds } } });
+    await prisma.session.deleteMany({ where: { branchId: { in: branchIds } } });
+    await prisma.teacher.deleteMany({ where: { id: { in: teacherIds } } });
     await prisma.class.deleteMany({ where: { id: { in: classIds } } });
     await prisma.course.deleteMany({ where: { id: ids.course } });
     await prisma.student.deleteMany({ where: { id: { in: students } } });
@@ -262,9 +265,38 @@ describe('插班', () => {
     expect(billing.created[0]?.startSessionSeq).toBe(5);
   });
 
-  it('開課後未指定堂次 → 422；超過總堂數 → 422', async () => {
+  it('未指定堂次：預設為下一堂尚未上、未取消的課（補課堂不算）', async () => {
+    const teacher = await prisma.teacher.create({ data: { name: `${tag}老師` } });
+    teacherIds.push(teacher.id);
+    const at = (days: number) => new Date(Date.now() + days * 86_400_000);
+    const session = (seq: number, days: number, extra: object = {}) => ({
+      classId,
+      branchId: ids.tpe,
+      seq,
+      teacherId: teacher.id,
+      startsAt: at(days),
+      endsAt: new Date(at(days).getTime() + 3_600_000),
+      ...extra,
+    });
+    await prisma.session.createMany({
+      data: [
+        session(3, -7), // 已上過
+        session(4, 1, { status: 'CANCELLED' }), // 取消的課不算
+        session(2, 2, { isMakeup: true }), // 補課堂不算
+        session(5, 3),
+        session(6, 10),
+      ],
+    });
+    const s = await newStudent('插班預設');
+    const res = await enroll(classId, { studentId: s }).expect(201);
+    expect(res.body.startSessionSeq).toBe(5);
+    expect(billing.created[0]?.startSessionSeq).toBe(5);
+  });
+
+  it('開課後找不到尚未上的課 → 422；超過總堂數 → 422', async () => {
+    const noSessions = await newClass(ids.tpe, 'TPE-STARTED-EMPTY', { termStart: '2020-01-01' });
     const s = await newStudent('插班2');
-    await enroll(classId, { studentId: s }).expect(422);
+    await enroll(noSessions, { studentId: s }).expect(422);
     await enroll(classId, { studentId: s, startSessionSeq: 13 }).expect(422);
     await enroll(classId, { studentId: s, startSessionSeq: 0 }).expect(400);
   });

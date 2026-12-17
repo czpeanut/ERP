@@ -94,13 +94,8 @@ export default function TimetablePage() {
     placeholderData: (prev) => prev,
   });
 
-  const classNames = new Map((classes.data ?? []).map((c) => [c.id, c.name]));
-  const classroomNames = new Map((classrooms.data ?? []).map((r) => [r.id, r.name]));
-
   const titleOf = (e: Entry) =>
-    e.busy
-      ? '其他分校（忙碌）'
-      : `${(e.classId && classNames.get(e.classId)) || '課堂'}${e.seq ? ` 第 ${e.seq} 堂` : ''}`;
+    e.busy ? '其他分校（忙碌）' : `${e.className ?? '課堂'}${e.seq ? ` 第 ${e.seq} 堂` : ''}`;
 
   const events: EventInput[] = (sessions.data ?? []).map((e, i) => {
     const color = e.busy
@@ -115,12 +110,7 @@ export default function TimetablePage() {
     const detail =
       mode === 'class'
         ? e.teacher.name
-        : [
-            mode === 'teacher' ? null : e.teacher.name,
-            e.classroomId && classroomNames.get(e.classroomId),
-          ]
-            .filter(Boolean)
-            .join('・');
+        : [mode === 'teacher' ? null : e.teacher.name, e.classroomName].filter(Boolean).join('・');
     return {
       id: e.id ?? `busy-${i}`,
       start: isoToCalendar(e.startsAt),

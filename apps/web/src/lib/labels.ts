@@ -26,3 +26,26 @@ export const CLASS_STATUS_LABELS: Record<ClassStatus, string> = {
   OPEN: '開課中',
   CLOSED: '已結業',
 };
+
+type FeeItemKind = components['schemas']['FeeItemKind'];
+type InvoiceLineKind = components['schemas']['InvoiceLineKind'];
+type InvoiceStatus = components['schemas']['InvoiceStatus'];
+
+export const FEE_ITEM_KIND_LABELS: Record<FeeItemKind, string> = {
+  TUITION: '學費',
+  MATERIAL: '教材費',
+  REGISTRATION: '報名費',
+  OTHER: '其他',
+};
+
+export const INVOICE_LINE_KIND_LABELS: Record<InvoiceLineKind, string> = {
+  ...FEE_ITEM_KIND_LABELS,
+  DISCOUNT: '折扣',
+};
+
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+  OPEN: '未付款',
+  PARTIALLY_PAID: '部分付款',
+  PAID: '已付清',
+  VOID: '已作廢',
+};
