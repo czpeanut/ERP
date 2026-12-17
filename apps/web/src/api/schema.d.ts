@@ -660,6 +660,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InvoicesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InvoicesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invoices/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InvoicesController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teachers": {
         parameters: {
             query?: never;
@@ -1596,6 +1644,115 @@ export interface components {
             name?: string;
             /** @description 整批替換項目；方案已被帳單使用時不可修改 */
             items?: components["schemas"]["FeePlanItemInputDto"][];
+        };
+        InvoiceStudentDto: {
+            id: string;
+            /** @example S2027-0001 */
+            code: string;
+            /** @example 王小明 */
+            name: string;
+        };
+        /** @enum {string} */
+        InvoiceStatus: "OPEN" | "PARTIALLY_PAID" | "PAID" | "VOID";
+        InvoiceDto: {
+            id: string;
+            branchId: string;
+            /**
+             * @description 分校內唯一，格式 INV-<年度>-<6 位流水號>
+             * @example INV-2027-000123
+             */
+            number: string;
+            studentId: string;
+            student: components["schemas"]["InvoiceStudentDto"];
+            enrollmentId: string | null;
+            /** @description 開立時間（UTC） */
+            issuedAt: string;
+            /**
+             * @description 繳費期限（台北日期）
+             * @example 2027-03-09
+             */
+            dueDate: string;
+            status: components["schemas"]["InvoiceStatus"];
+            /**
+             * @description 明細加總（元），開立時寫入
+             * @example 8467
+             */
+            totalAmount: number;
+            /**
+             * @description 應收 = totalAmount + 已核准調整（元）
+             * @example 8467
+             */
+            dueAmount: number;
+            /**
+             * @description 已收（沖帳加總，元）
+             * @example 0
+             */
+            paidAmount: number;
+            /**
+             * @description 未付餘額（元）；作廢為 0
+             * @example 8467
+             */
+            balanceAmount: number;
+            voidReason: string | null;
+        };
+        /** @enum {string} */
+        InvoiceLineKind: "TUITION" | "MATERIAL" | "REGISTRATION" | "OTHER" | "DISCOUNT";
+        InvoiceLineDto: {
+            id: string;
+            kind: components["schemas"]["InvoiceLineKind"];
+            /** @example 學費（插班：第 5 堂起，8/12 堂） */
+            description: string;
+            /**
+             * @description 金額（元）；折扣為負數
+             * @example 6667
+             */
+            amount: number;
+        };
+        InvoiceDetailDto: {
+            id: string;
+            branchId: string;
+            /**
+             * @description 分校內唯一，格式 INV-<年度>-<6 位流水號>
+             * @example INV-2027-000123
+             */
+            number: string;
+            studentId: string;
+            student: components["schemas"]["InvoiceStudentDto"];
+            enrollmentId: string | null;
+            /** @description 開立時間（UTC） */
+            issuedAt: string;
+            /**
+             * @description 繳費期限（台北日期）
+             * @example 2027-03-09
+             */
+            dueDate: string;
+            status: components["schemas"]["InvoiceStatus"];
+            /**
+             * @description 明細加總（元），開立時寫入
+             * @example 8467
+             */
+            totalAmount: number;
+            /**
+             * @description 應收 = totalAmount + 已核准調整（元）
+             * @example 8467
+             */
+            dueAmount: number;
+            /**
+             * @description 已收（沖帳加總，元）
+             * @example 0
+             */
+            paidAmount: number;
+            /**
+             * @description 未付餘額（元）；作廢為 0
+             * @example 8467
+             */
+            balanceAmount: number;
+            voidReason: string | null;
+            lines: components["schemas"]["InvoiceLineDto"][];
+        };
+        VoidInvoiceDto: {
+            /** @example 報名資料輸入錯誤，重新開立 */
+            reason: string;
         };
         TeacherDto: {
             id: string;
@@ -4209,6 +4366,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeePlanDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    InvoicesController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                studentId?: string;
+                status?: components["schemas"]["InvoiceStatus"];
+                /** @description 開立日起（台北日期，含） */
+                issuedFrom?: string;
+                /** @description 開立日迄（台北日期，含） */
+                issuedTo?: string;
+                /** @description 依帳單編號搜尋 */
+                q?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["InvoiceDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    InvoicesController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    InvoicesController_void: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidInvoiceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceDetailDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

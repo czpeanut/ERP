@@ -4170,6 +4170,254 @@
         ]
       }
     },
+    "/invoices": {
+      "get": {
+        "operationId": "InvoicesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/InvoiceStatus"
+            }
+          },
+          {
+            "name": "issuedFrom",
+            "required": false,
+            "in": "query",
+            "description": "開立日起（台北日期，含）",
+            "schema": {
+              "example": "2027-03-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "issuedTo",
+            "required": false,
+            "in": "query",
+            "description": "開立日迄（台北日期，含）",
+            "schema": {
+              "example": "2027-03-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "依帳單編號搜尋",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageMetaDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/InvoiceDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/invoices/{id}": {
+      "get": {
+        "operationId": "InvoicesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
+    "/invoices/{id}/void": {
+      "post": {
+        "operationId": "InvoicesController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "invoices"
+        ]
+      }
+    },
     "/teachers": {
       "get": {
         "operationId": "TeachersController_list",
@@ -7533,6 +7781,259 @@
             }
           }
         }
+      },
+      "InvoiceStudentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "S2027-0001"
+          },
+          "name": {
+            "type": "string",
+            "example": "王小明"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "PARTIALLY_PAID",
+          "PAID",
+          "VOID"
+        ]
+      },
+      "InvoiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "example": "INV-2027-000123",
+            "description": "分校內唯一，格式 INV-<年度>-<6 位流水號>"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/InvoiceStudentDto"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "issuedAt": {
+            "type": "string",
+            "description": "開立時間（UTC）"
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2027-03-09",
+            "description": "繳費期限（台北日期）"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceStatus"
+              }
+            ]
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 8467,
+            "description": "明細加總（元），開立時寫入"
+          },
+          "dueAmount": {
+            "type": "number",
+            "example": 8467,
+            "description": "應收 = totalAmount + 已核准調整（元）"
+          },
+          "paidAmount": {
+            "type": "number",
+            "example": 0,
+            "description": "已收（沖帳加總，元）"
+          },
+          "balanceAmount": {
+            "type": "number",
+            "example": 8467,
+            "description": "未付餘額（元）；作廢為 0"
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "number",
+          "studentId",
+          "student",
+          "enrollmentId",
+          "issuedAt",
+          "dueDate",
+          "status",
+          "totalAmount",
+          "dueAmount",
+          "paidAmount",
+          "balanceAmount",
+          "voidReason"
+        ]
+      },
+      "InvoiceLineKind": {
+        "type": "string",
+        "enum": [
+          "TUITION",
+          "MATERIAL",
+          "REGISTRATION",
+          "OTHER",
+          "DISCOUNT"
+        ]
+      },
+      "InvoiceLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceLineKind"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "example": "學費（插班：第 5 堂起，8/12 堂）"
+          },
+          "amount": {
+            "type": "number",
+            "example": 6667,
+            "description": "金額（元）；折扣為負數"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description",
+          "amount"
+        ]
+      },
+      "InvoiceDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "example": "INV-2027-000123",
+            "description": "分校內唯一，格式 INV-<年度>-<6 位流水號>"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/InvoiceStudentDto"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "issuedAt": {
+            "type": "string",
+            "description": "開立時間（UTC）"
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2027-03-09",
+            "description": "繳費期限（台北日期）"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceStatus"
+              }
+            ]
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 8467,
+            "description": "明細加總（元），開立時寫入"
+          },
+          "dueAmount": {
+            "type": "number",
+            "example": 8467,
+            "description": "應收 = totalAmount + 已核准調整（元）"
+          },
+          "paidAmount": {
+            "type": "number",
+            "example": 0,
+            "description": "已收（沖帳加總，元）"
+          },
+          "balanceAmount": {
+            "type": "number",
+            "example": 8467,
+            "description": "未付餘額（元）；作廢為 0"
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLineDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "number",
+          "studentId",
+          "student",
+          "enrollmentId",
+          "issuedAt",
+          "dueDate",
+          "status",
+          "totalAmount",
+          "dueAmount",
+          "paidAmount",
+          "balanceAmount",
+          "voidReason",
+          "lines"
+        ]
+      },
+      "VoidInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "報名資料輸入錯誤，重新開立"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "TeacherDto": {
         "type": "object",
