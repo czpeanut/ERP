@@ -19,6 +19,21 @@ import type {
 const DEFAULT_SETTING: BranchSettingDto = { travelBufferMinutes: 30, invoiceDueDays: 7 };
 
 const summary = { id: true, code: true, name: true, county: true } as const;
+
+/** 給其他模組使用的分校資料與設定（沒有 BranchSetting 時用預設值）。 */
+export interface BranchInfo {
+  id: string;
+  /** 分校代碼，也是收據字軌前綴，例如 "TPE-01"。 */
+  code: string;
+  name: string;
+  address: string | null;
+  phone: string | null;
+  active: boolean;
+  /** 帳單預設繳費期限（天）。 */
+  invoiceDueDays: number;
+  /** 老師同一天跨分校上課，兩堂之間至少間隔的分鐘數。 */
+  travelBufferMinutes: number;
+}
 type BranchWithSetting = Branch & { setting: BranchSetting | null };
 
 /**
@@ -31,6 +46,46 @@ export class BranchesService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
   ) {}
+
+  // ───────────── 給其他模組使用 ─────────────
+
+  /** 分校基本資料與設定；不存在時 404。可傳入目前的交易。 */
+  async findInfo(
+    branchId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<BranchInfo> {
+    const b = await this.find(db, branchId);
+    return {
+      id: b.id,
+      code: b.code,
+      name: b.name,
+      address: b.address,
+      phone: b.phone,
+      active: b.active,
+      ...toSettingDto(b.setting),
+    };
+  }
+
+  /** 多個分校的交通緩衝分鐘數；沒有 BranchSetting 時用預設 30。不存在的分校不出現在結果中。 */
+  async travelBufferMinutes(
+    branchIds: string[],
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<Map<string, number>> {
+    const ids = [...new Set(branchIds)];
+    if (ids.length === 0) return new Map();
+    const rows = await db.branch.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, setting: { select: { travelBufferMinutes: true } } },
+    });
+    return new Map(
+      rows.map((b) => [
+        b.id,
+        b.setting?.travelBufferMinutes ?? DEFAULT_SETTING.travelBufferMinutes,
+      ]),
+    );
+  }
+
+  // ───────────── API ─────────────
 
   async list(query: BranchListQueryDto): Promise<Page<BranchSummaryDto>> {
     const where: Prisma.BranchWhereInput = {

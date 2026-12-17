@@ -54,8 +54,8 @@ const material = { kind: 'MATERIAL', name: '教材費', amount: 1500 };
 const createPlan = (classId: string, body: object, headers = tpe()) =>
   http().post(`/classes/${classId}/fee-plans`).set(headers).send(body);
 
-/** 直接建立一張帳單（不含明細），模擬方案已被帳單使用。 */
-async function invoiceFor(classId: string) {
+/** 直接建立一張使用指定方案的帳單（不含明細），模擬方案已被帳單使用。 */
+async function invoiceFor(classId: string, feePlanId: string) {
   const enrollment = await prisma.enrollment.create({
     data: { studentId: ids.student, classId, branchId: ids.tpe },
   });
@@ -64,7 +64,8 @@ async function invoiceFor(classId: string) {
       branchId: ids.tpe,
       studentId: ids.student,
       enrollmentId: enrollment.id,
-      number: `${tag}-${classId}`,
+      feePlanId,
+      number: `${tag}-${feePlanId}`,
       dueDate: new Date('2999-01-08T00:00:00Z'),
       totalAmount: 0,
       createdById: ids.staff,
@@ -245,26 +246,39 @@ describe('修改、設為預設、刪除', () => {
     expect(await prisma.feePlanItem.count({ where: { feePlanId: b.id } })).toBe(0);
   });
 
-  it('已有帳單使用：不可刪除、不可修改項目，但可改名稱、設預設、新增新方案', async () => {
+  it('已有帳單使用的方案：不可刪除、不可修改項目，但可改名稱、設預設；同班其他方案不受影響', async () => {
     const classId = await newClass();
     const a = (await createPlan(classId, { name: 'A', items: [tuition] }).expect(201)).body;
     const b = (await createPlan(classId, { name: 'B', items: [tuition] }).expect(201)).body;
-    await invoiceFor(classId);
+    const c = (await createPlan(classId, { name: 'C', items: [tuition] }).expect(201)).body;
+    await invoiceFor(classId, b.id);
 
-    const got = await http().get(`/fee-plans/${a.id}`).set(tpe()).expect(200);
-    expect(got.body.locked).toBe(true);
+    const list = await http().get(`/classes/${classId}/fee-plans`).set(tpe()).expect(200);
+    const locked = Object.fromEntries(
+      list.body.map((p: { name: string; locked: boolean }) => [p.name, p.locked]),
+    );
+    expect(locked).toEqual({ A: false, B: true, C: false });
+    expect((await http().get(`/fee-plans/${b.id}`).set(tpe()).expect(200)).body.locked).toBe(true);
 
     const edit = await http()
-      .patch(`/fee-plans/${a.id}`)
+      .patch(`/fee-plans/${b.id}`)
       .set(tpe())
       .send({ items: [{ ...tuition, amount: 1 }] })
       .expect(409);
     expect(edit.body.message).toContain('已被帳單使用');
-    await http().delete(`/fee-plans/${b.id}`).set(tpe()).expect(409);
+    const del = await http().delete(`/fee-plans/${b.id}`).set(tpe()).expect(409);
+    expect(del.body.message).toContain('已被帳單使用');
 
-    await http().patch(`/fee-plans/${a.id}`).set(tpe()).send({ name: 'A2' }).expect(200);
+    await http().patch(`/fee-plans/${b.id}`).set(tpe()).send({ name: 'B2' }).expect(200);
     await http().post(`/fee-plans/${b.id}/set-default`).set(tpe()).expect(200);
-    await createPlan(classId, { name: 'C', items: [tuition] }).expect(201);
+
+    // 未被使用的方案照常可以修改與刪除
+    await http()
+      .patch(`/fee-plans/${a.id}`)
+      .set(tpe())
+      .send({ items: [{ ...tuition, amount: 9000 }] })
+      .expect(200);
+    await http().delete(`/fee-plans/${c.id}`).set(tpe()).expect(204);
   });
 });
 

@@ -1,0 +1,98 @@
+import type { LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  Building2,
+  CalendarClock,
+  CalendarDays,
+  DoorOpen,
+  GraduationCap,
+  House,
+  Receipt,
+  ScrollText,
+  School,
+  UserCog,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import type { AccessRule } from '@/lib/auth/permissions';
+
+export interface NavItem extends AccessRule {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  /** 頁面尚未完成時為 false：選單中顯示為「即將推出」、不可點。 */
+  ready: boolean;
+}
+
+export interface NavGroup {
+  label: string | null;
+  items: NavItem[];
+}
+
+const OFFICE = ['BRANCH_MANAGER', 'STAFF'] as const;
+
+/**
+ * 側邊選單。存取條件與後端 API 的 @BranchScoped / @HqOnly 一致；
+ * 前端只決定顯示與否，真正的權限由後端檢查。
+ */
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    label: null,
+    items: [{ label: '首頁', href: '/', icon: House, ready: true }],
+  },
+  {
+    label: '學生',
+    items: [
+      { label: '學生', href: '/students', icon: GraduationCap, roles: OFFICE, ready: false },
+      { label: '家長', href: '/guardians', icon: Users, roles: OFFICE, ready: false },
+    ],
+  },
+  {
+    label: '課程與班級',
+    items: [
+      { label: '班級', href: '/classes', icon: School, roles: OFFICE, ready: false },
+      { label: '教室', href: '/classrooms', icon: DoorOpen, roles: OFFICE, ready: false },
+      { label: '課程', href: '/courses', icon: BookOpen, hqOnly: true, ready: false },
+    ],
+  },
+  {
+    label: '帳務',
+    items: [
+      { label: '帳單', href: '/invoices', icon: Receipt, roles: OFFICE, ready: false },
+      { label: '收款', href: '/payments', icon: Wallet, roles: OFFICE, ready: false },
+    ],
+  },
+  {
+    label: '排課',
+    items: [
+      { label: '課表', href: '/timetable', icon: CalendarDays, ready: false },
+      {
+        label: '可授課時段',
+        href: '/availability',
+        icon: CalendarClock,
+        roles: ['BRANCH_MANAGER', 'STAFF', 'TEACHER'],
+        ready: false,
+      },
+    ],
+  },
+  {
+    label: '系統管理',
+    items: [
+      { label: '使用者', href: '/users', icon: UserCog, roles: ['BRANCH_MANAGER'], ready: false },
+      { label: '分校', href: '/branches', icon: Building2, hqOnly: true, ready: false },
+      {
+        label: '稽核日誌',
+        href: '/audit-logs',
+        icon: ScrollText,
+        roles: ['BRANCH_MANAGER'],
+        ready: false,
+      },
+    ],
+  },
+];
+
+/** 目前路徑是否屬於這個選單項目（首頁只比對完全相同）。 */
+export function isActive(href: string, pathname: string): boolean {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

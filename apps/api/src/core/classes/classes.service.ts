@@ -67,6 +67,23 @@ export class ClassesService {
     return klass;
   }
 
+  /**
+   * 班級代碼與名稱（id → { code, name }），給課表回應使用。指定 branchId 時只查該分校的班級；
+   * 老師的跨分校課表可省略 branchId。不存在的 ID 不出現在結果中。
+   */
+  async namesByIds(
+    ids: string[],
+    opts: { branchId?: string; db?: Prisma.TransactionClient } = {},
+  ): Promise<Map<string, { code: string; name: string }>> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return new Map();
+    const rows = await (opts.db ?? this.prisma).class.findMany({
+      where: { id: { in: unique }, ...(opts.branchId ? { branchId: opts.branchId } : {}) },
+      select: { id: true, code: true, name: true },
+    });
+    return new Map(rows.map((r) => [r.id, { code: r.code, name: r.name }]));
+  }
+
   // ───────────── API ─────────────
 
   async list(branchId: string, query: ClassListQueryDto): Promise<Page<ClassDto>> {

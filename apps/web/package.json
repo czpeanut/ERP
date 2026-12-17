@@ -12,10 +12,20 @@
   },
   "dependencies": {
     "@erp/shared": "workspace:*",
+    "@hookform/resolvers": "^7.0.21",
+    "@tanstack/react-query": "^5.108.7",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.93.0",
     "next": "^16.5.2",
     "openapi-fetch": "^0.17.0",
+    "radix-ui": "^1.8.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -24,6 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.35",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0"
   }
 }
