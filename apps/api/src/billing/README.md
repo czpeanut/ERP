@@ -82,7 +82,7 @@
 - 收據不可刪除、只能作廢一次（trigger 強制）。手動作廢（`POST /receipts/:id/void { reason }`）只限分校主任，用於列印錯誤等情況：收款本身不受影響，作廢的編號不重用。要退回收款請沖正。
 - 補開（`POST /payments/:id/reissue-receipt`，只限分校主任）：收款的收據作廢後，開立一張新編號的收據，舊收據維持作廢。收款仍有有效收據、已被沖正或本身是沖正紀錄時 409。每筆收款最多一張有效收據，由 partial unique index `receipts_one_active_per_payment` 保證（#68）。收款 DTO 的 `receipt` 是目前有效的收據，`receipts` 是全部歷史。
 - `GET /receipts/:id/pdf`：A4 收據，含補習班名稱、地址電話、收據編號、學生、付款方式、營業日、項目（帳單明細與帳單編號）、合計與金額大寫；作廢的收據加上「作廢」標記與原因。
-- PDF 由 `receipts/simple-pdf.ts` 產生，不需額外套件：中文使用 PDF 標準的非嵌入字型 `MSung-Light`（`UniCNS-UCS2-H`），由閱讀器以系統的繁體中文字型顯示。
+- PDF 由 `receipts/receipt-pdf.ts` 以 pdfkit 產生，字型為內附的 Noto Sans TC（`common/pdf/fonts`，#70），pdfkit 只內嵌用到的字（子集），收據約 20 KB，在沒有中文字型的手機與印表機上也能正確顯示。
 - 分校代碼、名稱、地址電話透過 A3 的 `BranchesService.findInfo` 取得。
 
 ## 測試資料清除
