@@ -4720,6 +4720,310 @@
         ]
       }
     },
+    "/receipts": {
+      "get": {
+        "operationId": "ReceiptsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "依收據編號搜尋",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "issuedFrom",
+            "required": false,
+            "in": "query",
+            "description": "開立日起（台北日期，含）",
+            "schema": {
+              "example": "2027-03-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "issuedTo",
+            "required": false,
+            "in": "query",
+            "description": "開立日迄（台北日期，含）",
+            "schema": {
+              "example": "2027-03-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "voided",
+            "required": false,
+            "in": "query",
+            "description": "true 只看已作廢、false 只看有效",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PageMetaDto"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReceiptDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/receipts/{id}": {
+      "get": {
+        "operationId": "ReceiptsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/receipts/{id}/pdf": {
+      "get": {
+        "operationId": "ReceiptsController_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF 檔",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/receipts/{id}/void": {
+      "post": {
+        "operationId": "ReceiptsController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidReceiptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
     "/teachers": {
       "get": {
         "operationId": "TeachersController_list",
@@ -8564,6 +8868,92 @@
             "type": "string",
             "example": "2027-03-03",
             "description": "沖正歸屬的營業日（台北日期）；未指定為今天"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "example": "TPE-01-2027-000123",
+            "description": "<分校代碼>-<年度>-<6 位流水號>"
+          },
+          "year": {
+            "type": "number",
+            "example": 2027
+          },
+          "seq": {
+            "type": "number",
+            "example": 123
+          },
+          "paymentId": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "example": 10000,
+            "description": "收款金額（元）"
+          },
+          "method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "businessDate": {
+            "type": "string",
+            "example": "2027-03-02",
+            "description": "收款營業日（台北日期）"
+          },
+          "issuedAt": {
+            "type": "string"
+          },
+          "voidedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "number",
+          "year",
+          "seq",
+          "paymentId",
+          "studentId",
+          "amount",
+          "method",
+          "businessDate",
+          "issuedAt",
+          "voidedAt",
+          "voidReason"
+        ]
+      },
+      "VoidReceiptDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "列印錯誤"
           }
         },
         "required": [

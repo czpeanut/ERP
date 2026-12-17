@@ -6,6 +6,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit.service';
 import { StudentsService } from '../../core/students.service';
 import { InvoicesService } from '../invoices/invoices.service';
+import { ReceiptsService } from '../receipts/receipts.service';
 import { fromDbDate, toDbDate } from '../shared/dates';
 import { conflict, notFound } from '../shared/errors';
 import type {
@@ -34,12 +35,14 @@ type PaymentWithRelations = Prisma.PaymentGetPayload<{ include: typeof withRelat
  * - 沖正：新增一筆負數收款（`reversalOfId` 指向原收款）與對應的負數沖帳，帳單狀態隨之回復。
  * - 同一張帳單的收款、沖正、作廢以 `SELECT … FOR UPDATE` 依序處理。
  * - 已日結的營業日不可新增收款（trigger 強制，全域 filter 轉成 409 `DAY_CLOSED`）。
+ * - 收款在同一個交易內開立收據；沖正時原收據在同一個交易內作廢（沖正本身不開收據）。
  */
 @Injectable()
 export class PaymentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly invoices: InvoicesService,
+    private readonly receipts: ReceiptsService,
     private readonly students: StudentsService,
     private readonly audit: AuditService,
   ) {}
@@ -115,6 +118,7 @@ export class PaymentsService {
         },
       });
       for (const id of new Set(invoiceIds)) await this.invoices.refreshStatus(tx, id);
+      await this.receipts.issue(tx, branchId, payment.id);
 
       const result = toDto(await this.find(tx, branchId, payment.id));
       await this.audit.record(
@@ -174,6 +178,8 @@ export class PaymentsService {
         },
       });
       for (const invoiceId of new Set(invoiceIds)) await this.invoices.refreshStatus(tx, invoiceId);
+      // 沖正不開收據；原收款的收據自動作廢
+      await this.receipts.voidForPayment(tx, original.id, `收款沖正：${dto.reason}`);
 
       const result = toDto(await this.find(tx, branchId, reversal.id));
       await this.audit.record(
