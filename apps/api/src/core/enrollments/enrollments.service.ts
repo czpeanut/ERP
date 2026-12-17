@@ -41,6 +41,40 @@ export class EnrollmentsService {
     private readonly audit: AuditService,
   ) {}
 
+  // ───────────── 給其他模組使用（「在讀」只算 ACTIVE，休學 SUSPENDED 不算） ─────────────
+
+  /** 班級目前在讀（ACTIVE）的報名：學生與從第幾堂開始上。可傳入目前的交易。 */
+  async activeEnrollmentsOfClass(
+    branchId: string,
+    classId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<{ studentId: string; startSessionSeq: number }[]> {
+    return db.enrollment.findMany({
+      where: { branchId, classId, status: EnrollmentStatus.ACTIVE },
+      select: { studentId: true, startSessionSeq: true },
+      orderBy: { studentId: 'asc' },
+    });
+  }
+
+  /**
+   * 這些學生在**所有分校**的在讀（ACTIVE）報名，給排課的學生衝堂檢查用。
+   * 只回傳 ID 與堂次，不含其他分校的學生或班級資料。
+   */
+  async activeEnrollmentsOfStudents(
+    studentIds: string[],
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<{ studentId: string; classId: string; branchId: string; startSessionSeq: number }[]> {
+    const unique = [...new Set(studentIds)];
+    if (unique.length === 0) return [];
+    return db.enrollment.findMany({
+      where: { studentId: { in: unique }, status: EnrollmentStatus.ACTIVE },
+      select: { studentId: true, classId: true, branchId: true, startSessionSeq: true },
+      orderBy: [{ studentId: 'asc' }, { classId: 'asc' }],
+    });
+  }
+
+  // ───────────── API ─────────────
+
   /** 班級名單。 */
   async listByClass(
     branchId: string,
