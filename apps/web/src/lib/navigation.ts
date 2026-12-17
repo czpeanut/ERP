@@ -58,8 +58,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: '帳務',
     items: [
-      { label: '帳單', href: '/invoices', icon: Receipt, roles: OFFICE, ready: false },
-      { label: '收款', href: '/payments', icon: Wallet, roles: OFFICE, ready: false },
+      { label: '帳單', href: '/invoices', icon: Receipt, roles: OFFICE, ready: true },
+      { label: '收款紀錄', href: '/payments', icon: Wallet, roles: OFFICE, ready: true },
     ],
   },
   {
