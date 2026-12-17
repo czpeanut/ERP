@@ -12,6 +12,7 @@ import { conflict, notFound } from '../shared/errors';
 import type {
   CreatePaymentDto,
   PaymentDto,
+  PaymentReceiptDto,
   PaymentListQueryDto,
   ReversePaymentDto,
 } from './payments.dto';
@@ -22,7 +23,7 @@ const withRelations = {
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   },
   reversedBy: { select: { id: true } },
-  receipt: true,
+  receipts: { orderBy: [{ issuedAt: 'asc' }, { seq: 'asc' }] },
 } satisfies Prisma.PaymentInclude;
 type PaymentWithRelations = Prisma.PaymentGetPayload<{ include: typeof withRelations }>;
 
@@ -35,7 +36,8 @@ type PaymentWithRelations = Prisma.PaymentGetPayload<{ include: typeof withRelat
  * - 沖正：新增一筆負數收款（`reversalOfId` 指向原收款）與對應的負數沖帳，帳單狀態隨之回復。
  * - 同一張帳單的收款、沖正、作廢以 `SELECT … FOR UPDATE` 依序處理。
  * - 已日結的營業日不可新增收款（trigger 強制，全域 filter 轉成 409 `DAY_CLOSED`）。
- * - 收款在同一個交易內開立收據；沖正時原收據在同一個交易內作廢（沖正本身不開收據）。
+ * - 收款在同一個交易內開立收據；沖正時有效收據在同一個交易內作廢（沖正本身不開收據）。
+ * - 收據作廢後可補開（`ReceiptsService.reissue`），每筆收款最多一張有效收據（資料庫 partial unique index）。
  */
 @Injectable()
 export class PaymentsService {
@@ -266,6 +268,7 @@ function unprocessable(message: string, details: Record<string, unknown>) {
 
 function toDto(p: PaymentWithRelations): PaymentDto {
   const allocated = sumTwd(p.allocations.map((a) => a.amount));
+  const activeReceipt = p.receipts.find((r) => r.voidedAt === null);
   return {
     id: p.id,
     branchId: p.branchId,
@@ -285,14 +288,17 @@ function toDto(p: PaymentWithRelations): PaymentDto {
       amount: a.amount,
     })),
     unallocatedAmount: p.amount - allocated,
-    receipt: p.receipt
-      ? {
-          id: p.receipt.id,
-          number: p.receipt.number,
-          issuedAt: p.receipt.issuedAt.toISOString(),
-          voidedAt: p.receipt.voidedAt?.toISOString() ?? null,
-          voidReason: p.receipt.voidReason,
-        }
-      : null,
+    receipt: activeReceipt ? toReceiptSummary(activeReceipt) : null,
+    receipts: p.receipts.map(toReceiptSummary),
+  };
+}
+
+function toReceiptSummary(r: PaymentWithRelations['receipts'][number]): PaymentReceiptDto {
+  return {
+    id: r.id,
+    number: r.number,
+    issuedAt: r.issuedAt.toISOString(),
+    voidedAt: r.voidedAt?.toISOString() ?? null,
+    voidReason: r.voidReason,
   };
 }

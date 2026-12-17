@@ -52,7 +52,17 @@ export class PaymentDto {
   reversedById!: string | null;
   @ApiProperty({ type: [PaymentAllocationDto] }) allocations!: PaymentAllocationDto[];
   @ApiProperty({ example: 0, description: '未沖帳金額（預收款，元）' }) unallocatedAmount!: number;
-  @ApiProperty({ type: PaymentReceiptDto, nullable: true }) receipt!: PaymentReceiptDto | null;
+  @ApiProperty({
+    type: PaymentReceiptDto,
+    nullable: true,
+    description: '目前有效（未作廢）的收據；沒有時為 null（沖正紀錄、或收據已作廢尚未補開）',
+  })
+  receipt!: PaymentReceiptDto | null;
+  @ApiProperty({
+    type: [PaymentReceiptDto],
+    description: '這筆收款開過的所有收據（含已作廢），依開立時間排序',
+  })
+  receipts!: PaymentReceiptDto[];
 }
 
 export class AllocationInputDto {
