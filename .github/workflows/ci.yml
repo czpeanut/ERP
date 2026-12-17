@@ -68,17 +68,6 @@ jobs:
       - name: 建置前端
         run: pnpm --filter @erp/web build
 
-  docker:
-    runs-on: ubuntu-latest
-    needs: check
-    steps:
-      - uses: actions/checkout@v4
-      - name: 建置映像
-        run: |
-          docker build -f apps/api/Dockerfile --target runtime -t erp-api .
-          docker build -f apps/api/Dockerfile --target migrate -t erp-migrate .
-          docker build -f apps/web/Dockerfile -t erp-web .
-
   e2e:
     runs-on: ubuntu-latest
     needs: check
@@ -98,7 +87,8 @@ jobs:
       - name: 建置共用套件（shared、db）
         run: pnpm build:packages
 
-      - name: 以 docker compose 啟動全系統（db、migrate、api、web）
+      # 同時驗證三個映像（api runtime、migrate、web）都能建置
+      - name: 以 docker compose 建置並啟動全系統（db、migrate、api、web）
         run: docker compose up -d --build
 
       - name: 安裝 Playwright 瀏覽器
