@@ -4,6 +4,8 @@ import {
   Building2,
   CalendarClock,
   CalendarDays,
+  ClipboardCheck,
+  FileStack,
   Contact,
   DoorOpen,
   GraduationCap,
@@ -78,6 +80,20 @@ export const NAV_GROUPS: NavGroup[] = [
     label: '排課',
     items: [
       { label: '課表', href: '/timetable', icon: CalendarDays, ready: true },
+      {
+        label: '課表版本',
+        href: '/schedule-plans',
+        icon: FileStack,
+        roles: ['BRANCH_MANAGER', 'STAFF', 'REGION_MANAGER'],
+        ready: true,
+      },
+      {
+        label: '我的課表校稿',
+        href: '/my-plan-schedules',
+        icon: ClipboardCheck,
+        roles: ['TEACHER'],
+        ready: true,
+      },
       { label: '老師', href: '/teachers', icon: Contact, roles: OFFICE, ready: true },
       {
         label: '可授課時段',

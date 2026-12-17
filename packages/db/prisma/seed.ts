@@ -240,6 +240,52 @@ async function main() {
     });
   }
 
+  // 課表版本（排課中）：示範校稿流程，與上面已開班的班級分開
+  const plan = await prisma.schedulePlan.upsert({
+    where: { branchId_term: { branchId: tpe.id, term: '2027F' } },
+    update: {},
+    create: {
+      branchId: tpe.id,
+      term: '2027F',
+      name: '2027 秋季課表',
+      preferences: {
+        create: [
+          { weekday: 2, dayPart: 'EVENING', willing: true, note: '國一、國二優先' },
+          { weekday: 3, dayPart: 'EVENING', willing: true },
+          { weekday: 6, dayPart: 'MORNING', willing: true, note: '週六上午可加開' },
+          { weekday: 0, dayPart: 'MORNING', willing: false },
+        ],
+      },
+    },
+  });
+  await prisma.class.upsert({
+    where: { branchId_code: { branchId: tpe.id, code: '2027F-MATH-G8A' } },
+    update: {},
+    create: {
+      branchId: tpe.id,
+      courseId: math.id,
+      code: '2027F-MATH-G8A',
+      name: '2027 秋季 國二數學 A 班',
+      termStart: d('2027-09-01'),
+      termEnd: d('2028-01-15'),
+      totalSessions: 18,
+      capacity: 20,
+      planId: plan.id,
+      schoolLevel: 'JUNIOR',
+      grade: 2,
+      schedules: {
+        create: {
+          weekday: 3,
+          startMinute: 19 * 60,
+          endMinute: 21 * 60,
+          teacherId: teacher.id,
+          classroomId: room.id,
+          effectiveFrom: d('2027-09-01'),
+        },
+      },
+    },
+  });
+
   const student = await prisma.student.upsert({
     where: { code: 'S0001' },
     update: {},
@@ -260,7 +306,7 @@ async function main() {
   }
 
   console.log(
-    'Seed 完成：2 個分校、5 個帳號、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、1 個班級、1 位學生',
+    'Seed 完成：2 個分校、5 個帳號、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、2 個班級、1 份課表版本、1 位學生',
   );
 }
 

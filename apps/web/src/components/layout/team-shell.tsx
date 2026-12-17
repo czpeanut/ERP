@@ -2,6 +2,8 @@
 
 import { ArrowLeft, UsersRound } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import { useCurrentUser } from '@/lib/auth/auth-provider';
 import { isHqAdmin } from '@/lib/auth/permissions';
 import { ROLE_LABELS } from '@/lib/labels';
@@ -58,9 +60,42 @@ export function TeamShell({ children }: { children: React.ReactNode }) {
           <UserMenu roleText={isHqAdmin(user) ? ROLE_LABELS.HQ_ADMIN : ROLE_LABELS.TEAM_LEADER} />
         </div>
       </header>
+      <TeamNav />
       <main key={current.id} className="flex-1 p-4 md:p-6">
         {children}
       </main>
     </div>
+  );
+}
+
+const TEAM_NAV = [
+  { href: '/team', label: '成員' },
+  { href: '/team/plan-reviews', label: '課表校稿' },
+];
+
+function TeamNav() {
+  const pathname = usePathname();
+  return (
+    <nav className="flex gap-1 border-b px-4" aria-label="團隊功能">
+      {TEAM_NAV.map((item) => {
+        const active =
+          item.href === '/team' ? pathname === '/team' : pathname.startsWith(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              '-mb-px border-b-2 px-3 py-2 text-sm',
+              active
+                ? 'border-primary font-medium'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

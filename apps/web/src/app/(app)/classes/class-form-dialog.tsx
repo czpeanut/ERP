@@ -15,21 +15,36 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useCurrentUser } from '@/lib/auth/auth-provider';
+import { isHqAdmin } from '@/lib/auth/permissions';
+import { SCHOOL_LEVEL_LABELS, type SchoolLevel } from '@/lib/organization';
 import { checkInteger, parseIntegerInput } from '@/lib/parse';
+import { planKeys } from '@/lib/schedule-plans';
 import { useApiMutation } from '@/lib/use-api-mutation';
 
 type Klass = components['schemas']['ClassDto'];
 
-/** 新增或編輯班級。已有報名的班級不能改課程或總堂數（後端會擋，並回傳原因）。 */
+const NONE = 'NONE';
+
+/**
+ * 新增或編輯班級。已有報名的班級不能改課程或總堂數（後端會擋，並回傳原因）。
+ * 課表版本只有總部可以設定；只能放進排課中的版本。
+ */
 export function ClassFormDialog({
   klass,
+  defaults,
   onClose,
   onSaved,
 }: {
   klass: Klass | null;
+  defaults?: { planId?: string };
   onClose: () => void;
   onSaved?: (klass: Klass) => void;
 }) {
+  const hq = isHqAdmin(useCurrentUser());
+  const [planId, setPlanId] = useState(klass?.planId ?? defaults?.planId ?? NONE);
+  const [schoolLevel, setSchoolLevel] = useState<string>(klass?.schoolLevel ?? NONE);
+  const [grade, setGrade] = useState<string>(klass?.grade?.toString() ?? NONE);
   const [courseId, setCourseId] = useState(klass?.courseId ?? '');
   const [code, setCode] = useState(klass?.code ?? '');
   const [name, setName] = useState(klass?.name ?? '');
@@ -44,6 +59,13 @@ export function ClassFormDialog({
     queryFn: async () =>
       unwrap(await api.GET('/courses', { params: { query: { pageSize: 100 } } })).items,
   });
+  const plans = useQuery({
+    queryKey: [...planKeys.all, { status: 'DRAFTING' }],
+    queryFn: async () =>
+      unwrap(await api.GET('/schedule-plans', { params: { query: { status: 'DRAFTING' } } })),
+    enabled: hq,
+  });
+
   // 編輯時，原本的課程即使已停用也要顯示
   const courseOptions =
     klass && courses.data && !courses.data.some((c) => c.id === klass.courseId)
@@ -82,12 +104,16 @@ export function ClassFormDialog({
         termEnd,
         totalSessions: sessionsValue as number,
         capacity: capacityValue as number,
+        schoolLevel: schoolLevel === NONE ? null : (schoolLevel as SchoolLevel),
+        grade: grade === NONE ? null : Number(grade),
+        // 只有總部可以設定課表版本；分校不送這個欄位
+        ...(hq ? { planId: planId === NONE ? null : planId } : {}),
       };
       return klass
         ? unwrap(await api.PATCH('/classes/{id}', { params: { path: { id: klass.id } }, body }))
         : unwrap(await api.POST('/classes', { body }));
     },
-    invalidate: [['classes']],
+    invalidate: [['classes'], planKeys.all],
     successMessage: klass ? '已更新班級' : '已新增班級',
     toastOnError: false,
     onSuccess: (saved) => {
@@ -179,7 +205,57 @@ export function ClassFormDialog({
             onChange={(e) => setCapacity(e.target.value)}
           />
         </Field>
+        <Field label="學制" htmlFor="schoolLevel">
+          <Select value={schoolLevel} onValueChange={setSchoolLevel}>
+            <SelectTrigger id="schoolLevel" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>不指定</SelectItem>
+              {(Object.keys(SCHOOL_LEVEL_LABELS) as SchoolLevel[]).map((l) => (
+                <SelectItem key={l} value={l}>
+                  {SCHOOL_LEVEL_LABELS[l]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="年級" htmlFor="grade" hint="學年升級時使用：三年級不再複製">
+          <Select value={grade} onValueChange={setGrade}>
+            <SelectTrigger id="grade" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>不指定</SelectItem>
+              {['1', '2', '3'].map((g) => (
+                <SelectItem key={g} value={g}>
+                  {['一', '二', '三'][Number(g) - 1]}年級
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
       </div>
+      {hq && (
+        <Field label="課表版本" htmlFor="planId" hint="放進版本後依校稿流程鎖定，只有總部可以排課">
+          <Select value={planId} onValueChange={setPlanId}>
+            <SelectTrigger id="planId" className="w-full">
+              <SelectValue placeholder={plans.isPending ? '載入中…' : undefined} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>不屬於課表版本</SelectItem>
+              {planId !== NONE && !plans.data?.some((p) => p.id === planId) && (
+                <SelectItem value={planId}>目前的版本</SelectItem>
+              )}
+              {plans.data?.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.term} {p.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      )}
     </FormDialog>
   );
 }
