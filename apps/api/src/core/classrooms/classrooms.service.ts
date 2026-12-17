@@ -11,6 +11,15 @@ import type {
   UpdateClassroomDto,
 } from './classrooms.dto';
 
+/** 給其他模組使用的教室資料。 */
+export interface ClassroomInfo {
+  id: string;
+  branchId: string;
+  name: string;
+  capacity: number;
+  active: boolean;
+}
+
 /** 教室屬於分校；所有查詢都以 branchId 過濾。 */
 @Injectable()
 export class ClassroomsService {
@@ -18,6 +27,36 @@ export class ClassroomsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
   ) {}
+
+  // ───────────── 給其他模組使用 ─────────────
+
+  /** 取得分校內的教室（含停用的）；不存在或不屬於該分校時 404。可傳入目前的交易。 */
+  async findInBranch(
+    branchId: string,
+    classroomId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<ClassroomInfo> {
+    return toClassroomDto(await this.find(db, branchId, classroomId));
+  }
+
+  /**
+   * 教室名稱（id → name），給課表回應使用。指定 branchId 時只查該分校的教室；
+   * 老師的跨分校課表可省略 branchId。不存在的 ID 不出現在結果中。
+   */
+  async namesByIds(
+    ids: string[],
+    opts: { branchId?: string; db?: Prisma.TransactionClient } = {},
+  ): Promise<Map<string, string>> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return new Map();
+    const rows = await (opts.db ?? this.prisma).classroom.findMany({
+      where: { id: { in: unique }, ...(opts.branchId ? { branchId: opts.branchId } : {}) },
+      select: { id: true, name: true },
+    });
+    return new Map(rows.map((r) => [r.id, r.name]));
+  }
+
+  // ───────────── API ─────────────
 
   async list(branchId: string, query: ClassroomListQueryDto): Promise<Page<ClassroomDto>> {
     const where: Prisma.ClassroomWhereInput = {

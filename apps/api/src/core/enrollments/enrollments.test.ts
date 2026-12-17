@@ -79,6 +79,14 @@ async function newClass(
       totalSessions: 12,
       capacity: opts.capacity ?? 30,
       status: opts.status ?? 'OPEN',
+      // 報名時帳務模組依預設收費方案開帳單（#13），沒有方案會拒絕報名
+      feePlans: {
+        create: {
+          name: '一般',
+          isDefault: true,
+          items: { create: [{ kind: 'TUITION', name: '學費', amount: 12000 }] },
+        },
+      },
     },
   });
   return k.id;
@@ -128,15 +136,25 @@ beforeEach(() => {
 afterAll(async () => {
   await app?.close();
   const branchIds = [ids.tpe, ids.ntp];
-  await prisma.enrollment.deleteMany({ where: { branchId: { in: branchIds } } });
-  await prisma.class.deleteMany({ where: { branchId: { in: branchIds } } });
-  await prisma.course.deleteMany({ where: { id: ids.course } });
-  await prisma.student.deleteMany({ where: { id: { in: students } } });
   const userIds = [ids.staff, ids.ntpStaff, ids.teacher];
   await prisma.auditLog.deleteMany({ where: { userId: { in: userIds } } });
-  await prisma.userBranchRole.deleteMany({ where: { userId: { in: userIds } } });
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } });
-  await prisma.branch.deleteMany({ where: { id: { in: branchIds } } });
+  // 帳務模組（#13）報名時會開帳單；帳單明細只新增不刪除（trigger），帳單也就刪不掉。
+  // 有帳單時保留這次測試的資料（分校、班級、學生代碼都含唯一的 tag，不影響其他測試）。
+  const invoices = await prisma.invoice.count({ where: { branchId: { in: branchIds } } });
+  if (invoices === 0) {
+    const classIds = (
+      await prisma.class.findMany({ where: { branchId: { in: branchIds } }, select: { id: true } })
+    ).map((c) => c.id);
+    await prisma.feePlanItem.deleteMany({ where: { feePlan: { classId: { in: classIds } } } });
+    await prisma.feePlan.deleteMany({ where: { classId: { in: classIds } } });
+    await prisma.enrollment.deleteMany({ where: { branchId: { in: branchIds } } });
+    await prisma.class.deleteMany({ where: { id: { in: classIds } } });
+    await prisma.course.deleteMany({ where: { id: ids.course } });
+    await prisma.student.deleteMany({ where: { id: { in: students } } });
+    await prisma.userBranchRole.deleteMany({ where: { userId: { in: userIds } } });
+    await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+    await prisma.branch.deleteMany({ where: { id: { in: branchIds } } });
+  }
   await prisma.$disconnect();
 });
 

@@ -358,3 +358,49 @@ describe('帳務只新增不修改', () => {
       });
     }));
 });
+
+describe('收費方案', () => {
+  const plan = (f: Awaited<ReturnType<typeof fixture>>, isDefault: boolean) =>
+    insert('fee_plans', { id: f.id(), classId: f.classId, name: uid('方案'), isDefault });
+
+  it('每班最多一個預設方案，非預設方案不限', () =>
+    inTx(async () => {
+      const f = await fixture();
+      const defaultId = await plan(f, true);
+      await plan(f, false);
+      await plan(f, false);
+      await expectRejected(
+        `INSERT INTO "fee_plans" ("id", "classId", "name", "isDefault") VALUES ($1, $2, '第二個預設', true)`,
+        [f.id(), f.classId],
+        /fee_plans_one_default_per_class/,
+      );
+      // 其他班級各自可以有一個預設
+      await insert('fee_plans', { id: f.id(), classId: f.class2Id, name: '預設', isDefault: true });
+      // 先取消原預設，再設新的預設可以
+      await q(`UPDATE "fee_plans" SET "isDefault" = false WHERE "id" = $1`, [defaultId]);
+      await plan(f, true);
+    }));
+
+  it('已被帳單使用的方案不可刪除', () =>
+    inTx(async () => {
+      const f = await fixture();
+      const usedId = await plan(f, true);
+      const unusedId = await plan(f, false);
+      await insert('invoices', {
+        id: f.id(),
+        branchId: f.branchId,
+        studentId: f.studentId,
+        feePlanId: usedId,
+        number: uid('INV'),
+        dueDate: '2027-03-01',
+        totalAmount: 12000,
+        createdById: 'tester',
+      });
+      await expectRejected(
+        `DELETE FROM "fee_plans" WHERE "id" = $1`,
+        [usedId],
+        /invoices_feePlanId_fkey/,
+      );
+      await q(`DELETE FROM "fee_plans" WHERE "id" = $1`, [unusedId]);
+    }));
+});

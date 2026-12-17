@@ -8,3 +8,5 @@ apps/web/src/api/schema.d.ts
 apps/api/openapi.json
 apps/web/next-env.d.ts
 **/generated/**
+e2e/test-results
+e2e/playwright-report
