@@ -3836,6 +3836,340 @@
         ]
       }
     },
+    "/classes/{classId}/fee-plans": {
+      "get": {
+        "operationId": "FeePlansController_list",
+        "parameters": [
+          {
+            "name": "classId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeePlanDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "fee-plans"
+        ]
+      },
+      "post": {
+        "operationId": "FeePlansController_create",
+        "parameters": [
+          {
+            "name": "classId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeePlanDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "fee-plans"
+        ]
+      }
+    },
+    "/fee-plans/{id}": {
+      "get": {
+        "operationId": "FeePlansController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeePlanDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "fee-plans"
+        ]
+      },
+      "patch": {
+        "operationId": "FeePlansController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFeePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeePlanDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "fee-plans"
+        ]
+      },
+      "delete": {
+        "operationId": "FeePlansController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "fee-plans"
+        ]
+      }
+    },
+    "/fee-plans/{id}/set-default": {
+      "post": {
+        "operationId": "FeePlansController_setDefault",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeePlanDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "fee-plans"
+        ]
+      }
+    },
     "/teachers": {
       "get": {
         "operationId": "TeachersController_list",
@@ -7039,6 +7373,166 @@
           "ip",
           "createdAt"
         ]
+      },
+      "FeeItemKind": {
+        "type": "string",
+        "enum": [
+          "TUITION",
+          "MATERIAL",
+          "REGISTRATION",
+          "OTHER"
+        ]
+      },
+      "FeePlanItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeeItemKind"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "學費"
+          },
+          "amount": {
+            "type": "number",
+            "example": 12000,
+            "description": "整期金額（元）"
+          },
+          "prorate": {
+            "type": "boolean",
+            "description": "插班時是否依剩餘堂數比例計算"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "amount",
+          "prorate"
+        ]
+      },
+      "FeePlanDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "一般"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "報名時自動開帳單使用的方案；每班恰有一個"
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 13500,
+            "description": "各項目金額加總（元）"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "已被帳單使用：不可刪除、不可修改項目（可改名稱、設為預設），需要調整請新增方案"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeePlanItemDto"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "classId",
+          "name",
+          "isDefault",
+          "totalAmount",
+          "locked",
+          "items",
+          "createdAt"
+        ]
+      },
+      "FeePlanItemInputDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeeItemKind"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "學費"
+          },
+          "amount": {
+            "type": "number",
+            "example": 12000,
+            "description": "整期金額（整數元）"
+          },
+          "prorate": {
+            "type": "boolean",
+            "description": "插班時是否依剩餘堂數比例計算。未指定時：學費（TUITION）為 true，其他為 false"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "amount"
+        ]
+      },
+      "CreateFeePlanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "一般"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "設為預設方案。班級的第一個方案一律為預設"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeePlanItemInputDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ]
+      },
+      "UpdateFeePlanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "一般"
+          },
+          "items": {
+            "description": "整批替換項目；方案已被帳單使用時不可修改",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeePlanItemInputDto"
+            }
+          }
+        }
       },
       "TeacherDto": {
         "type": "object",
