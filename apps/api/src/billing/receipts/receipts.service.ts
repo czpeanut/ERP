@@ -66,14 +66,14 @@ export class ReceiptsService {
     return receipt;
   }
 
-  /** 沖正收款時作廢原收據（已作廢或沒有收據時不動作）。 */
+  /** 沖正收款時作廢目前有效的收據（沒有有效收據時不動作）。 */
   async voidForPayment(
     tx: Prisma.TransactionClient,
     paymentId: string,
     reason: string,
   ): Promise<void> {
-    const receipt = await tx.receipt.findUnique({ where: { paymentId } });
-    if (!receipt || receipt.voidedAt) return;
+    const receipt = await tx.receipt.findFirst({ where: { paymentId, voidedAt: null } });
+    if (!receipt) return;
     await this.markVoid(tx, receipt.id, reason);
   }
 
@@ -106,8 +106,8 @@ export class ReceiptsService {
   }
 
   /**
-   * 作廢收據（例如列印錯誤）。收款本身不受影響；要退回收款請用沖正（原收據會自動作廢）。
-   * 收據與收款一對一，作廢後不會重新開立，編號也不重用。
+   * 作廢收據（例如列印錯誤）。收款本身不受影響；作廢後可用 `reissue` 補開新編號的收據，
+   * 作廢的編號不重用。要退回收款請用沖正（有效收據會自動作廢）。
    */
   void(branchId: string, id: string, dto: VoidReceiptDto): Promise<ReceiptDto> {
     return this.prisma.$transaction(async (tx) => {
@@ -116,6 +116,62 @@ export class ReceiptsService {
       if (receipt.voidedAt) throw conflict('收據已作廢', { receiptId: id });
       await this.markVoid(tx, id, dto.reason);
       return toDto(await this.find(tx, branchId, id));
+    });
+  }
+
+  /**
+   * 補開收據：收款目前沒有有效收據（原收據已作廢）時，開立一張新編號的收據；舊收據維持作廢。
+   * 沖正紀錄（負數收款）與已被沖正的收款不能補開。
+   * 以 `SELECT … FOR UPDATE` 鎖住收款，同一筆收款的補開依序處理；資料庫的 partial unique index
+   * `receipts_one_active_per_payment` 另外保證每筆收款最多一張有效收據。
+   */
+  reissue(branchId: string, paymentId: string): Promise<ReceiptDto> {
+    return this.prisma.$transaction(async (tx) => {
+      const [payment] = await tx.$queryRaw<{ id: string; reversalOfId: string | null }[]>`
+        SELECT id, "reversalOfId" FROM payments
+        WHERE id = ${paymentId} AND "branchId" = ${branchId}
+        FOR UPDATE`;
+      if (!payment) throw notFound('找不到這筆收款');
+      if (payment.reversalOfId) {
+        throw conflict('沖正紀錄不開立收據', { paymentId });
+      }
+      const reversed = await tx.payment.findUnique({
+        where: { reversalOfId: paymentId },
+        select: { id: true },
+      });
+      if (reversed) {
+        throw conflict('這筆收款已經沖正，不能補開收據', { paymentId, reversedById: reversed.id });
+      }
+      const active = await tx.receipt.findFirst({
+        where: { paymentId, voidedAt: null },
+        select: { id: true, number: true },
+      });
+      if (active) {
+        throw conflict(`收據 ${active.number} 仍有效，請先作廢再補開`, {
+          paymentId,
+          receiptId: active.id,
+        });
+      }
+      const previous = await tx.receipt.findMany({
+        where: { paymentId },
+        select: { id: true },
+        orderBy: { issuedAt: 'asc' },
+      });
+      const receipt = await this.issue(tx, branchId, paymentId);
+      await this.audit.record(
+        {
+          action: 'reissue',
+          entity: 'receipts',
+          entityId: receipt.id,
+          after: {
+            paymentId,
+            number: receipt.number,
+            previousReceiptIds: previous.map((r) => r.id),
+          },
+        },
+        tx,
+      );
+      return toDto(await this.find(tx, branchId, receipt.id));
     });
   }
 

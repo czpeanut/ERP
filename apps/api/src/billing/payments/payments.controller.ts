@@ -9,12 +9,17 @@ import {
   PaymentListQueryDto,
   ReversePaymentDto,
 } from './payments.dto';
+import { ReceiptDto } from '../receipts/receipts.dto';
+import { ReceiptsService } from '../receipts/receipts.service';
 import { PaymentsService } from './payments.service';
 
 @ApiTags('payments')
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly payments: PaymentsService) {}
+  constructor(
+    private readonly payments: PaymentsService,
+    private readonly receipts: ReceiptsService,
+  ) {}
 
   /** 收款紀錄（含沖正），依收款時間新到舊排序。 */
   @Get()
@@ -58,5 +63,17 @@ export class PaymentsController {
     @Body() dto: ReversePaymentDto,
   ): Promise<PaymentDto> {
     return this.payments.reverse(branchId, user.id, id, dto);
+  }
+
+  /**
+   * 補開收據：原收據作廢後，為這筆收款開立新編號的收據（舊收據維持作廢）。只有分校主任可以補開。
+   * 收款仍有有效收據、已被沖正、或本身是沖正紀錄時回 409。
+   */
+  @Post(':id/reissue-receipt')
+  @HttpCode(201)
+  @BranchScoped('BRANCH_MANAGER')
+  @ApiCreatedResponse({ type: ReceiptDto })
+  reissueReceipt(@CurrentBranch() branchId: string, @Param('id') id: string): Promise<ReceiptDto> {
+    return this.receipts.reissue(branchId, id);
   }
 }

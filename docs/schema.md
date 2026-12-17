@@ -98,6 +98,7 @@ User ─ UserBranchRole（User × Branch × Role）
 | 金額 CHECK                            | 收費項目不可為負、收款與沖帳金額不可為 0、折扣萬分比 ≤ 10000 等                        |
 | `refund_rule_tiers_chk`               | 區間種類與 `elapsedNum`／`elapsedDen` 的組合必須合法                                   |
 | `*_immutable` trigger                 | `invoice_lines`、`payments`、`payment_allocations`、`daily_closes` 不可 UPDATE／DELETE |
+| `receipts_one_active_per_payment`     | 同一筆收款最多一張有效（未作廢）收據；作廢後可補開新編號（partial unique index）       |
 | `receipts_void_only` trigger          | 收據只能作廢一次，不可改其他欄位、不可刪除                                             |
 | `payments_reject_after_close` trigger | 已日結的分校營業日不可新增收款                                                         |
 
