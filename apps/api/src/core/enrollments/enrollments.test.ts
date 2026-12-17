@@ -265,30 +265,54 @@ describe('插班', () => {
     expect(billing.created[0]?.startSessionSeq).toBe(5);
   });
 
-  it('未指定堂次：預設為下一堂尚未上、未取消的課（補課堂不算）', async () => {
+  /**
+   * 建立課堂（排課模組的資料，測試直接寫入）。每次用新的老師，避免不同案例的課堂時段互相衝突。
+   * days：相對於現在的天數（負數為過去）。
+   */
+  async function createSessions(
+    forClassId: string,
+    specs: { seq: number; days: number; status?: 'CANCELLED'; isMakeup?: boolean }[],
+  ) {
     const teacher = await prisma.teacher.create({ data: { name: `${tag}老師` } });
     teacherIds.push(teacher.id);
     const at = (days: number) => new Date(Date.now() + days * 86_400_000);
-    const session = (seq: number, days: number, extra: object = {}) => ({
-      classId,
-      branchId: ids.tpe,
-      seq,
-      teacherId: teacher.id,
-      startsAt: at(days),
-      endsAt: new Date(at(days).getTime() + 3_600_000),
-      ...extra,
-    });
     await prisma.session.createMany({
-      data: [
-        session(3, -7), // 已上過
-        session(4, 1, { status: 'CANCELLED' }), // 取消的課不算
-        session(2, 2, { isMakeup: true }), // 補課堂不算
-        session(5, 3),
-        session(6, 10),
-      ],
+      data: specs.map(({ days, ...rest }) => ({
+        classId: forClassId,
+        branchId: ids.tpe,
+        teacherId: teacher.id,
+        startsAt: at(days),
+        endsAt: new Date(at(days).getTime() + 3_600_000),
+        ...rest,
+      })),
     });
+  }
+
+  it('未指定堂次：預設為下一堂尚未上的課；原定時間未到的取消課堂算尚未上（之後補課沿用原堂次），補課堂不算', async () => {
+    await createSessions(classId, [
+      { seq: 3, days: -7 }, // 已上過
+      { seq: 4, days: 1, status: 'CANCELLED' }, // 未來的取消課堂：之後補課沿用第 4 堂，所以從第 4 堂起算
+      { seq: 2, days: 2, isMakeup: true }, // 補課堂沿用原堂次，不算
+      { seq: 5, days: 3 },
+      { seq: 6, days: 10 },
+    ]);
     const s = await newStudent('插班預設');
     const res = await enroll(classId, { studentId: s }).expect(201);
+    expect(res.body.startSessionSeq).toBe(4);
+    expect(billing.created[0]?.startSessionSeq).toBe(4);
+  });
+
+  it('未指定堂次：原定時間已過的取消課堂不算', async () => {
+    const pastCancelled = await newClass(ids.tpe, 'TPE-STARTED-PAST-CANCEL', {
+      termStart: '2020-01-01',
+    });
+    await createSessions(pastCancelled, [
+      { seq: 3, days: -7 }, // 已上過
+      { seq: 4, days: -1, status: 'CANCELLED' }, // 原定時間已過、已取消：跳過
+      { seq: 5, days: 3 },
+    ]);
+    const s = await newStudent('插班預設2');
+    const res = await enroll(pastCancelled, { studentId: s }).expect(201);
     expect(res.body.startSessionSeq).toBe(5);
     expect(billing.created[0]?.startSessionSeq).toBe(5);
   });
