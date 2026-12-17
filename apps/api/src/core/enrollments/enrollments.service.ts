@@ -4,6 +4,7 @@ import { EnrollmentStatus, ErrorCode, toTaipeiDateString } from '@erp/shared';
 import { DomainEventBus } from '../../common/events/domain-event-bus';
 import { type Page, pageArgs, toPage } from '../../common/http/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SessionQueriesService } from '../../scheduling/session-query.service';
 import { AuditService } from '../audit/audit.service';
 import { ClassesService, type ClassInfo } from '../classes/classes.service';
 import { notFound } from '../shared/not-found';
@@ -39,6 +40,7 @@ export class EnrollmentsService {
     private readonly classes: ClassesService,
     private readonly events: DomainEventBus,
     private readonly audit: AuditService,
+    private readonly sessionQueries: SessionQueriesService,
   ) {}
 
   // ───────────── 給其他模組使用（「在讀」只算 ACTIVE，休學 SUSPENDED 不算） ─────────────
@@ -157,7 +159,13 @@ export class EnrollmentsService {
         });
       }
 
-      const startSessionSeq = resolveStartSeq(klass, dto.startSessionSeq);
+      const startSessionSeq =
+        dto.startSessionSeq !== undefined
+          ? checkStartSeq(klass, dto.startSessionSeq)
+          : defaultStartSeq(
+              klass,
+              await this.sessionQueries.nextUnheldSessionSeq(branchId, classId, new Date(), tx),
+            );
       const created = await tx.enrollment.create({
         data: { studentId: student.id, classId, branchId, startSessionSeq },
         include: withNames,
@@ -265,24 +273,29 @@ export class EnrollmentsService {
   }
 }
 
-/**
- * 插班從第幾堂開始。
- * TODO(#37)：A2 提供「下一堂未上的課」查詢後，開班後的預設值改為呼叫該方法。
- */
-function resolveStartSeq(klass: ClassInfo, requested: number | undefined): number {
-  if (requested !== undefined) {
-    if (requested > klass.totalSessions) {
-      throw new UnprocessableEntityException({
-        code: ErrorCode.CONSTRAINT_VIOLATION,
-        message: `開始堂次不能超過總堂數（${klass.totalSessions} 堂）`,
-      });
-    }
-    return requested;
+/** 指定的開始堂次不可超過總堂數（下限 1 由 DTO 驗證）。 */
+function checkStartSeq(klass: ClassInfo, requested: number): number {
+  if (requested > klass.totalSessions) {
+    throw new UnprocessableEntityException({
+      code: ErrorCode.CONSTRAINT_VIOLATION,
+      message: `開始堂次不能超過總堂數（${klass.totalSessions} 堂）`,
+    });
   }
+  return requested;
+}
+
+/**
+ * 未指定開始堂次時的預設值：下一堂尚未上、未取消的課（排課模組提供，補課堂不算）。
+ * - 有下一堂 → 從那一堂開始。
+ * - 沒有課堂、但還沒到開班日（尚未排課）→ 從第 1 堂開始。
+ * - 已開課卻沒有下一堂（課都上完，或沒有排課資料）→ 422，請使用者指定。
+ */
+function defaultStartSeq(klass: ClassInfo, nextUnheld: number | null): number {
+  if (nextUnheld !== null) return nextUnheld;
   if (toTaipeiDateString(new Date()) < klass.termStart) return 1;
   throw new UnprocessableEntityException({
     code: ErrorCode.CONSTRAINT_VIOLATION,
-    message: '班級已開課，請指定從第幾堂開始上（startSessionSeq）',
+    message: '找不到尚未上的課堂，請指定從第幾堂開始上（startSessionSeq）',
   });
 }
 

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@erp/db';
 import { type AuthUser, isHqAdmin } from '../../common/auth/auth-user';
+import { ClassesService } from '../../core/classes.service';
+import { ClassroomsService } from '../../core/classrooms.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { assertDateRange } from '../availability/availability.service';
 import { addDays, taipeiMinuteToUtc } from '../shared/dates';
@@ -37,6 +39,8 @@ export class TimetableService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly teachers: TeachersService,
+    private readonly classes: ClassesService,
+    private readonly classrooms: ClassroomsService,
   ) {}
 
   async list(
@@ -71,9 +75,24 @@ export class TimetableService {
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     });
 
+    const isBusy = (s: (typeof rows)[number]) => s.branchId !== branchId && !fullAccess;
+    // 只查需要顯示細節的課堂的名稱；跨分校（老師本人、總部）時不限分校。
+    const visible = rows.filter((s) => !isBusy(s));
+    const nameScope = crossBranch && fullAccess ? {} : { branchId };
+    const [classNames, roomNames] = await Promise.all([
+      this.classes.namesByIds(
+        visible.map((s) => s.classId),
+        nameScope,
+      ),
+      this.classrooms.namesByIds(
+        visible.flatMap((s) => (s.classroomId ? [s.classroomId] : [])),
+        nameScope,
+      ),
+    ]);
+
     const out: TimetableEntryDto[] = [];
     for (const s of rows) {
-      const busy = s.branchId !== branchId && !fullAccess;
+      const busy = isBusy(s);
       // 其他分校取消的課不影響忙碌狀態，也不透露
       if (busy && s.status === 'CANCELLED') continue;
       out.push(
@@ -83,9 +102,12 @@ export class TimetableService {
               id: null,
               branchId: s.branchId,
               classId: null,
+              classCode: null,
+              className: null,
               seq: null,
               teacher: s.teacher,
               classroomId: null,
+              classroomName: null,
               startsAt: s.startsAt.toISOString(),
               endsAt: s.endsAt.toISOString(),
               status: null,
@@ -97,9 +119,12 @@ export class TimetableService {
               id: s.id,
               branchId: s.branchId,
               classId: s.classId,
+              classCode: classNames.get(s.classId)?.code ?? null,
+              className: classNames.get(s.classId)?.name ?? null,
               seq: s.seq,
               teacher: s.teacher,
               classroomId: s.classroomId,
+              classroomName: s.classroomId ? (roomNames.get(s.classroomId) ?? null) : null,
               startsAt: s.startsAt.toISOString(),
               endsAt: s.endsAt.toISOString(),
               status: s.status,
