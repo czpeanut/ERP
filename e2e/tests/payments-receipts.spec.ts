@@ -15,17 +15,21 @@ interface Invoice {
   paidAmount: number;
   balanceAmount: number;
 }
+interface Receipt {
+  id: string;
+  number: string;
+  voidedAt: string | null;
+  voidReason: string | null;
+}
 interface Payment {
   id: string;
   amount: number;
   reversalOfId: string | null;
   reversedById: string | null;
-  receipt: {
-    id: string;
-    number: string;
-    voidedAt: string | null;
-    voidReason: string | null;
-  } | null;
+  /** 目前有效的收據 */
+  receipt: Receipt | null;
+  /** 全部收據（含作廢） */
+  receipts: Receipt[];
 }
 
 const receiptNumber = (branchCode: string, seq: number) =>
@@ -95,7 +99,14 @@ test('部分付款 → 付清 → 沖正：帳單狀態隨之變化，收據連�
 
   const original = (await (await api.get(`/payments/${p1.id}`)).json()) as Payment;
   expect(original.reversedById).toBe(r.id);
-  expect(original.receipt?.voidedAt).not.toBeNull();
+  expect(original.receipt).toBeNull();
+  expect(original.receipts).toEqual([
+    expect.objectContaining({
+      number: receiptNumber(branch.code, 1),
+      voidedAt: expect.any(String),
+      voidReason: expect.stringContaining('收款沖正'),
+    }),
+  ]);
   expect(await getInvoice(api, invoice.id)).toMatchObject({
     status: 'PARTIALLY_PAID',
     paidAmount: 6000,
@@ -193,4 +204,49 @@ test('分校隔離：不能沖到其他分校的帳單，也看不到其他分�
   expect(await ids('/invoices')).toEqual([a.invoices[0]!.id]);
   expect(await ids('/payments')).toEqual([]);
   expect(await ids('/receipts')).toEqual([]);
+});
+
+test('主任作廢收據後補開：新收據接續編號，舊收據維持作廢；已沖正的收款不能補開', async ({
+  factory,
+  apiAs,
+}) => {
+  const { branch, api, invoices } = await setup(factory, apiAs);
+  const manager = await factory.staff(branch.id, 'BRANCH_MANAGER');
+  const asManager = await apiAs(manager.id, branch.id);
+  const invoice = invoices[0]!;
+
+  const paid = (await (await pay(api, invoice.id, 3000)).json()) as Payment;
+  const first = paid.receipt!;
+  expect(first.number).toBe(receiptNumber(branch.code, 1));
+
+  // 行政不能作廢收據，也不能補開
+  expect(
+    (await api.post(`/receipts/${first.id}/void`, { data: { reason: '列印錯誤' } })).status(),
+  ).toBe(403);
+  const voided = await asManager.post(`/receipts/${first.id}/void`, {
+    data: { reason: '列印錯誤' },
+  });
+  expect(voided.status(), await voided.text()).toBe(200);
+  expect((await api.post(`/payments/${paid.id}/reissue-receipt`)).status()).toBe(403);
+
+  // 有效收據作廢後補開：新編號、舊的維持作廢；收款本身與帳單不受影響
+  const reissued = await asManager.post(`/payments/${paid.id}/reissue-receipt`);
+  expect(reissued.status(), await reissued.text()).toBe(201);
+  const after = (await (await api.get(`/payments/${paid.id}`)).json()) as Payment;
+  expect(after.receipt?.number).toBe(receiptNumber(branch.code, 2));
+  expect(after.receipts).toHaveLength(2);
+  expect(after.receipts.find((r) => r.id === first.id)?.voidReason).toBe('列印錯誤');
+  expect(await getInvoice(api, invoice.id)).toMatchObject({ paidAmount: 3000 });
+
+  // 仍有有效收據時不能再補開
+  const twice = await asManager.post(`/payments/${paid.id}/reissue-receipt`);
+  expect(twice.status()).toBe(409);
+
+  // 沖正後收據自動作廢，不能補開
+  expect(
+    (await api.post(`/payments/${paid.id}/reverse`, { data: { reason: '退費' } })).status(),
+  ).toBe(201);
+  const reissueReversed = await asManager.post(`/payments/${paid.id}/reissue-receipt`);
+  expect(reissueReversed.status()).toBe(409);
+  expect((await getInvoice(api, invoice.id)).paidAmount).toBe(0);
 });
