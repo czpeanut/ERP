@@ -14,7 +14,10 @@ import type {
   WithdrawEnrollmentDto,
 } from './enrollments.dto';
 
-/** 仍佔用名額、不可重複報名的狀態。 */
+/**
+ * 「仍在班上」的狀態：同一班不可重複報名、可以退班。
+ * 名額只計 ACTIVE（休學 SUSPENDED 不佔名額，復學時需有空位），與 ClassesService 的在讀人數一致。
+ */
 const CURRENT: EnrollmentStatus[] = [EnrollmentStatus.ACTIVE, EnrollmentStatus.SUSPENDED];
 
 const withNames = {

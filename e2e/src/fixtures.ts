@@ -14,7 +14,7 @@ import { Factory } from './factory';
 /** 開發用登入標頭，對應 apps/api/src/common/auth/authentication.service.ts。 */
 export const DEV_USER_HEADER = 'x-dev-user-id';
 
-type ApiAs = (userId?: string, branchId?: string) => Promise<APIRequestContext>;
+export type ApiAs = (userId?: string, branchId?: string) => Promise<APIRequestContext>;
 
 export const test = base.extend<{ factory: Factory; apiAs: ApiAs }, { prisma: PrismaClient }>({
   // 每個 worker 共用一個資料庫連線
