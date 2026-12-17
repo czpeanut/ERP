@@ -178,10 +178,14 @@ export class SessionsService {
         next.classroomId === before.classroomId;
       if (unchanged) return toSessionDto(before);
 
-      const found = await this.conflicts.check(branchId, [{ ...next, classId: before.classId }], {
-        tx,
-        excludeSessionIds: [id],
-      });
+      const found = await this.conflicts.check(
+        branchId,
+        [{ ...next, classId: before.classId, seq: before.seq }],
+        {
+          tx,
+          excludeSessionIds: [id],
+        },
+      );
       if (found.length > 0) throw sessionConflict(this.conflicts.toDtos(found, actor.viewer));
 
       const after = await tx.session.update({ where: { id }, data: next });

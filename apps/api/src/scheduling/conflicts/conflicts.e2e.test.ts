@@ -143,6 +143,9 @@ afterAll(async () => {
   await prisma.session.deleteMany({ where: { teacherId: { in: teacherIds } } });
   await prisma.teacherAvailability.deleteMany({ where: { teacherId: { in: teacherIds } } });
   await prisma.teacher.deleteMany({ where: { id: { in: teacherIds } } });
+  await prisma.enrollment.deleteMany({ where: { branchId: { in: [ids.tpe, ids.ntp] } } });
+  await prisma.student.deleteMany({ where: { code: { startsWith: tag } } });
+  await prisma.branchSetting.deleteMany({ where: { branchId: { in: [ids.tpe, ids.ntp] } } });
   await prisma.class.deleteMany({ where: { courseId: ids.course } });
   await prisma.classroom.deleteMany({ where: { branchId: { in: [ids.tpe, ids.ntp] } } });
   await prisma.course.deleteMany({ where: { id: ids.course } });
@@ -273,5 +276,68 @@ describe('POST /scheduling/check', () => {
 
   it('候選課堂不可為空', async () => {
     await check(ids.staff, { candidates: [] }).expect(400);
+  });
+});
+
+describe('分校設定、教室與學生衝堂', () => {
+  it('交通緩衝用分校設定（取兩個分校中較長的）', async () => {
+    await prisma.branchSetting.create({ data: { branchId: ids.ntp, travelBufferMinutes: 60 } });
+    try {
+      // 板橋 18:40 下課，台北 19:30 開始：間隔 50 分鐘，板橋要求 60 分鐘
+      const res = await check(ids.staff, { candidates: [candidate()] }).expect(200);
+      expect(res.body.conflicts).toEqual([
+        expect.objectContaining({
+          type: 'TRAVEL_BUFFER',
+          bufferMinutes: 60,
+          message: '老師同一天在其他分校有課，兩堂之間至少要間隔 60 分鐘',
+        }),
+      ]);
+    } finally {
+      await prisma.branchSetting.deleteMany({ where: { branchId: ids.ntp } });
+    }
+  });
+
+  it('教室必須屬於目前分校且在使用中', async () => {
+    const other = await check(ids.staff, { candidates: [candidate({ classroomId: ids.roomNtp })] });
+    expect(other.status).toBe(404);
+    const closed = await prisma.classroom.create({
+      data: { branchId: ids.tpe, name: `停用-${tag}`, capacity: 10, active: false },
+    });
+    const res = await check(ids.staff, {
+      candidates: [candidate({ classroomId: closed.id })],
+    }).expect(422);
+    expect(res.body.message).toBe(`教室「停用-${tag}」已停用，不能排課`);
+  });
+
+  it('學生同時段在其他分校有課 → STUDENT_OVERLAP；插班生還沒開始上的堂次不算', async () => {
+    const student = await prisma.student.create({ data: { code: `${tag}-S1`, name: '小明' } });
+    await prisma.enrollment.create({
+      data: { studentId: student.id, classId: ids.tpeClass, branchId: ids.tpe },
+    });
+    const ntpEnrollment = await prisma.enrollment.create({
+      data: { studentId: student.id, classId: ids.ntpClass, branchId: ids.ntp },
+    });
+    // 板橋 C 班第 1 堂 16:30–18:40；候選課堂 17:00–18:00
+    const body = { candidates: [candidate({ startsAt: iso('17:00'), endsAt: iso('18:00') })] };
+    const res = await check(ids.staff, body).expect(200);
+    const studentConflict = res.body.conflicts.find(
+      (c: { type: string }) => c.type === 'STUDENT_OVERLAP',
+    );
+    expect(studentConflict).toMatchObject({
+      candidateIndex: 0,
+      message: '有 1 位學生在這個時段已有其他課程',
+      studentIds: [student.id],
+      conflictingWith: { kind: 'SESSION', sessionId: null, classId: null, branchId: ids.ntp },
+    });
+
+    // 從第 2 堂才開始上板橋的課：第 1 堂不算衝堂
+    await prisma.enrollment.update({
+      where: { id: ntpEnrollment.id },
+      data: { startSessionSeq: 2 },
+    });
+    const later = await check(ids.staff, body).expect(200);
+    expect(later.body.conflicts.map((c: { type: string }) => c.type)).not.toContain(
+      'STUDENT_OVERLAP',
+    );
   });
 });

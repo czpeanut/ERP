@@ -188,8 +188,11 @@ describe('GET /sessions', () => {
       id: ids.tpeSession,
       branchId: ids.tpe,
       classId: ids.tpeClass,
+      classCode: 'A',
+      className: 'A',
       seq: 1,
       classroomId: ids.room,
+      classroomName: 'A101',
       teacher: { id: ids.wang, name: `${tag} 王老師` },
       startsAt: at('2031-03-04', '19:00').toISOString(),
       endsAt: at('2031-03-04', '21:00').toISOString(),
@@ -200,9 +203,12 @@ describe('GET /sessions', () => {
       id: null,
       branchId: ids.ntp,
       classId: null,
+      classCode: null,
+      className: null,
       seq: null,
       teacher: { id: ids.wang, name: `${tag} 王老師` },
       classroomId: null,
+      classroomName: null,
       startsAt: at('2031-03-05', '19:00').toISOString(),
       endsAt: at('2031-03-05', '21:00').toISOString(),
       status: null,
@@ -224,10 +230,16 @@ describe('GET /sessions', () => {
         teacherId: ids.wang,
         includeCancelled: 'true',
       }).expect(200);
-      expect(res.body.map((e: { busy: boolean; id: string }) => [e.busy, e.id])).toEqual([
-        [false, ids.tpeSession],
-        [false, ids.ntpSession],
-        [false, ids.cancelled],
+      expect(
+        res.body.map((e: { busy: boolean; id: string; className: string }) => [
+          e.busy,
+          e.id,
+          e.className,
+        ]),
+      ).toEqual([
+        [false, ids.tpeSession, 'A'],
+        [false, ids.ntpSession, 'B'],
+        [false, ids.cancelled, 'B'],
       ]);
     }
   });

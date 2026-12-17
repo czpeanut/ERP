@@ -1639,6 +1639,8 @@ export interface components {
             conflictingWith: components["schemas"]["ConflictingSlotDto"] | null;
             /** @description 交通緩衝不足時要求的分鐘數 */
             bufferMinutes: number | null;
+            /** @description 學生同時段有其他課時，衝堂的學生 ID */
+            studentIds: string[] | null;
         };
         ConflictCheckResultDto: {
             /** @description 沒有任何衝突 */
@@ -1776,10 +1778,16 @@ export interface components {
             id: string | null;
             branchId: string;
             classId: string | null;
+            /** @example 2027S-MATH-G7A */
+            classCode: string | null;
+            /** @example 2027 春季 國一數學 A 班 */
+            className: string | null;
             /** @description 第幾堂 */
             seq: number | null;
             teacher: components["schemas"]["TimetableTeacherDto"];
             classroomId: string | null;
+            /** @example A101 */
+            classroomName: string | null;
             /** @example 2027-03-02T11:00:00.000Z */
             startsAt: string;
             /** @example 2027-03-02T13:00:00.000Z */

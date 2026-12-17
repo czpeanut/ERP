@@ -9,6 +9,7 @@ import {
   type DetectInput,
   type ExistingSession,
   detectConflicts,
+  findStudentClashes,
 } from './detect-conflicts';
 
 const tpe = (hhmm: string, date = '2027-03-02') => new Date(`${date}T${hhmm}:00+08:00`);
@@ -207,6 +208,67 @@ describe('detectConflicts', () => {
       { type: 'CLASSROOM_OVERLAP', i: 0, with: 's2' },
       // 第二堂在 3/9，超出 allDay 的範圍
       { type: 'OUTSIDE_AVAILABILITY', i: 1, with: null },
+    ]);
+  });
+});
+
+describe('findStudentClashes', () => {
+  const other = {
+    ...session('o1', { classId: 'other', teacherId: 'lee', classroomId: 'B202' }),
+    seq: 3,
+  };
+  const base = {
+    candidates: [slot()],
+    rosterByClass: new Map([
+      [
+        'class-new',
+        [
+          { studentId: 'amy', startSessionSeq: 1 },
+          { studentId: 'ben', startSessionSeq: 6 },
+        ],
+      ],
+    ]),
+    otherEnrollments: [
+      { studentId: 'amy', classId: 'other', startSessionSeq: 1 },
+      { studentId: 'ben', classId: 'other', startSessionSeq: 1 },
+    ],
+    otherSessions: [other],
+  };
+
+  it('學生在其他班級同時段有課', () => {
+    expect(findStudentClashes(base)).toEqual([
+      { candidateIndex: 0, studentIds: ['amy', 'ben'], session: other },
+    ]);
+  });
+
+  it('候選課堂有堂次時，還沒開始上的插班生不算', () => {
+    expect(findStudentClashes({ ...base, candidates: [slot({ seq: 2 })] })).toEqual([
+      { candidateIndex: 0, studentIds: ['amy'], session: other },
+    ]);
+  });
+
+  it('其他班級還沒開始上的堂次不算', () => {
+    const enrollments = [{ studentId: 'amy', classId: 'other', startSessionSeq: 4 }];
+    expect(findStudentClashes({ ...base, otherEnrollments: enrollments })).toEqual([]);
+  });
+
+  it('沒有重疊、或是同一個班級的課堂不算', () => {
+    const later = { ...other, startsAt: tpe('21:00'), endsAt: tpe('22:00') };
+    expect(findStudentClashes({ ...base, otherSessions: [later] })).toEqual([]);
+    const same = { ...other, classId: 'class-new' };
+    expect(findStudentClashes({ ...base, otherSessions: [same] })).toEqual([]);
+  });
+
+  it('detectConflicts 回報 STUDENT_OVERLAP 並帶學生 ID', () => {
+    const conflicts = detectConflicts({
+      candidates: [slot()],
+      existing: [],
+      availability: new Map([['wang', allDay]]),
+      bufferMinutes: () => 30,
+      studentClashes: findStudentClashes(base),
+    });
+    expect(conflicts).toEqual([
+      expect.objectContaining({ type: 'STUDENT_OVERLAP', studentIds: ['amy', 'ben'] }),
     ]);
   });
 });

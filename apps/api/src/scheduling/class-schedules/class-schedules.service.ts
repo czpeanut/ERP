@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ClassSchedule, Prisma } from '@erp/db';
 import { AuditService } from '../../core/audit.service';
 import { ClassesService } from '../../core/classes.service';
+import { ClassroomsService } from '../../core/classrooms.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { dateOnly, formatDateOnly } from '../shared/dates';
 import { conflict, invalid, notFound, unprocessable } from '../shared/errors';
@@ -37,6 +38,7 @@ export class ClassSchedulesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly classes: ClassesService,
+    private readonly classrooms: ClassroomsService,
     private readonly audit: AuditService,
   ) {}
 
@@ -74,7 +76,7 @@ export class ClassSchedulesService {
         effectiveFrom: dto.effectiveFrom,
         effectiveTo: dto.effectiveTo ?? null,
       };
-      await this.assertFields(tx, fields);
+      await this.assertFields(tx, branchId, fields);
       const created = toDto(await tx.classSchedule.create({ data: toData(classId, fields) }));
       await this.audit.record(
         { action: 'create', entity: 'class_schedules', entityId: created.id, after: created },
@@ -104,7 +106,7 @@ export class ClassSchedulesService {
         effectiveFrom: dto.effectiveFrom ?? before.effectiveFrom,
         effectiveTo: dto.effectiveTo === undefined ? before.effectiveTo : dto.effectiveTo,
       };
-      await this.assertFields(tx, fields);
+      await this.assertFields(tx, branchId, fields);
       const after = toDto(
         await tx.classSchedule.update({ where: { id }, data: toData(classId, fields) }),
       );
@@ -138,7 +140,11 @@ export class ClassSchedulesService {
     if (klass.status === 'CLOSED') throw conflict('班級已結業，不能修改排課規則');
   }
 
-  private async assertFields(tx: Prisma.TransactionClient, f: ScheduleFields): Promise<void> {
+  private async assertFields(
+    tx: Prisma.TransactionClient,
+    branchId: string,
+    f: ScheduleFields,
+  ): Promise<void> {
     if (f.startMinute >= f.endMinute) throw invalid('開始時刻必須早於結束時刻');
     if (f.effectiveTo !== null && f.effectiveTo < f.effectiveFrom) {
       throw invalid('生效結束日不可早於生效開始日');
@@ -149,7 +155,12 @@ export class ClassSchedulesService {
     });
     if (!teacher) throw unprocessable('找不到這位老師', { teacherId: f.teacherId });
     if (!teacher.active) throw unprocessable('老師已停用，不能排課', { teacherId: f.teacherId });
-    // TODO(#44)：A3 匯出教室查詢後，檢查教室屬於目前分校。
+    if (f.classroomId !== null) {
+      const room = await this.classrooms.findInBranch(branchId, f.classroomId, tx);
+      if (!room.active) {
+        throw unprocessable(`教室「${room.name}」已停用，不能排課`, { classroomId: room.id });
+      }
+    }
   }
 }
 

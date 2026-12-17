@@ -19,6 +19,8 @@ export interface CandidateSlot {
   classroomId: string | null;
   startsAt: Date;
   endsAt: Date;
+  /** 堂次；有值時只算從這堂以前就開始上的學生（插班生不算較早的堂次）。 */
+  seq?: number;
 }
 
 /** 資料庫中未取消的課堂。 */
@@ -38,13 +40,64 @@ export interface Conflict {
   with: ConflictWith | null;
   /** 違反交通緩衝時要求的分鐘數。 */
   bufferMinutes?: number;
+  /** 學生衝堂時，同時段已有其他課的學生。 */
+  studentIds?: string[];
 }
 
-/** 學生在候選課堂時段內已有的其他課（由呼叫端依報名資料算好）。 */
+/** 候選課堂時段內，有學生已有的其他課（一堂其他課一筆）。 */
 export interface StudentClash {
   candidateIndex: number;
-  studentId: string;
+  studentIds: string[];
   session: ExistingSession;
+}
+
+/** 在讀報名：學生從第幾堂開始上。 */
+export interface RosterEntry {
+  studentId: string;
+  startSessionSeq: number;
+}
+
+export interface StudentEnrollment extends RosterEntry {
+  classId: string;
+}
+
+export interface StudentClashInput {
+  candidates: readonly CandidateSlot[];
+  /** 候選課堂所屬班級的在讀名單。 */
+  rosterByClass: ReadonlyMap<string, readonly RosterEntry[]>;
+  /** 這些學生在其他班級（所有分校）的在讀報名。 */
+  otherEnrollments: readonly StudentEnrollment[];
+  /** 這些其他班級在檢查期間內未取消的課堂（含堂次）。 */
+  otherSessions: readonly (ExistingSession & { seq: number })[];
+}
+
+/**
+ * 學生同時段有其他課：候選課堂的學生（插班生只算開始上課後的堂次）
+ * 在其他班級有時段重疊、而且他已經開始上的課堂。
+ */
+export function findStudentClashes(input: StudentClashInput): StudentClash[] {
+  const startSeq = new Map<string, number>();
+  for (const e of input.otherEnrollments)
+    startSeq.set(`${e.studentId}:${e.classId}`, e.startSessionSeq);
+
+  const out: StudentClash[] = [];
+  input.candidates.forEach((c, i) => {
+    const attendees = (input.rosterByClass.get(c.classId) ?? []).filter(
+      (r) => c.seq === undefined || r.startSessionSeq <= c.seq,
+    );
+    if (attendees.length === 0) return;
+    for (const s of input.otherSessions) {
+      if (s.classId === c.classId || !rangesOverlap(range(c), range(s))) continue;
+      const studentIds = attendees
+        .filter((a) => {
+          const from = startSeq.get(`${a.studentId}:${s.classId}`);
+          return from !== undefined && from <= s.seq;
+        })
+        .map((a) => a.studentId);
+      if (studentIds.length > 0) out.push({ candidateIndex: i, studentIds, session: s });
+    }
+  });
+  return out;
 }
 
 export interface DetectInput {
@@ -117,6 +170,7 @@ export function detectConflicts(input: DetectInput): Conflict[] {
       type: 'STUDENT_OVERLAP',
       candidateIndex: s.candidateIndex,
       with: { kind: 'SESSION', session: s.session },
+      studentIds: s.studentIds,
     });
   }
 
