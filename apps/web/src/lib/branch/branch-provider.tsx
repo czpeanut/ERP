@@ -1,11 +1,13 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '@/api/client';
 import { unwrap } from '@/api/errors';
 import { requestContext } from '@/api/request-context';
+import { useCurrentUser } from '@/lib/auth/auth-provider';
 import type { components } from '@/api/schema';
 import { readStorage, STORAGE_KEYS, writeStorage } from '@/lib/storage';
 import { ErrorAlert } from '@/components/common/error-alert';
@@ -80,14 +82,35 @@ export function BranchProvider({ children }: { children: React.ReactNode }) {
     );
   }
   if (!value) {
-    return (
-      <div className="p-6">
-        <ErrorAlert title="尚未指派分校" error="你的帳號還沒有任何分校的權限，請聯絡總部管理者。" />
-      </div>
-    );
+    return <NoBranch />;
   }
 
   return <BranchContext.Provider value={value}>{children}</BranchContext.Provider>;
+}
+
+/** 沒有分校角色：團隊負責人導向團隊頁，其他人請聯絡總部。 */
+function NoBranch() {
+  const user = useCurrentUser();
+  const router = useRouter();
+  const isLeader = user.roles.some((r) => r.role === 'TEAM_LEADER');
+  useEffect(() => {
+    if (isLeader) router.replace('/team');
+  }, [isLeader, router]);
+  return (
+    <div className="space-y-3 p-6">
+      {isLeader ? (
+        <p className="text-sm">
+          你的帳號沒有分校權限，團隊相關功能請到{' '}
+          <Link href="/team" className="font-medium underline">
+            團隊管理
+          </Link>
+          。
+        </p>
+      ) : (
+        <ErrorAlert title="尚未指派分校" error="你的帳號還沒有任何分校的權限，請聯絡總部管理者。" />
+      )}
+    </div>
+  );
 }
 
 export function useBranch(): BranchContextValue {

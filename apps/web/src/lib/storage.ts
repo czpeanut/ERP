@@ -5,6 +5,8 @@
 export const STORAGE_KEYS = {
   /** 目前選定的分校 ID */
   branchId: 'erp.branchId',
+  /** 團隊負責人目前選定的團隊 ID */
+  teamId: 'erp.teamId',
   /** 開發模式登入的使用者 ID（x-dev-user-id） */
   devUserId: 'erp.devUserId',
 } as const;

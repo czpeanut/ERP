@@ -7,7 +7,9 @@ import { unwrap } from '@/api/errors';
 import type { components } from '@/api/schema';
 import { Field } from '@/components/common/field';
 import { FormDialog } from '@/components/common/form-dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -15,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useRegions } from '@/lib/organization';
 import { useApiMutation } from '@/lib/use-api-mutation';
 
 type Teacher = components['schemas']['TeacherDto'];
@@ -36,6 +39,10 @@ export function TeacherFormDialog({
 }) {
   const [name, setName] = useState(teacher?.name ?? '');
   const [phone, setPhone] = useState(teacher?.phone ?? '');
+  const [stageName, setStageName] = useState(teacher?.stageName ?? '');
+  const [subject, setSubject] = useState(teacher?.subject ?? '');
+  const [areaIds, setAreaIds] = useState<string[]>(teacher?.areaIds ?? []);
+  const regions = useRegions();
   const [userId, setUserId] = useState(teacher?.userId ?? NONE);
   const [showErrors, setShowErrors] = useState(false);
 
@@ -58,6 +65,9 @@ export function TeacherFormDialog({
             body: {
               name: name.trim(),
               phone: phone.trim() || null,
+              stageName: stageName.trim() || null,
+              subject: subject.trim() || null,
+              areaIds,
               ...(canLinkAccount ? { userId: linked } : {}),
             },
           }),
@@ -68,6 +78,9 @@ export function TeacherFormDialog({
           body: {
             name: name.trim(),
             phone: phone.trim() || undefined,
+            stageName: stageName.trim() || undefined,
+            subject: subject.trim() || undefined,
+            areaIds,
             userId: canLinkAccount && linked ? linked : undefined,
           },
         }),
@@ -94,9 +107,46 @@ export function TeacherFormDialog({
       <Field label="姓名" htmlFor="name" required error={showErrors ? nameError : null}>
         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
-      <Field label="電話" htmlFor="phone">
-        <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-      </Field>
+      <div className="grid grid-cols-3 gap-4">
+        <Field label="藝名" htmlFor="stageName">
+          <Input id="stageName" value={stageName} onChange={(e) => setStageName(e.target.value)} />
+        </Field>
+        <Field label="學科" htmlFor="subject">
+          <Input id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        </Field>
+        <Field label="電話" htmlFor="phone">
+          <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </Field>
+      </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">可上課的縣市區</legend>
+        {(regions.data ?? []).map((r) => (
+          <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="w-10 text-sm text-muted-foreground">{r.name}</span>
+            {r.areas.map((a) => (
+              <div key={a.id} className="flex items-center gap-1.5">
+                <Checkbox
+                  id={`area-${a.id}`}
+                  checked={areaIds.includes(a.id)}
+                  onCheckedChange={(v) =>
+                    setAreaIds((ids) =>
+                      v === true ? [...ids, a.id] : ids.filter((x) => x !== a.id),
+                    )
+                  }
+                />
+                <Label htmlFor={`area-${a.id}`} className="font-normal">
+                  {a.name}
+                </Label>
+              </div>
+            ))}
+          </div>
+        ))}
+        {regions.data?.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            尚未設定區域與縣市區（總部在「組織」頁設定）
+          </p>
+        )}
+      </fieldset>
       {canLinkAccount && (
         <Field label="登入帳號" htmlFor="userId" hint="老師要自己維護可授課時段時才需要">
           <Select value={userId} onValueChange={setUserId}>

@@ -8,11 +8,13 @@ import {
   DoorOpen,
   GraduationCap,
   House,
+  Network,
   Receipt,
   ScrollText,
   School,
   UserCog,
   Users,
+  UsersRound,
   Wallet,
 } from 'lucide-react';
 import type { AccessRule } from '@/lib/auth/permissions';
@@ -39,7 +41,16 @@ const OFFICE = ['BRANCH_MANAGER', 'STAFF'] as const;
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: null,
-    items: [{ label: '首頁', href: '/', icon: House, ready: true }],
+    items: [
+      { label: '首頁', href: '/', icon: House, ready: true },
+      {
+        label: '我的團隊',
+        href: '/team',
+        icon: UsersRound,
+        globalRoles: ['TEAM_LEADER'],
+        ready: true,
+      },
+    ],
   },
   {
     label: '學生',
@@ -82,6 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: '使用者', href: '/users', icon: UserCog, roles: ['BRANCH_MANAGER'], ready: true },
       { label: '分校', href: '/branches', icon: Building2, hqOnly: true, ready: true },
+      { label: '組織', href: '/organization', icon: Network, hqOnly: true, ready: true },
       {
         label: '稽核日誌',
         href: '/audit-logs',
