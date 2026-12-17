@@ -51,6 +51,12 @@ import { UsersService } from './users/users.service';
     EnrollmentsService,
     UsersService,
   ],
-  exports: [ClassesService, StudentsService],
+  exports: [
+    BranchesService,
+    ClassroomsService,
+    ClassesService,
+    StudentsService,
+    EnrollmentsService,
+  ],
 })
 export class CoreModule {}
