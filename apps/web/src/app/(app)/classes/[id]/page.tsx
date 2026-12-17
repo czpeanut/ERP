@@ -34,6 +34,7 @@ import { ENROLLMENT_STATUS_LABELS } from '@/lib/labels';
 import { useApiMutation } from '@/lib/use-api-mutation';
 import { useListParams } from '@/lib/use-list-params';
 import { ClassFormDialog } from '../class-form-dialog';
+import { ClassScheduleSection } from './class-schedule-section';
 import { EnrollDialog } from './enroll-dialog';
 import { FeePlanSection } from './fee-plan-section';
 import { WithdrawDialog } from './withdraw-dialog';
@@ -177,6 +178,8 @@ export default function ClassDetailPage() {
           </dl>
         </CardContent>
       </Card>
+
+      <ClassScheduleSection klass={klass} canEdit={canEdit} />
 
       <FeePlanSection klass={klass} canEdit={canEdit} />
 

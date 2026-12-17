@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarClock,
   CalendarDays,
+  Contact,
   DoorOpen,
   GraduationCap,
   House,
@@ -65,13 +66,14 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: '排課',
     items: [
-      { label: '課表', href: '/timetable', icon: CalendarDays, ready: false },
+      { label: '課表', href: '/timetable', icon: CalendarDays, ready: true },
+      { label: '老師', href: '/teachers', icon: Contact, roles: OFFICE, ready: true },
       {
         label: '可授課時段',
         href: '/availability',
         icon: CalendarClock,
         roles: ['BRANCH_MANAGER', 'STAFF', 'TEACHER'],
-        ready: false,
+        ready: true,
       },
     ],
   },
