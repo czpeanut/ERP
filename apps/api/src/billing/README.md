@@ -79,7 +79,8 @@
 - 每筆收款（正數）在**同一個交易內**自動開立一張收據；沖正收款不開收據，原收據在同一個交易內自動作廢（原因「收款沖正：…」）。
 - 編號 `<分校代碼>-<年度>-<6 位流水號>`，例如 `TPE-01-2027-000123`；年度為開立當下的台北年度，各分校各自連號。
 - 取號：同一個交易內 `INSERT … ON CONFLICT DO NOTHING` 建立 `receipt_sequences`（分校 × 年度）計數器，再 `SELECT … FOR UPDATE` 鎖定後遞增。收款失敗時計數器一起回復，不跳號。
-- 收據不可刪除、只能作廢一次（trigger 強制）。手動作廢（`POST /receipts/:id/void { reason }`）只限分校主任，用於列印錯誤等情況：收款本身不受影響，收據與收款一對一，所以不會重新開立，編號也不重用。要退回收款請沖正。
+- 收據不可刪除、只能作廢一次（trigger 強制）。手動作廢（`POST /receipts/:id/void { reason }`）只限分校主任，用於列印錯誤等情況：收款本身不受影響，作廢的編號不重用。要退回收款請沖正。
+- 補開（`POST /payments/:id/reissue-receipt`，只限分校主任）：收款的收據作廢後，開立一張新編號的收據，舊收據維持作廢。收款仍有有效收據、已被沖正或本身是沖正紀錄時 409。每筆收款最多一張有效收據，由 partial unique index `receipts_one_active_per_payment` 保證（#68）。收款 DTO 的 `receipt` 是目前有效的收據，`receipts` 是全部歷史。
 - `GET /receipts/:id/pdf`：A4 收據，含補習班名稱、地址電話、收據編號、學生、付款方式、營業日、項目（帳單明細與帳單編號）、合計與金額大寫；作廢的收據加上「作廢」標記與原因。
 - PDF 由 `receipts/simple-pdf.ts` 產生，不需額外套件：中文使用 PDF 標準的非嵌入字型 `MSung-Light`（`UniCNS-UCS2-H`），由閱讀器以系統的繁體中文字型顯示。
 - 分校代碼、名稱、地址電話透過 A3 的 `BranchesService.findInfo` 取得。

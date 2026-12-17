@@ -17,7 +17,7 @@ process.env.DEV_AUTH = 'true';
 const prisma = createPrismaClient();
 const tag = `rc${Date.now()}`;
 let app: INestApplication;
-const ids = {} as Record<'tpe' | 'ntp' | 'staff' | 'manager' | 'ntpStaff', string>;
+const ids = {} as Record<'tpe' | 'ntp' | 'staff' | 'manager' | 'ntpStaff' | 'ntpManager', string>;
 const codes = { tpe: `${tag}-TPE`, ntp: `${tag}-NTP` };
 const students: string[] = [];
 const year = Number(toTaipeiDateString(new Date()).slice(0, 4));
@@ -86,11 +86,13 @@ beforeAll(async () => {
   ids.staff = (await user('staff')).id;
   ids.manager = (await user('manager')).id;
   ids.ntpStaff = (await user('ntp-staff')).id;
+  ids.ntpManager = (await user('ntp-manager')).id;
   await prisma.userBranchRole.createMany({
     data: [
       { userId: ids.staff, branchId: ids.tpe, role: 'STAFF' },
       { userId: ids.manager, branchId: ids.tpe, role: 'BRANCH_MANAGER' },
       { userId: ids.ntpStaff, branchId: ids.ntp, role: 'STAFF' },
+      { userId: ids.ntpManager, branchId: ids.ntp, role: 'BRANCH_MANAGER' },
     ],
   });
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -103,7 +105,7 @@ afterAll(async () => {
   const branchIds = [ids.tpe, ids.ntp];
   await purgeBillingData(prisma, branchIds);
   await prisma.student.deleteMany({ where: { id: { in: students } } });
-  const userIds = [ids.staff, ids.manager, ids.ntpStaff];
+  const userIds = [ids.staff, ids.manager, ids.ntpStaff, ids.ntpManager];
   await prisma.auditLog.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.userBranchRole.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.user.deleteMany({ where: { id: { in: userIds } } });
@@ -237,6 +239,88 @@ describe('作廢', () => {
     await http().post(`/payments/${p.id}/reverse`).set(tpe()).send({ reason: 'x' }).expect(201);
     const r = await http().get(`/receipts/${p.receipt.id}`).set(tpe()).expect(200);
     expect(r.body.voidReason).toBe('列印錯誤');
+  });
+});
+
+describe('補開', () => {
+  const reissue = (paymentId: string, headers = manager()) =>
+    http().post(`/payments/${paymentId}/reissue-receipt`).set(headers);
+  const voidReceipt = (id: string, reason = '列印錯誤') =>
+    http().post(`/receipts/${id}/void`).set(manager()).send({ reason }).expect(200);
+
+  it('作廢後補開新編號的收據，舊收據維持作廢；收款顯示有效收據與歷史', async () => {
+    const inv = await newInvoice(3000);
+    const p = await payFull(inv.id, 3000);
+    await voidReceipt(p.receipt.id);
+
+    const res = await reissue(p.id).expect(201);
+    expect(res.body).toMatchObject({ paymentId: p.id, voidedAt: null, amount: 3000 });
+    expect(res.body.number).toMatch(new RegExp(`^${codes.tpe}-${year}-\\d{6}$`));
+    expect(res.body.number > p.receipt.number).toBe(true);
+
+    const old = await http().get(`/receipts/${p.receipt.id}`).set(tpe()).expect(200);
+    expect(old.body).toMatchObject({ voidReason: '列印錯誤' });
+
+    const payment = await http().get(`/payments/${p.id}`).set(tpe()).expect(200);
+    expect(payment.body.receipt.id).toBe(res.body.id);
+    expect(payment.body.receipts.map((r: { id: string }) => r.id)).toEqual([
+      p.receipt.id,
+      res.body.id,
+    ]);
+
+    const audit = await prisma.auditLog.findFirst({
+      where: { entity: 'receipts', entityId: res.body.id, action: 'reissue' },
+    });
+    expect(audit).toMatchObject({ userId: ids.manager, branchId: ids.tpe });
+    expect(audit?.after).toMatchObject({ previousReceiptIds: [p.receipt.id] });
+
+    // 補開的收據也可以再作廢、再補開
+    await voidReceipt(res.body.id, '又印錯');
+    await reissue(p.id).expect(201);
+  });
+
+  it('收據仍有效時不能補開；只有主任可以補開', async () => {
+    const inv = await newInvoice(1000);
+    const p = await payFull(inv.id, 1000);
+    const res = await reissue(p.id).expect(409);
+    expect(res.body.message).toContain('仍有效');
+    await voidReceipt(p.receipt.id);
+    await reissue(p.id, tpe()).expect(403);
+  });
+
+  it('已沖正的收款與沖正紀錄都不能補開', async () => {
+    const inv = await newInvoice(1000);
+    const p = await payFull(inv.id, 1000);
+    const reversal = await http()
+      .post(`/payments/${p.id}/reverse`)
+      .set(tpe())
+      .send({ reason: '重複收款' })
+      .expect(201);
+    expect((await reissue(p.id).expect(409)).body.message).toContain('已經沖正');
+    expect((await reissue(reversal.body.id).expect(409)).body.message).toContain('沖正紀錄');
+  });
+
+  it('同時補開只成功一次，不占用多餘的編號', async () => {
+    const inv = await newInvoice(1000);
+    const p = await payFull(inv.id, 1000);
+    await voidReceipt(p.receipt.id);
+    const results = await Promise.all([reissue(p.id), reissue(p.id), reissue(p.id)]);
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409, 409]);
+    expect(await prisma.receipt.count({ where: { paymentId: p.id, voidedAt: null } })).toBe(1);
+
+    // 下一張收據緊接在補開的收據之後
+    const next = await payFull((await newInvoice(500)).id, 500);
+    const reissued = results.find((r) => r.status === 201)!.body;
+    expect(next.receipt.number).toBe(
+      `${codes.tpe}-${year}-${String(reissued.seq + 1).padStart(6, '0')}`,
+    );
+  });
+
+  it('其他分校找不到這筆收款', async () => {
+    const inv = await newInvoice(1000);
+    const p = await payFull(inv.id, 1000);
+    await voidReceipt(p.receipt.id);
+    await reissue(p.id, as(ids.ntpManager, ids.ntp)).expect(404);
   });
 });
 

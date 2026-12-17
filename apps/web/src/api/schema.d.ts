@@ -756,6 +756,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/{id}/reissue-receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_reissueReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/receipts": {
         parameters: {
             query?: never;
@@ -1915,7 +1931,10 @@ export interface components {
              * @example 0
              */
             unallocatedAmount: number;
+            /** @description 目前有效（未作廢）的收據；沒有時為 null（沖正紀錄、或收據已作廢尚未補開） */
             receipt: components["schemas"]["PaymentReceiptDto"] | null;
+            /** @description 這筆收款開過的所有收據（含已作廢），依開立時間排序 */
+            receipts: components["schemas"]["PaymentReceiptDto"][];
         };
         AllocationInputDto: {
             invoiceId: string;
@@ -4863,6 +4882,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_reissueReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
