@@ -706,7 +706,7 @@ model Payment {
   reversedBy   Payment?      @relation("Reversal")
 
   allocations PaymentAllocation[]
-  receipt     Receipt?
+  receipts    Receipt[] // 作廢後可補開；有效（未作廢）的最多一張
 
   @@index([branchId, businessDate])
   @@map("payments")
@@ -807,7 +807,7 @@ model Receipt {
   id         String    @id @default(uuid(7))
   branchId   String
   branch     Branch    @relation(fields: [branchId], references: [id])
-  paymentId  String    @unique
+  paymentId  String
   payment    Payment   @relation(fields: [paymentId], references: [id])
   year       Int
   seq        Int
@@ -818,6 +818,8 @@ model Receipt {
 
   @@unique([branchId, number])
   @@unique([branchId, year, seq])
+  // 同一筆收款最多一張有效收據：partial unique index receipts_one_active_per_payment（見 migration）
+  @@index([paymentId])
   @@map("receipts")
 }
 
