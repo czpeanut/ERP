@@ -41,6 +41,8 @@ User ─ UserBranchRole（User × Branch × Role）
 
 - `Class.totalSessions` 是整期總堂數，是插班比例計費與退費計算的分母。
 - 插班時 `Enrollment.startSessionSeq` 記錄從第幾堂開始上；應收 = `prorateByRemainingSessions(項目金額, 剩餘堂數, 總堂數)`，只套用在 `FeePlanItem.prorate = true` 的項目（教材費通常不按比例）。
+- 每班恰有一個預設收費方案（`FeePlan.isDefault`），報名時自動開帳單使用；資料庫以 partial unique index 保證每班最多一個。
+- `Invoice.feePlanId` 記錄帳單依哪個方案開立（手動開立、續班批次、資料轉移可為 null）。被帳單使用的方案不可刪除（外鍵 `RESTRICT`），也不可修改項目，只能新增新方案。
 - 轉班：原報名 `status = TRANSFERRED`、`transferredToId` 指向新報名；差額以新帳單或退費處理。
 
 ### 帳務（分錄式）
@@ -89,6 +91,8 @@ User ─ UserBranchRole（User × Branch × Role）
 | `sessions_classroom_no_overlap`       | 同一教室未取消的課堂時間不可重疊                                                       |
 | `teacher_rates_target_chk`            | 費率必須指定課程或班級其中之一                                                         |
 | `teacher_rates_*_no_overlap`          | 同一老師同一課程（或班級）的費率生效期間不可重疊                                       |
+| `fee_plans_one_default_per_class`     | 每班最多一個預設收費方案（partial unique index）                                       |
+| `invoices_feePlanId_fkey`             | 已被帳單使用的收費方案不可刪除（`ON DELETE RESTRICT`）                                 |
 | `user_branch_roles_hq_scope_chk`      | HQ_ADMIN 不可指定分校，其他角色必須指定                                                |
 | 時段 CHECK                            | `weekday` 0–6、`startMinute < endMinute ≤ 1440`、`startsAt < endsAt`                   |
 | 金額 CHECK                            | 收費項目不可為負、收款與沖帳金額不可為 0、折扣萬分比 ≤ 10000 等                        |
