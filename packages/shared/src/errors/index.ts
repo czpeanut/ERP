@@ -12,6 +12,7 @@ export const ErrorCode = {
   DUPLICATE: 'DUPLICATE', // 409 唯一值重複
   LEDGER_IMMUTABLE: 'LEDGER_IMMUTABLE', // 409 帳務紀錄不可修改或刪除
   DAY_CLOSED: 'DAY_CLOSED', // 409 營業日已日結
+  PLAN_LOCKED: 'PLAN_LOCKED', // 409 課表版本已送出校稿，不可修改排課
   CONSTRAINT_VIOLATION: 'CONSTRAINT_VIOLATION', // 422 違反資料規則
   INTERNAL: 'INTERNAL', // 500
 } as const;

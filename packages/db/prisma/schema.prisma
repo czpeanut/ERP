@@ -39,6 +39,20 @@ enum SchoolLevel {
   SENIOR // 高中
 }
 
+/// 課表版本的校稿流程：排課中 → 班部校稿 → 團隊校稿 → 定稿
+enum SchedulePlanStatus {
+  DRAFTING
+  BRANCH_REVIEW
+  TEAM_REVIEW
+  FINALIZED
+}
+
+enum DayPart {
+  MORNING // 早
+  AFTERNOON // 午
+  EVENING // 晚
+}
+
 enum EnrollmentStatus {
   ACTIVE
   TRANSFERRED
@@ -197,7 +211,8 @@ model Team {
   createdAt   DateTime    @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
 
-  members TeamMember[]
+  members     TeamMember[]
+  planReviews PlanTeamReview[]
 
   @@unique([regionId, schoolLevel, subject])
   @@index([leaderId])
@@ -266,6 +281,8 @@ model Branch {
   payrollPeriods    PayrollPeriod[]
   holidays          Holiday[]
   teacherAvailables TeacherAvailability[]
+  schedulePlans     SchedulePlan[]
+  closedSlots       BranchClosedSlot[]
 
   @@index([brandId])
   @@index([areaId])
@@ -298,6 +315,9 @@ model User {
   guardian Guardian?
   sessions UserSession[]
   ledTeams Team[]
+
+  planComments        PlanComment[]
+  completedTeamReview PlanTeamReview[]
 
   @@map("users")
 }
@@ -426,20 +446,29 @@ model Classroom {
 }
 
 model Class {
-  id            String      @id @default(uuid(7))
-  branchId      String
-  branch        Branch      @relation(fields: [branchId], references: [id])
-  courseId      String
-  course        Course      @relation(fields: [courseId], references: [id])
-  code          String // 分校內唯一，例如 "2027S-MATH-G7A"
-  name          String
-  termStart     DateTime    @db.Date
-  termEnd       DateTime    @db.Date
-  totalSessions Int // 整期總堂數，插班比例計費與退費計算的分母
-  capacity      Int
-  status        ClassStatus @default(PLANNED)
-  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+  id              String        @id @default(uuid(7))
+  branchId        String
+  branch          Branch        @relation(fields: [branchId], references: [id])
+  courseId        String
+  course          Course        @relation(fields: [courseId], references: [id])
+  code            String // 分校內唯一，例如 "2027S-MATH-G7A"
+  name            String
+  termStart       DateTime      @db.Date
+  termEnd         DateTime      @db.Date
+  totalSessions   Int // 整期總堂數，插班比例計費與退費計算的分母
+  capacity        Int
+  status          ClassStatus   @default(PLANNED)
+  /// 所屬課表版本；有值時排課受校稿流程鎖定（見 migration schedule_plans_constraints）
+  planId          String?
+  plan            SchedulePlan? @relation(fields: [planId], references: [id])
+  schoolLevel     SchoolLevel?
+  grade           Int? // 年級 1–3（國一／高一 = 1）
+  /// 升級時複製來源的班級（上一學年）
+  previousClassId String?
+  previousClass   Class?        @relation("ClassUpgrade", fields: [previousClassId], references: [id])
+  nextClasses     Class[]       @relation("ClassUpgrade")
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
 
   schedules    ClassSchedule[]
   sessions     Session[]
@@ -449,7 +478,110 @@ model Class {
 
   @@unique([branchId, code])
   @@index([courseId])
+  @@index([planId])
   @@map("classes")
+}
+
+/// 一間分校一學期的課表版本。班級掛在版本底下，依校稿流程鎖定編輯。
+model SchedulePlan {
+  id             String             @id @default(uuid(7))
+  branchId       String
+  branch         Branch             @relation(fields: [branchId], references: [id])
+  term           String // 學期代碼，例如 "2027S"
+  name           String
+  status         SchedulePlanStatus @default(DRAFTING)
+  /// 升級時的來源版本（上一學年）
+  previousPlanId String?            @unique
+  previousPlan   SchedulePlan?      @relation("PlanUpgrade", fields: [previousPlanId], references: [id])
+  nextPlan       SchedulePlan?      @relation("PlanUpgrade")
+  finalizedAt    DateTime?          @db.Timestamptz(3)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+
+  classes        Class[]
+  preferences    SchedulePreference[]
+  comments       PlanComment[]
+  teamReviews    PlanTeamReview[]
+  teacherReviews PlanTeacherReview[]
+
+  @@unique([branchId, term])
+  @@map("schedule_plans")
+}
+
+/// 分校的排課意願：每週 7 天 × 早／午／晚。
+model SchedulePreference {
+  planId  String
+  plan    SchedulePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  weekday Int // 0 = 星期日 … 6 = 星期六
+  dayPart DayPart
+  willing Boolean      @default(true)
+  note    String?
+
+  @@id([planId, weekday, dayPart])
+  @@map("schedule_preferences")
+}
+
+/// 分校每週固定的不營業時段，排課時不可使用。
+model BranchClosedSlot {
+  id          String  @id @default(uuid(7))
+  branchId    String
+  branch      Branch  @relation(fields: [branchId], references: [id])
+  weekday     Int // 0 = 星期日 … 6 = 星期六
+  startMinute Int // 台北時間午夜起算的分鐘數
+  endMinute   Int
+  note        String?
+
+  @@index([branchId])
+  @@map("branch_closed_slots")
+}
+
+/// 署名的校稿意見，只新增不修改。
+model PlanComment {
+  id        String             @id @default(uuid(7))
+  planId    String
+  plan      SchedulePlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User               @relation(fields: [authorId], references: [id])
+  stage     SchedulePlanStatus // 寫意見時的版本狀態
+  body      String
+  createdAt DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([planId, createdAt])
+  @@map("plan_comments")
+}
+
+/// 團隊校稿：進入團隊校稿時為每個有講師排在版本中的團隊建立一筆。
+model PlanTeamReview {
+  planId                String
+  plan                  SchedulePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  teamId                String
+  team                  Team         @relation(fields: [teamId], references: [id])
+  /// 團隊負責人勾選「講師校稿」的時間；勾選後講師才看得到課表
+  teacherReviewOpenedAt DateTime?    @db.Timestamptz(3)
+  /// 團隊負責人勾選「校稿完成」的時間
+  completedAt           DateTime?    @db.Timestamptz(3)
+  completedById         String?
+  completedBy           User?        @relation(fields: [completedById], references: [id])
+  note                  String?
+  updatedAt             DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@id([planId, teamId])
+  @@index([teamId])
+  @@map("plan_team_reviews")
+}
+
+/// 講師對課表版本的回覆。
+model PlanTeacherReview {
+  planId    String
+  plan      SchedulePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  teacherId String
+  teacher   Teacher      @relation(fields: [teacherId], references: [id])
+  reply     String
+  repliedAt DateTime     @db.Timestamptz(3)
+
+  @@id([planId, teacherId])
+  @@index([teacherId])
+  @@map("plan_teacher_reviews")
 }
 
 /// 班級的週期上課規則，用來展開成實際課堂（Session）。
@@ -555,6 +687,7 @@ model Teacher {
   substitutionsIn  Substitution[]                 @relation("SubstituteTeacher")
   substitutionsOut Substitution[]                 @relation("OriginalTeacher")
   payrollLines     PayrollLine[]
+  planReviews      PlanTeacherReview[]
 
   @@map("teachers")
 }

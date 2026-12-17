@@ -85,6 +85,13 @@ export class SessionsService {
     return this.prisma.$transaction(async (tx) => {
       const klass = await this.classes.findInBranch(branchId, classId, tx);
       if (klass.status === 'CLOSED') throw conflict('班級已結業，不能展開課堂');
+      if (klass.planId) {
+        const plan = await tx.schedulePlan.findUniqueOrThrow({
+          where: { id: klass.planId },
+          select: { status: true },
+        });
+        if (plan.status !== 'FINALIZED') throw conflict('課表版本定稿後才能展開課堂');
+      }
       const existing = await tx.session.count({ where: { classId } });
       if (existing > 0) {
         throw conflict('這個班級已經有課堂，不能重新展開', { sessionCount: existing });

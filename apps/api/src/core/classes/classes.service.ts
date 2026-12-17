@@ -1,7 +1,13 @@
-import { ConflictException, Injectable, UnprocessableEntityException } from '@nestjs/common';
-import { type Class, ClassStatus, type Prisma } from '@erp/db';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import { type Class, ClassStatus, type Prisma, type SchoolLevel } from '@erp/db';
 import { ErrorCode } from '@erp/shared';
 import { type Page, pageArgs, toPage } from '../../common/http/pagination';
+import { type AuthUser, isHqAdmin } from '../../common/auth/auth-user';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { fromDbDate, toDbDate } from '../shared/dates';
@@ -20,6 +26,11 @@ export interface ClassInfo {
   totalSessions: number;
   capacity: number;
   status: ClassStatus;
+  /** 所屬課表版本；有值時排課受校稿流程鎖定 */
+  planId: string | null;
+  schoolLevel: SchoolLevel | null;
+  grade: number | null;
+  previousClassId: string | null;
 }
 
 const withCourse = { course: { select: { id: true, code: true, name: true } } } as const;
@@ -84,6 +95,71 @@ export class ClassesService {
     return new Map(rows.map((r) => [r.id, { code: r.code, name: r.name }]));
   }
 
+  /** 課表版本內的班級（依代碼排序）。 */
+  async listInPlan(
+    planId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<ClassInfo[]> {
+    const rows = await db.class.findMany({ where: { planId }, orderBy: { code: 'asc' } });
+    return rows.map(toClassInfo);
+  }
+
+  /** 各課表版本的班級數（planId → 數量）。 */
+  async countByPlans(
+    planIds: string[],
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<Map<string, number>> {
+    if (planIds.length === 0) return new Map();
+    const groups = await db.class.groupBy({
+      by: ['planId'],
+      where: { planId: { in: planIds } },
+      _count: { _all: true },
+    });
+    return new Map(groups.map((g) => [g.planId!, g._count._all]));
+  }
+
+  /**
+   * 學年升級：依來源班級建立下一學年的班級（狀態 PLANNED，不含報名），記錄 previousClassId。
+   * 由排課模組的升級流程在同一個交易內呼叫。
+   */
+  async createUpgraded(
+    tx: Prisma.TransactionClient,
+    source: ClassInfo,
+    target: {
+      planId: string;
+      code: string;
+      name: string;
+      courseId: string;
+      termStart: string;
+      termEnd: string;
+      grade: number;
+    },
+  ): Promise<ClassInfo> {
+    assertTerm(target.termStart, target.termEnd);
+    if (target.courseId !== source.courseId) await this.assertCourseActive(tx, target.courseId);
+    const klass = await tx.class.create({
+      data: {
+        branchId: source.branchId,
+        courseId: target.courseId,
+        code: target.code,
+        name: target.name,
+        termStart: toDbDate(target.termStart),
+        termEnd: toDbDate(target.termEnd),
+        totalSessions: source.totalSessions,
+        capacity: source.capacity,
+        planId: target.planId,
+        schoolLevel: source.schoolLevel,
+        grade: target.grade,
+        previousClassId: source.id,
+      },
+    });
+    await this.audit.record(
+      { action: 'upgrade', entity: 'classes', entityId: klass.id, after: auditView(klass) },
+      tx,
+    );
+    return toClassInfo(klass);
+  }
+
   // ───────────── API ─────────────
 
   async list(branchId: string, query: ClassListQueryDto): Promise<Page<ClassDto>> {
@@ -91,6 +167,7 @@ export class ClassesService {
       branchId,
       ...(query.status ? { status: query.status } : {}),
       ...(query.courseId ? { courseId: query.courseId } : {}),
+      ...(query.planId ? { planId: query.planId } : {}),
       ...(query.q
         ? {
             OR: [
@@ -125,8 +202,9 @@ export class ClassesService {
     return toClassDto(klass, await this.activeCount(this.prisma, id));
   }
 
-  create(branchId: string, dto: CreateClassDto): Promise<ClassDto> {
+  create(branchId: string, dto: CreateClassDto, actor?: AuthUser): Promise<ClassDto> {
     assertTerm(dto.termStart, dto.termEnd);
+    assertPlanEditor(actor, dto.planId);
     return this.prisma.$transaction(async (tx) => {
       await this.assertCourseActive(tx, dto.courseId);
       const klass = await tx.class.create({
@@ -139,6 +217,9 @@ export class ClassesService {
           termEnd: toDbDate(dto.termEnd),
           totalSessions: dto.totalSessions,
           capacity: dto.capacity,
+          planId: dto.planId ?? null,
+          schoolLevel: dto.schoolLevel ?? null,
+          grade: dto.grade ?? null,
         },
         include: withCourse,
       });
@@ -150,9 +231,10 @@ export class ClassesService {
     });
   }
 
-  update(branchId: string, id: string, dto: UpdateClassDto): Promise<ClassDto> {
+  update(branchId: string, id: string, dto: UpdateClassDto, actor?: AuthUser): Promise<ClassDto> {
     return this.prisma.$transaction(async (tx) => {
       const before = await this.find(tx, branchId, id);
+      assertPlanEditor(actor, before.planId, dto.planId);
       if (before.status === ClassStatus.CLOSED) {
         throw new ConflictException({ code: ErrorCode.CONFLICT, message: '班級已結業，不能修改' });
       }
@@ -194,6 +276,9 @@ export class ClassesService {
           termEnd: dto.termEnd !== undefined ? toDbDate(dto.termEnd) : undefined,
           totalSessions: dto.totalSessions,
           capacity: dto.capacity,
+          planId: dto.planId,
+          schoolLevel: dto.schoolLevel,
+          grade: dto.grade,
         },
         include: withCourse,
       });
@@ -225,9 +310,10 @@ export class ClassesService {
    * 刪除班級：只限尚未開班（PLANNED）且沒有任何報名紀錄。
    * 已設定收費方案或排課的班級，資料庫外鍵會擋下（422）。
    */
-  remove(branchId: string, id: string): Promise<void> {
+  remove(branchId: string, id: string, actor?: AuthUser): Promise<void> {
     return this.prisma.$transaction(async (tx) => {
       const before = await this.find(tx, branchId, id);
+      assertPlanEditor(actor, before.planId);
       if (before.status !== ClassStatus.PLANNED) {
         throw new ConflictException({
           code: ErrorCode.CONFLICT,
@@ -345,6 +431,21 @@ const actionLabel: Record<ClassStatus, string> = {
   CLOSED: '結業',
 };
 
+/**
+ * 課表版本內的班級只有總部可以新增、修改、刪除（分校端只能在校稿階段寫意見）。
+ * 版本送出校稿後連總部也不能改，由資料庫 trigger 擋下（409 PLAN_LOCKED）。
+ * 未傳 actor 表示由系統內部呼叫，不檢查。
+ */
+function assertPlanEditor(actor: AuthUser | undefined, ...planIds: (string | null | undefined)[]) {
+  if (!actor || isHqAdmin(actor)) return;
+  if (planIds.some((p) => p)) {
+    throw new ForbiddenException({
+      code: ErrorCode.FORBIDDEN,
+      message: '課表版本內的班級由總部排課，分校不能修改',
+    });
+  }
+}
+
 function assertTerm(termStart: string, termEnd: string) {
   if (termStart > termEnd) {
     throw new UnprocessableEntityException({
@@ -366,6 +467,10 @@ function toClassInfo(c: Class): ClassInfo {
     totalSessions: c.totalSessions,
     capacity: c.capacity,
     status: c.status,
+    planId: c.planId,
+    schoolLevel: c.schoolLevel,
+    grade: c.grade,
+    previousClassId: c.previousClassId,
   };
 }
 

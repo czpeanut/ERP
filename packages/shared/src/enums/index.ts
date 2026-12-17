@@ -25,6 +25,22 @@ export const SchoolLevel = {
 } as const;
 export type SchoolLevel = (typeof SchoolLevel)[keyof typeof SchoolLevel];
 
+/** 課表版本的校稿流程：排課中 → 班部校稿 → 團隊校稿 → 定稿 */
+export const SchedulePlanStatus = {
+  DRAFTING: 'DRAFTING',
+  BRANCH_REVIEW: 'BRANCH_REVIEW',
+  TEAM_REVIEW: 'TEAM_REVIEW',
+  FINALIZED: 'FINALIZED',
+} as const;
+export type SchedulePlanStatus = (typeof SchedulePlanStatus)[keyof typeof SchedulePlanStatus];
+
+export const DayPart = {
+  MORNING: 'MORNING', // 早
+  AFTERNOON: 'AFTERNOON', // 午
+  EVENING: 'EVENING', // 晚
+} as const;
+export type DayPart = (typeof DayPart)[keyof typeof DayPart];
+
 export const EnrollmentStatus = {
   ACTIVE: 'ACTIVE',
   TRANSFERRED: 'TRANSFERRED',

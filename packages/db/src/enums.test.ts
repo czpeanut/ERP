@@ -6,6 +6,8 @@ import * as db from './generated/prisma/enums';
 const pairs = [
   'Role',
   'SchoolLevel',
+  'SchedulePlanStatus',
+  'DayPart',
   'EnrollmentStatus',
   'PaymentMethod',
   'InvoiceStatus',

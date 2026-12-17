@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ErrorCode } from '@erp/shared';
+import { type AuthUser, isHqAdmin } from '../../common/auth/auth-user';
 import type { ClassSchedule, Prisma } from '@erp/db';
 import { AuditService } from '../../core/audit.service';
 import { ClassesService } from '../../core/classes.service';
@@ -64,9 +66,10 @@ export class ClassSchedulesService {
     branchId: string,
     classId: string,
     dto: CreateClassScheduleDto,
+    actor?: AuthUser,
   ): Promise<ClassScheduleDto> {
     return this.prisma.$transaction(async (tx) => {
-      await this.assertClassEditable(tx, branchId, classId);
+      await this.assertClassEditable(tx, branchId, classId, actor);
       const fields: ScheduleFields = {
         weekday: dto.weekday,
         startMinute: dto.startMinute,
@@ -91,9 +94,10 @@ export class ClassSchedulesService {
     classId: string,
     id: string,
     dto: UpdateClassScheduleDto,
+    actor?: AuthUser,
   ): Promise<ClassScheduleDto> {
     return this.prisma.$transaction(async (tx) => {
-      await this.assertClassEditable(tx, branchId, classId);
+      await this.assertClassEditable(tx, branchId, classId, actor);
       const existing = await tx.classSchedule.findFirst({ where: { id, classId } });
       if (!existing) throw notFound('找不到這個排課規則');
       const before = toDto(existing);
@@ -118,9 +122,9 @@ export class ClassSchedulesService {
     });
   }
 
-  async remove(branchId: string, classId: string, id: string): Promise<void> {
+  async remove(branchId: string, classId: string, id: string, actor?: AuthUser): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await this.assertClassEditable(tx, branchId, classId);
+      await this.assertClassEditable(tx, branchId, classId, actor);
       const existing = await tx.classSchedule.findFirst({ where: { id, classId } });
       if (!existing) throw notFound('找不到這個排課規則');
       await tx.classSchedule.delete({ where: { id } });
@@ -135,9 +139,17 @@ export class ClassSchedulesService {
     tx: Prisma.TransactionClient,
     branchId: string,
     classId: string,
+    actor: AuthUser | undefined,
   ): Promise<void> {
     const klass = await this.classes.findInBranch(branchId, classId, tx);
     if (klass.status === 'CLOSED') throw conflict('班級已結業，不能修改排課規則');
+    // 課表版本內的班級只有總部排課；送出校稿後由資料庫 trigger 鎖定（409 PLAN_LOCKED）
+    if (klass.planId && actor && !isHqAdmin(actor)) {
+      throw new ForbiddenException({
+        code: ErrorCode.FORBIDDEN,
+        message: '課表版本內的班級由總部排課，分校不能修改',
+      });
+    }
   }
 
   private async assertFields(
@@ -148,6 +160,21 @@ export class ClassSchedulesService {
     if (f.startMinute >= f.endMinute) throw invalid('開始時刻必須早於結束時刻');
     if (f.effectiveTo !== null && f.effectiveTo < f.effectiveFrom) {
       throw invalid('生效結束日不可早於生效開始日');
+    }
+    const closed = await tx.branchClosedSlot.findFirst({
+      where: {
+        branchId,
+        weekday: f.weekday,
+        startMinute: { lt: f.endMinute },
+        endMinute: { gt: f.startMinute },
+      },
+    });
+    if (closed) {
+      throw unprocessable('這個時段分校不營業', {
+        closedSlotId: closed.id,
+        startMinute: closed.startMinute,
+        endMinute: closed.endMinute,
+      });
     }
     const teacher = await tx.teacher.findUnique({
       where: { id: f.teacherId },
