@@ -44,8 +44,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: '學生',
     items: [
-      { label: '學生', href: '/students', icon: GraduationCap, roles: OFFICE, ready: false },
-      { label: '家長', href: '/guardians', icon: Users, roles: OFFICE, ready: false },
+      { label: '學生', href: '/students', icon: GraduationCap, roles: OFFICE, ready: true },
+      { label: '家長', href: '/guardians', icon: Users, roles: OFFICE, ready: true },
     ],
   },
   {
@@ -80,8 +80,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: '系統管理',
     items: [
-      { label: '使用者', href: '/users', icon: UserCog, roles: ['BRANCH_MANAGER'], ready: false },
-      { label: '分校', href: '/branches', icon: Building2, hqOnly: true, ready: false },
+      { label: '使用者', href: '/users', icon: UserCog, roles: ['BRANCH_MANAGER'], ready: true },
+      { label: '分校', href: '/branches', icon: Building2, hqOnly: true, ready: true },
       {
         label: '稽核日誌',
         href: '/audit-logs',
