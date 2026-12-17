@@ -34,7 +34,8 @@ export interface FeePlanForInvoice {
  * - 每班恰有一個預設方案（報名時自動開帳單用）。第一個方案一律為預設；預設方案不可刪除，需先把別的方案設為預設。
  * - 已被帳單使用的方案不可刪除、不可修改項目，只能新增新方案（改名稱、切換預設不影響已開帳單）。
  * - 已結業（CLOSED）的班級不可再異動方案。
- * - 同一班的方案異動以 advisory lock 依序處理，避免同時出現兩個預設方案。
+ * - 同一班的方案異動以 advisory lock 依序處理；資料庫另有 partial unique index
+ *   `fee_plans_one_default_per_class` 保證每班最多一個預設方案。
  */
 @Injectable()
 export class FeePlansService {
@@ -78,13 +79,16 @@ export class FeePlansService {
       include: withItems,
       orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
     });
-    const locked = await this.classHasInvoices(this.prisma, branchId, classId);
-    return plans.map((p) => toDto(p, locked));
+    const used = await this.plansInUse(
+      this.prisma,
+      plans.map((p) => p.id),
+    );
+    return plans.map((p) => toDto(p, used.has(p.id)));
   }
 
   async get(branchId: string, id: string): Promise<FeePlanDto> {
     const plan = await this.find(this.prisma, branchId, id);
-    return toDto(plan, await this.classHasInvoices(this.prisma, branchId, plan.classId));
+    return toDto(plan, await this.isInUse(this.prisma, plan.id));
   }
 
   create(branchId: string, classId: string, dto: CreateFeePlanDto): Promise<FeePlanDto> {
@@ -105,8 +109,7 @@ export class FeePlansService {
         },
         include: withItems,
       });
-      const locked = await this.classHasInvoices(tx, branchId, classId);
-      const result = toDto(plan, locked);
+      const result = toDto(plan, false);
       await this.audit.record(
         { action: 'create', entity: 'fee_plans', entityId: plan.id, after: auditView(result) },
         tx,
@@ -120,7 +123,7 @@ export class FeePlansService {
       const before = await this.find(tx, branchId, id);
       assertEditable(await this.classes.findInBranch(branchId, before.classId, tx));
       await lockKey(tx, classLockKey(before.classId));
-      const locked = await this.classHasInvoices(tx, branchId, before.classId);
+      const locked = await this.isInUse(tx, id);
 
       if (dto.items !== undefined) {
         if (locked) {
@@ -179,7 +182,7 @@ export class FeePlansService {
         );
       }
       const after = await this.find(tx, branchId, id);
-      return toDto(after, await this.classHasInvoices(tx, branchId, after.classId));
+      return toDto(after, await this.isInUse(tx, id));
     });
   }
 
@@ -195,7 +198,7 @@ export class FeePlansService {
       if (current.isDefault) {
         throw conflict('不能刪除預設方案；請先把其他方案設為預設', { feePlanId: id });
       }
-      const locked = await this.classHasInvoices(tx, branchId, current.classId);
+      const locked = await this.isInUse(tx, id);
       if (locked) {
         throw conflict('這個收費方案已被帳單使用，不能刪除', { feePlanId: id });
       }
@@ -239,20 +242,19 @@ export class FeePlansService {
     });
   }
 
-  /**
-   * 方案是否已被帳單使用。
-   *
-   * TODO(#42)：`invoices` 目前沒有 `feePlanId`，無法知道帳單用的是哪個方案，
-   * 先採保守規則：班級只要已有任何帳單，該班所有既有方案都視為已使用。
-   * 欄位加上後改為 `invoice.count({ where: { feePlanId } })`。
-   */
-  private async classHasInvoices(
-    db: Prisma.TransactionClient,
-    branchId: string,
-    classId: string,
-  ): Promise<boolean> {
-    const count = await db.invoice.count({ where: { branchId, enrollment: { classId } } });
-    return count > 0;
+  /** 方案是否已被帳單使用（帳單的 `feePlanId` 指向它）。 */
+  private async isInUse(db: Prisma.TransactionClient, feePlanId: string): Promise<boolean> {
+    return (await db.invoice.count({ where: { feePlanId } })) > 0;
+  }
+
+  /** 這些方案中已被帳單使用的。 */
+  private async plansInUse(db: Prisma.TransactionClient, ids: string[]): Promise<Set<string>> {
+    if (ids.length === 0) return new Set();
+    const rows = await db.invoice.groupBy({
+      by: ['feePlanId'],
+      where: { feePlanId: { in: ids } },
+    });
+    return new Set(rows.map((r) => r.feePlanId).filter((id): id is string => id !== null));
   }
 }
 
