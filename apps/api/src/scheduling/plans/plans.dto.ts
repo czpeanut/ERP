@@ -94,6 +94,11 @@ export class RoomShortageDto {
   @ApiProperty({ example: 3, description: '分校可用教室數' }) available!: number;
 }
 
+export class PlanTeacherDto {
+  @ApiProperty() teacherId!: string;
+  @ApiProperty({ example: '王老師' }) name!: string;
+}
+
 export class SchedulePlanDetailDto extends SchedulePlanDto {
   @ApiProperty({ type: [SchedulePreferenceDto] }) preferences!: SchedulePreferenceDto[];
   @ApiProperty({ type: [PlanCommentDto] }) comments!: PlanCommentDto[];
@@ -103,6 +108,8 @@ export class SchedulePlanDetailDto extends SchedulePlanDto {
     description: '同一時段上課的班級數超過分校教室數的時段',
   })
   roomShortages!: RoomShortageDto[];
+  @ApiProperty({ type: [PlanTeacherDto], description: '版本中有排課的講師（產生邀課函用）' })
+  teachers!: PlanTeacherDto[];
 }
 
 export class CreateSchedulePlanDto {

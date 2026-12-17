@@ -13,6 +13,7 @@ import {
   TeacherPlanSchedulesController,
   TeamPlanReviewsController,
 } from './plans/plan-reviews.controller';
+import { PlanDocumentsService } from './plans/plan-documents.service';
 import { PlanReviewsService } from './plans/plan-reviews.service';
 import { ClosedSlotsController, PlansController } from './plans/plans.controller';
 import { PlansService } from './plans/plans.service';
@@ -52,6 +53,7 @@ import { TimetableService } from './timetable/timetable.service';
     PlansService,
     ClosedSlotsService,
     PlanReviewsService,
+    PlanDocumentsService,
   ],
 })
 export class SchedulingModule {}

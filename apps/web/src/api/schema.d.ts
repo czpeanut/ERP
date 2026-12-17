@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/classes/{classId}/enrollments/carry-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EnrollmentsController_carryOver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/enrollments/{id}/withdraw": {
         parameters: {
             query?: never;
@@ -1316,6 +1332,38 @@ export interface paths {
         patch: operations["PlansController_rename"];
         trace?: never;
     };
+    "/schedule-plans/{id}/timetable-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlansController_timetablePdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/invitations/{teacherId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlansController_invitationPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/schedule-plans/{id}/preferences": {
         parameters: {
             query?: never;
@@ -1534,6 +1582,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["TeamPlanReviewsController_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/plan-schedules/{planId}/invitation-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeacherPlanSchedulesController_invitationPdf"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2290,6 +2354,19 @@ export interface components {
              * @example 5
              */
             startSessionSeq?: number;
+        };
+        CarryOverStudentDto: {
+            studentId: string;
+            /** @example 陳小明 */
+            studentName: string;
+            /** @description 未結轉的原因 */
+            reason?: string;
+        };
+        CarryOverResultDto: {
+            /** @description 已報名到這個班級的學生 */
+            enrolled: components["schemas"]["CarryOverStudentDto"][];
+            /** @description 未結轉的學生與原因 */
+            skipped: components["schemas"]["CarryOverStudentDto"][];
         };
         WithdrawEnrollmentDto: {
             /**
@@ -3106,6 +3183,11 @@ export interface components {
              */
             available: number;
         };
+        PlanTeacherDto: {
+            teacherId: string;
+            /** @example 王老師 */
+            name: string;
+        };
         SchedulePlanDetailDto: {
             id: string;
             branchId: string;
@@ -3135,6 +3217,8 @@ export interface components {
             teamReviews: components["schemas"]["PlanTeamReviewDto"][];
             /** @description 同一時段上課的班級數超過分校教室數的時段 */
             roomShortages: components["schemas"]["RoomShortageDto"][];
+            /** @description 版本中有排課的講師（產生邀課函用） */
+            teachers: components["schemas"]["PlanTeacherDto"][];
         };
         SchedulePreferenceInputDto: {
             /** @example 1 */
@@ -5343,6 +5427,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrollmentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EnrollmentsController_carryOver: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarryOverResultDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
@@ -7630,6 +7747,75 @@ export interface operations {
             };
         };
     };
+    PlansController_timetablePdf: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF 檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_invitationPdf: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF 檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     PlansController_replacePreferences: {
         parameters: {
             query?: never;
@@ -8122,6 +8308,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeacherPlanSchedulesController_invitationPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF 檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
                 };
             };
         };

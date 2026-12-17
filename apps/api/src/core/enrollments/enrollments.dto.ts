@@ -52,3 +52,16 @@ export class EnrollmentListQueryDto extends PageQueryDto {
   @IsEnum(EnrollmentStatus)
   status?: EnrollmentStatus;
 }
+
+export class CarryOverStudentDto {
+  @ApiProperty() studentId!: string;
+  @ApiProperty({ example: '陳小明' }) studentName!: string;
+  @ApiPropertyOptional({ description: '未結轉的原因' }) reason?: string;
+}
+
+export class CarryOverResultDto {
+  @ApiProperty({ type: [CarryOverStudentDto], description: '已報名到這個班級的學生' })
+  enrolled!: CarryOverStudentDto[];
+  @ApiProperty({ type: [CarryOverStudentDto], description: '未結轉的學生與原因' })
+  skipped!: CarryOverStudentDto[];
+}

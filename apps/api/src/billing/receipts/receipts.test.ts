@@ -11,7 +11,7 @@ import { toTaipeiDateString } from '@erp/shared';
 import { AppModule } from '../../app.module';
 import { DEV_USER_HEADER } from '../../common/auth/authentication.service';
 import { purgeBillingData } from '../testing';
-import { extractPdfText } from './pdf-text.testutil';
+import { extractPdfText } from '../../common/pdf/pdf-text.testutil';
 
 process.env.DEV_AUTH = 'true';
 

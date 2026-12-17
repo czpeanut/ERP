@@ -8,6 +8,7 @@ import type { components } from '@/api/schema';
 import { ErrorAlert } from '@/components/common/error-alert';
 import { PageHeader } from '@/components/common/page-header';
 import { PageLoading } from '@/components/common/page-loading';
+import { PdfButton } from '@/components/common/pdf-button';
 import { PlanEntriesTable } from '@/components/schedule-plans/plan-entries-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,19 @@ function PlanCard({ plan }: { plan: PlanSchedule }) {
           <Badge variant={plan.view === 'DRAFTING' ? 'outline' : 'secondary'}>
             {TEACHER_VIEW_LABELS[plan.view]}
           </Badge>
+          {plan.view === 'FINALIZED' && (
+            <span className="ml-auto">
+              <PdfButton
+                label="邀課函"
+                fetchPdf={() =>
+                  api.GET('/me/plan-schedules/{planId}/invitation-pdf', {
+                    params: { path: { planId: plan.planId } },
+                    parseAs: 'blob',
+                  })
+                }
+              />
+            </span>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

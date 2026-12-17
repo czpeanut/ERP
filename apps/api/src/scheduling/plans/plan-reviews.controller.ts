@@ -1,5 +1,6 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Res } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse, ApiProduces, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import {
   Authenticated,
   CurrentTeam,
@@ -8,7 +9,9 @@ import {
 } from '../../common/auth/access.decorators';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { uuidPipe } from '../shared/params';
+import { PlanDocumentsService } from './plan-documents.service';
 import { PlanReviewsService } from './plan-reviews.service';
+import { sendPdf } from './plans.controller';
 import {
   CompleteTeamReviewDto,
   CreatePlanCommentDto,
@@ -85,7 +88,23 @@ export class TeamPlanReviewsController {
 @ApiTags('schedule-plans')
 @Controller('me/plan-schedules')
 export class TeacherPlanSchedulesController {
-  constructor(private readonly reviews: PlanReviewsService) {}
+  constructor(
+    private readonly reviews: PlanReviewsService,
+    private readonly documents: PlanDocumentsService,
+  ) {}
+
+  /** 自己的邀課函 PDF（課表定稿後）。 */
+  @Get(':planId/invitation-pdf')
+  @Authenticated()
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({ description: 'PDF 檔', schema: { type: 'string', format: 'binary' } })
+  async invitationPdf(
+    @CurrentUser() user: AuthUser,
+    @Param('planId', uuidPipe) planId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    sendPdf(res, await this.documents.ownInvitation(user, planId));
+  }
 
   /** 講師在各課表版本中的課；未開放講師校稿的版本顯示「排課中」、不含課程。 */
   @Get()

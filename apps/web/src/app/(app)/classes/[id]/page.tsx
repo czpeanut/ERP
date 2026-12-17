@@ -6,6 +6,7 @@ import { ChevronLeft, Pencil, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { api } from '@/api/client';
 import { unwrap } from '@/api/errors';
 import type { components } from '@/api/schema';
@@ -46,7 +47,7 @@ type Enrollment = components['schemas']['EnrollmentDto'];
 const PAGE_SIZE = 50;
 const ALL = 'ALL';
 
-type Confirm = 'open' | 'close' | 'delete' | null;
+type Confirm = 'open' | 'close' | 'delete' | 'carry-over' | null;
 
 export default function ClassDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -96,6 +97,25 @@ export default function ClassDetailPage() {
       ),
     invalidate: [['classes']],
     successMessage: (c) => (c.status === 'OPEN' ? '已開班' : '已結業'),
+  });
+
+  const carryOver = useApiMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.POST('/classes/{classId}/enrollments/carry-over', {
+          params: { path: { classId: id } },
+        }),
+      ),
+    invalidate: [['classes'], ['enrollments']],
+    onSuccess: (r) => {
+      const msg = `已結轉 ${r.enrolled.length} 位學生`;
+      if (r.skipped.length === 0) toast.success(msg);
+      else
+        toast.warning(`${msg}，${r.skipped.length} 位未結轉`, {
+          description: r.skipped.map((s) => `${s.studentName}：${s.reason}`).join('\n'),
+          duration: 15_000,
+        });
+    },
   });
 
   const remove = useApiMutation({
@@ -157,6 +177,11 @@ export default function ClassDetailPage() {
               {klass.status === 'OPEN' && (
                 <Button variant="outline" onClick={() => setConfirm('close')}>
                   結業
+                </Button>
+              )}
+              {klass.previousClassId && klass.status === 'OPEN' && (
+                <Button variant="outline" onClick={() => setConfirm('carry-over')}>
+                  結轉學生
                 </Button>
               )}
               {!closed && (
@@ -325,6 +350,14 @@ export default function ClassDetailPage() {
         confirmLabel="刪除"
         destructive
         onConfirm={() => remove.mutate()}
+      />
+      <ConfirmDialog
+        open={confirm === 'carry-over'}
+        onOpenChange={() => setConfirm(null)}
+        title="結轉學生"
+        description="把上一學年班級在讀或已結業的學生報名到這個班級（從第 1 堂開始），每位學生會依預設收費方案產生帳單。已報名或額滿的學生會略過。"
+        confirmLabel="結轉"
+        onConfirm={() => carryOver.mutate()}
       />
     </>
   );

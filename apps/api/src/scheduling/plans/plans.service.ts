@@ -399,8 +399,16 @@ export class PlansService {
     const rooms = await this.classrooms.activeCount(plan.branchId, db);
     const slots = await db.classSchedule.findMany({
       where: { classId: { in: classes.map((c) => c.id) } },
-      select: { weekday: true, startMinute: true, endMinute: true },
+      select: {
+        weekday: true,
+        startMinute: true,
+        endMinute: true,
+        teacher: { select: { id: true, name: true, stageName: true } },
+      },
     });
+    const teachers = new Map(
+      slots.map((s) => [s.teacher.id, s.teacher.stageName ?? s.teacher.name] as const),
+    );
     return {
       ...toPlanDto(plan, classes.length),
       preferences: preferences.map((p) => ({
@@ -412,6 +420,9 @@ export class PlansService {
       comments: comments.map(toCommentDto),
       teamReviews,
       roomShortages: findRoomShortages(slots, rooms),
+      teachers: [...teachers]
+        .map(([teacherId, name]) => ({ teacherId, name }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant')),
     };
   }
 

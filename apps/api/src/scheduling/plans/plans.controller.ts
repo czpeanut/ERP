@@ -9,8 +9,16 @@ import {
   Post,
   Put,
   Query,
+  Res,
 } from '@nestjs/common';
-import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Response } from 'express';
 import {
   BranchScoped,
   CurrentBranch,
@@ -20,6 +28,7 @@ import {
 import type { AuthUser } from '../../common/auth/auth-user';
 import { uuidPipe } from '../shared/params';
 import { ClosedSlotsService } from './closed-slots.service';
+import { type PdfFile, PlanDocumentsService } from './plan-documents.service';
 import {
   ClosedSlotDto,
   CreateClosedSlotDto,
@@ -43,7 +52,10 @@ import { PlansService } from './plans.service';
 @ApiTags('schedule-plans')
 @Controller('schedule-plans')
 export class PlansController {
-  constructor(private readonly plans: PlansService) {}
+  constructor(
+    private readonly plans: PlansService,
+    private readonly documents: PlanDocumentsService,
+  ) {}
 
   @Get()
   @BranchScoped()
@@ -63,6 +75,33 @@ export class PlansController {
     @Param('id', uuidPipe) id: string,
   ): Promise<SchedulePlanDetailDto> {
     return this.plans.get(branchId, id);
+  }
+
+  /** 定稿課表 PDF（A4 橫式），含講師聯絡方式。 */
+  @Get(':id/timetable-pdf')
+  @BranchScoped('BRANCH_MANAGER', 'STAFF')
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({ description: 'PDF 檔', schema: { type: 'string', format: 'binary' } })
+  async timetablePdf(
+    @CurrentBranch() branchId: string,
+    @Param('id', uuidPipe) id: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    sendPdf(res, await this.documents.timetable(branchId, id));
+  }
+
+  /** 講師邀課函 PDF（A4），含班主任聯絡方式。 */
+  @Get(':id/invitations/:teacherId/pdf')
+  @BranchScoped('BRANCH_MANAGER', 'STAFF')
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({ description: 'PDF 檔', schema: { type: 'string', format: 'binary' } })
+  async invitationPdf(
+    @CurrentBranch() branchId: string,
+    @Param('id', uuidPipe) id: string,
+    @Param('teacherId', uuidPipe) teacherId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    sendPdf(res, await this.documents.invitation(branchId, id, teacherId));
   }
 
   /** 整張排課意願表替換（7 天 × 早／午／晚）；只能在排課中填寫。 */
@@ -197,4 +236,16 @@ export class ClosedSlotsController {
   ): Promise<void> {
     await this.slots.remove(branchId, id);
   }
+}
+
+export function sendPdf(res: Response, file: PdfFile): void {
+  res
+    .status(200)
+    .set({
+      'Content-Type': 'application/pdf',
+      'Content-Length': String(file.content.length),
+      'Content-Disposition': `inline; filename="${file.filename}"`,
+      'Cache-Control': 'no-store',
+    })
+    .end(file.content);
 }

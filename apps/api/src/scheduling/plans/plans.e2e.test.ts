@@ -9,7 +9,9 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPrismaClient } from '@erp/db';
 import { AppModule } from '../../app.module';
+import { purgeBillingData } from '../../billing/testing';
 import { DEV_USER_HEADER } from '../../common/auth/authentication.service';
+import { extractPdfText } from '../../common/pdf/pdf-text.testutil';
 
 process.env.DEV_AUTH = 'true';
 
@@ -31,7 +33,9 @@ const ids = {} as Record<
   | 'room'
   | 'plan'
   | 'classG1'
-  | 'classG3',
+  | 'classG3'
+  | 'student'
+  | 'nextClass',
   string
 >;
 
@@ -110,6 +114,9 @@ afterAll(async () => {
     where: { id: { in: planIds } },
     data: { status: 'DRAFTING' },
   });
+  await purgeBillingData(prisma, [ids.branch]);
+  await prisma.enrollment.deleteMany({ where: { branchId: ids.branch } });
+  await prisma.student.deleteMany({ where: { code: { startsWith: tag } } });
   await prisma.session.deleteMany({ where: { branchId: ids.branch } });
   await prisma.classSchedule.deleteMany({ where: { class: { branchId: ids.branch } } });
   await prisma.class.updateMany({
@@ -343,6 +350,8 @@ describe('校稿', () => {
     ]);
     const fin = await api().post(`/schedule-plans/${ids.plan}/finalize`).set(as(ids.hq));
     expect(fin.status).toBe(409);
+    const early = await api().get(`/schedule-plans/${ids.plan}/timetable-pdf`).set(as(ids.staff));
+    expect(early.status).toBe(409);
   });
 
   it('團隊負責人勾選講師校稿前，講師看不到課；其他團隊看不到這份校稿', async () => {
@@ -419,8 +428,81 @@ describe('校稿', () => {
   });
 });
 
+describe('定稿文件', () => {
+  const pdf = (res: request.Response) => extractPdfText(res.body as Buffer).join('');
+
+  it('分校課表 PDF 含課程與講師聯絡方式；邀課函含班主任聯絡方式', async () => {
+    await prisma.teacher.update({ where: { id: ids.teacher }, data: { phone: '0912-345-678' } });
+    await prisma.branch.update({ where: { id: ids.branch }, data: { phone: '02-2345-6789' } });
+    await prisma.userBranchRole.create({
+      data: { userId: ids.hq, branchId: ids.branch, role: 'BRANCH_MANAGER' },
+    });
+
+    const timetable = await api()
+      .get(`/schedule-plans/${ids.plan}/timetable-pdf`)
+      .set(as(ids.staff))
+      .buffer(true)
+      .parse((res, cb) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
+        res.on('end', () => cb(null, Buffer.concat(chunks)));
+      });
+    expect(timetable.status).toBe(200);
+    expect(timetable.headers['content-type']).toBe('application/pdf');
+    const text = pdf(timetable);
+    expect(text).toContain('2027 春季 國一數學 A 班');
+    expect(text).toContain('講師聯絡方式');
+    expect(text).toContain('0912-345-678');
+    expect(text).toContain('02-2345-6789');
+
+    const invitation = await api()
+      .get(`/schedule-plans/${ids.plan}/invitations/${ids.teacher}/pdf`)
+      .set(as(ids.staff))
+      .buffer(true)
+      .parse((res, cb) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
+        res.on('end', () => cb(null, Buffer.concat(chunks)));
+      });
+    expect(invitation.status).toBe(200);
+    const inv = pdf(invitation);
+    expect(inv).toContain('邀\u3000課\u3000函');
+    expect(inv).toContain(`${tag} 王老師您好`);
+    expect(inv).toContain('班主任：hq');
+
+    const own = await api()
+      .get(`/me/plan-schedules/${ids.plan}/invitation-pdf`)
+      .set(as(ids.teacherUser));
+    expect(own.status).toBe(200);
+    const notMine = await api()
+      .get(`/me/plan-schedules/${ids.plan}/invitation-pdf`)
+      .set(as(ids.staff));
+    expect(notMine.status).toBe(403);
+  });
+});
+
 describe('升級', () => {
+  const feePlan = (classId: string) =>
+    prisma.feePlan.create({
+      data: {
+        classId,
+        name: '學期學費',
+        isDefault: true,
+        items: { create: [{ kind: 'TUITION', name: '學費', amount: 8000 }] },
+      },
+    });
+
   it('國三不複製，其餘年級 +1，沿用排課規則', async () => {
+    ids.student = (
+      await prisma.student.create({ data: { code: `${tag}-S1`, name: `${tag} 陳小明` } })
+    ).id;
+    await feePlan(ids.classG1);
+    const enroll = await api()
+      .post(`/classes/${ids.classG1}/enrollments`)
+      .set(as(ids.staff))
+      .send({ studentId: ids.student });
+    expect(enroll.status).toBe(201);
+
     const res = await api().post(`/schedule-plans/${ids.plan}/upgrade`).set(as(ids.hq)).send({
       term: '2028S',
       name: '2028 春季課表',
@@ -451,6 +533,32 @@ describe('升級', () => {
         teacherId: ids.teacher,
       }),
     ]);
+    ids.nextClass = classes[0]!.id;
+  });
+
+  it('結轉學生：上一學年班級的學生報名到新班級；重複結轉會列出原因', async () => {
+    await feePlan(ids.nextClass);
+    expect((await api().post(`/classes/${ids.nextClass}/open`).set(as(ids.staff))).status).toBe(
+      200,
+    );
+    const res = await api()
+      .post(`/classes/${ids.nextClass}/enrollments/carry-over`)
+      .set(as(ids.staff));
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      enrolled: [{ studentId: ids.student, studentName: `${tag} 陳小明` }],
+      skipped: [],
+    });
+    const again = await api()
+      .post(`/classes/${ids.nextClass}/enrollments/carry-over`)
+      .set(as(ids.staff));
+    expect(again.body.skipped).toEqual([
+      { studentId: ids.student, studentName: `${tag} 陳小明`, reason: '學生已報名這個班級' },
+    ]);
+    const notUpgraded = await api()
+      .post(`/classes/${ids.classG1}/enrollments/carry-over`)
+      .set(as(ids.staff));
+    expect(notUpgraded.status).toBe(422);
   });
 
   it('未定稿的版本不能升級', async () => {

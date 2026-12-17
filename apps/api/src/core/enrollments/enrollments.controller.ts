@@ -4,6 +4,7 @@ import { BranchScoped, CurrentBranch, CurrentUser } from '../../common/auth/acce
 import type { AuthUser } from '../../common/auth/auth-user';
 import { ApiPageResponse, type Page } from '../../common/http/pagination';
 import {
+  CarryOverResultDto,
   CreateEnrollmentDto,
   EnrollmentDto,
   EnrollmentListQueryDto,
@@ -64,6 +65,19 @@ export class EnrollmentsController {
   }
 
   /** 退班：狀態改為 WITHDRAWN，並發出 `enrollment.withdrawn`。 */
+  /** 學年升級後結轉學生：上一學年班級的學生報名到這個班級（各自產生帳單）。 */
+  @Post('classes/:classId/enrollments/carry-over')
+  @HttpCode(200)
+  @BranchScoped('BRANCH_MANAGER', 'STAFF')
+  @ApiOkResponse({ type: CarryOverResultDto })
+  carryOver(
+    @CurrentBranch() branchId: string,
+    @CurrentUser() user: AuthUser,
+    @Param('classId') classId: string,
+  ): Promise<CarryOverResultDto> {
+    return this.enrollments.carryOver(branchId, classId, user.id);
+  }
+
   @Post('enrollments/:id/withdraw')
   @HttpCode(200)
   @BranchScoped('BRANCH_MANAGER', 'STAFF')

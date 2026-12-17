@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import {
+  ConflictException,
+  HttpException,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import type { Prisma } from '@erp/db';
 import { EnrollmentStatus, ErrorCode, toTaipeiDateString } from '@erp/shared';
 import { DomainEventBus } from '../../common/events/domain-event-bus';
@@ -9,6 +14,8 @@ import { AuditService } from '../audit/audit.service';
 import { ClassesService, type ClassInfo } from '../classes/classes.service';
 import { notFound } from '../shared/not-found';
 import type {
+  CarryOverResultDto,
+  CarryOverStudentDto,
   CreateEnrollmentDto,
   EnrollmentDto,
   EnrollmentListQueryDto,
@@ -184,6 +191,53 @@ export class EnrollmentsService {
       });
       return toEnrollmentDto(created);
     });
+  }
+
+  /**
+   * 學年升級後結轉學生：把上一學年班級（previousClassId）在讀或已結業的學生報名到這個班級，
+   * 從第 1 堂開始，照一般報名流程產生帳單。已報名、停用、額滿或其他原因無法報名的學生列在 skipped。
+   */
+  async carryOver(
+    branchId: string,
+    classId: string,
+    actorUserId: string | null,
+  ): Promise<CarryOverResultDto> {
+    const klass = await this.classes.findInBranch(branchId, classId);
+    if (!klass.previousClassId) {
+      throw new UnprocessableEntityException({
+        code: ErrorCode.CONSTRAINT_VIOLATION,
+        message: '這個班級不是由學年升級建立，沒有可結轉的學生',
+      });
+    }
+    const previous = await this.prisma.enrollment.findMany({
+      where: {
+        classId: klass.previousClassId,
+        branchId,
+        status: { in: [EnrollmentStatus.ACTIVE, EnrollmentStatus.COMPLETED] },
+      },
+      select: { studentId: true, student: { select: { name: true } } },
+      distinct: ['studentId'],
+      orderBy: { studentId: 'asc' },
+    });
+    const enrolled: CarryOverStudentDto[] = [];
+    const skipped: CarryOverStudentDto[] = [];
+    for (const p of previous) {
+      const row = { studentId: p.studentId, studentName: p.student.name };
+      try {
+        await this.enroll(
+          branchId,
+          classId,
+          { studentId: p.studentId, startSessionSeq: 1 },
+          actorUserId,
+        );
+        enrolled.push(row);
+      } catch (e) {
+        if (!(e instanceof HttpException)) throw e;
+        const body = e.getResponse() as { message?: string };
+        skipped.push({ ...row, reason: body.message ?? '無法報名' });
+      }
+    }
+    return { enrolled, skipped };
   }
 
   /** 退班：ACTIVE／SUSPENDED → WITHDRAWN，並發出 `enrollment.withdrawn`（Phase 2 由 A1 計算退費）。 */

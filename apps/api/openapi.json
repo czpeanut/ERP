@@ -3511,6 +3511,60 @@
         ]
       }
     },
+    "/classes/{classId}/enrollments/carry-over": {
+      "post": {
+        "operationId": "EnrollmentsController_carryOver",
+        "parameters": [
+          {
+            "name": "classId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOverResultDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "enrollments"
+        ]
+      }
+    },
     "/enrollments/{id}/withdraw": {
       "post": {
         "operationId": "EnrollmentsController_withdraw",
@@ -7723,6 +7777,124 @@
         ]
       }
     },
+    "/schedule-plans/{id}/timetable-pdf": {
+      "get": {
+        "operationId": "PlansController_timetablePdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF 檔",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/invitations/{teacherId}/pdf": {
+      "get": {
+        "operationId": "PlansController_invitationPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teacherId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF 檔",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
     "/schedule-plans/{id}/preferences": {
       "put": {
         "operationId": "PlansController_replacePreferences",
@@ -8504,6 +8676,52 @@
             "description": "錯誤（格式見 docs/api-conventions.md）",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/me/plan-schedules/{planId}/invitation-pdf": {
+      "get": {
+        "operationId": "TeacherPlanSchedulesController_invitationPdf",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF 檔",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/pdf": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponseDto"
                 }
@@ -10576,6 +10794,49 @@
         },
         "required": [
           "studentId"
+        ]
+      },
+      "CarryOverStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string",
+            "example": "陳小明"
+          },
+          "reason": {
+            "type": "string",
+            "description": "未結轉的原因"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName"
+        ]
+      },
+      "CarryOverResultDto": {
+        "type": "object",
+        "properties": {
+          "enrolled": {
+            "description": "已報名到這個班級的學生",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarryOverStudentDto"
+            }
+          },
+          "skipped": {
+            "description": "未結轉的學生與原因",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarryOverStudentDto"
+            }
+          }
+        },
+        "required": [
+          "enrolled",
+          "skipped"
         ]
       },
       "WithdrawEnrollmentDto": {
@@ -12836,6 +13097,22 @@
           "available"
         ]
       },
+      "PlanTeacherDto": {
+        "type": "object",
+        "properties": {
+          "teacherId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "王老師"
+          }
+        },
+        "required": [
+          "teacherId",
+          "name"
+        ]
+      },
       "SchedulePlanDetailDto": {
         "type": "object",
         "properties": {
@@ -12908,6 +13185,13 @@
             "items": {
               "$ref": "#/components/schemas/RoomShortageDto"
             }
+          },
+          "teachers": {
+            "description": "版本中有排課的講師（產生邀課函用）",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanTeacherDto"
+            }
           }
         },
         "required": [
@@ -12924,7 +13208,8 @@
           "preferences",
           "comments",
           "teamReviews",
-          "roomShortages"
+          "roomShortages",
+          "teachers"
         ]
       },
       "SchedulePreferenceInputDto": {

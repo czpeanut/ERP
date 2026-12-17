@@ -75,6 +75,8 @@ Branch ─ SchedulePlan（一學期一份課表版本）─ Class（Class.planId
 - 校稿中要修改時，總部把版本退回 `DRAFTING`；團隊校稿與講師回覆一併清除。
 - 講師端只看得到已開放講師校稿（`teacherReviewOpenedAt`）或已定稿的版本，其他一律顯示「排課中」。
 - 升級：國三、高三（`grade = 3`）不複製，其餘班級 `grade + 1`、沿用排課規則，記錄 `previousClassId`。
+- 結轉學生：升級建立的班級開班後，`POST /classes/:classId/enrollments/carry-over` 把上一學年班級在讀或已結業的學生報名進來（走一般報名流程，各自產生帳單）。
+- 定稿後可下載分校課表 PDF（含講師聯絡方式）與講師邀課函 PDF（含班主任聯絡方式）；Email 寄送待通知機制完成後再加。
 
 ## 重要設計
 

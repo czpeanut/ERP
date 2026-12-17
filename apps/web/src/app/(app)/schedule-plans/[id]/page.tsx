@@ -13,6 +13,7 @@ import { DataTable } from '@/components/common/data-table';
 import { ErrorAlert } from '@/components/common/error-alert';
 import { PageHeader } from '@/components/common/page-header';
 import { PageLoading } from '@/components/common/page-loading';
+import { PdfButton } from '@/components/common/pdf-button';
 import { ClassStatusBadge } from '@/components/common/status-badge';
 import { PlanComments } from '@/components/schedule-plans/plan-comments';
 import { PlanStatusBadge, PlanStepper } from '@/components/schedule-plans/plan-status-badge';
@@ -271,6 +272,41 @@ export default function SchedulePlanDetailPage() {
               onSave={(items) => savePreferences.mutate(items)}
             />
           </section>
+
+          {p.status === 'FINALIZED' && office && (
+            <section aria-labelledby="plan-docs">
+              <h2 id="plan-docs" className="text-lg font-semibold">
+                定稿文件
+              </h2>
+              <p className="mb-3 text-sm text-muted-foreground">
+                分校課表含講師聯絡方式；邀課函含班主任聯絡方式，可列印或另存後寄給講師。
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <PdfButton
+                  label="分校課表 PDF"
+                  variant="default"
+                  fetchPdf={() =>
+                    api.GET('/schedule-plans/{id}/timetable-pdf', {
+                      params: { path: { id } },
+                      parseAs: 'blob',
+                    })
+                  }
+                />
+                {p.teachers.map((t) => (
+                  <PdfButton
+                    key={t.teacherId}
+                    label={`${t.name} 邀課函`}
+                    fetchPdf={() =>
+                      api.GET('/schedule-plans/{id}/invitations/{teacherId}/pdf', {
+                        params: { path: { id, teacherId: t.teacherId } },
+                        parseAs: 'blob',
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            </section>
+          )}
 
           {p.teamReviews.length > 0 && (
             <section aria-labelledby="plan-teams">
