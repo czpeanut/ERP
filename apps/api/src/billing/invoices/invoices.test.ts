@@ -117,6 +117,7 @@ afterAll(async () => {
   await prisma.auditLog.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.userBranchRole.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.user.deleteMany({ where: { id: { in: userIds } } });
+  await prisma.branchSetting.deleteMany({ where: { branchId: { in: branchIds } } });
   await prisma.branch.deleteMany({ where: { id: { in: branchIds } } });
   await prisma.$disconnect();
 });
@@ -148,6 +149,23 @@ describe('報名後自動開帳單', () => {
       where: { entity: 'invoices', entityId: inv.id, action: 'create' },
     });
     expect(audit).toMatchObject({ userId: ids.staff, branchId: ids.tpe });
+  });
+
+  it('繳費期限依分校設定的 invoiceDueDays', async () => {
+    await prisma.branchSetting.upsert({
+      where: { branchId: ids.ntp },
+      create: { branchId: ids.ntp, invoiceDueDays: 14 },
+      update: { invoiceDueDays: 14 },
+    });
+    const classId = await newClass(ids.ntp);
+    const e = (
+      await enroll(classId, { studentId: await newStudent(), startSessionSeq: 1 }, ntp()).expect(
+        201,
+      )
+    ).body;
+    const inv = await prisma.invoice.findFirstOrThrow({ where: { enrollmentId: e.id } });
+    const issuedDate = toTaipeiDateString(inv.issuedAt);
+    expect(inv.dueDate.toISOString().slice(0, 10)).toBe(addDays(issuedDate, 14));
   });
 
   it('插班：12 堂從第 5 堂起，學費 10,000 → 6,667；教材費收全額', async () => {
@@ -200,7 +218,8 @@ describe('報名後自動開帳單', () => {
       where: { branchId: ids.ntp },
       select: { number: true },
     });
-    expect(ntpNumbers.map((i) => i.number.slice(-6))).toEqual(['000001']);
+    const ntpSeqs = ntpNumbers.map((i) => Number(i.number.slice(-6))).sort((a, b) => a - b);
+    expect(ntpSeqs).toEqual(Array.from({ length: ntpSeqs.length }, (_, i) => i + 1));
   });
 });
 

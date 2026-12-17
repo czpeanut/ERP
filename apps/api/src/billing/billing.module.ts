@@ -9,7 +9,6 @@ import { PaymentsController } from './payments/payments.controller';
 import { PaymentsService } from './payments/payments.service';
 import { ReceiptsController } from './receipts/receipts.controller';
 import { ReceiptsService } from './receipts/receipts.service';
-import { BranchInfoReader } from './shared/branch-info';
 
 /** 學費帳務模組（擁有者：A1）：收費方案、帳單、收款、退費、收據、日結。 */
 @Module({
@@ -20,7 +19,6 @@ import { BranchInfoReader } from './shared/branch-info';
     InvoicesService,
     PaymentsService,
     ReceiptsService,
-    BranchInfoReader,
     EnrollmentInvoicer,
   ],
 })

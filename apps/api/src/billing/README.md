@@ -48,8 +48,7 @@
 
 ### 繳費期限
 
-開立日（台北日期）+ 分校設定的 `invoiceDueDays`。
-目前分校設定尚未由 A3 匯出（#41），先用預設 7 天。
+開立日（台北日期）+ 分校設定的 `invoiceDueDays`（`BranchesService.findInfo`；分校沒有設定時為 7 天）。
 
 ### 狀態
 
@@ -83,4 +82,4 @@
 - 收據不可刪除、只能作廢一次（trigger 強制）。手動作廢（`POST /receipts/:id/void { reason }`）只限分校主任，用於列印錯誤等情況：收款本身不受影響，收據與收款一對一，所以不會重新開立，編號也不重用。要退回收款請沖正。
 - `GET /receipts/:id/pdf`：A4 收據，含補習班名稱、地址電話、收據編號、學生、付款方式、營業日、項目（帳單明細與帳單編號）、合計與金額大寫；作廢的收據加上「作廢」標記與原因。
 - PDF 由 `receipts/simple-pdf.ts` 產生，不需額外套件：中文使用 PDF 標準的非嵌入字型 `MSung-Light`（`UniCNS-UCS2-H`），由閱讀器以系統的繁體中文字型顯示。
-- 分校代碼與名稱目前由 `shared/branch-info.ts` 暫時直接讀取 `branches`（TODO(#41)），A3 匯出 `BranchesService` 後改為呼叫它。
+- 分校代碼、名稱、地址電話透過 A3 的 `BranchesService.findInfo` 取得。

@@ -4,8 +4,8 @@ import { formatTwd, sumTwd, toTaipeiDateString } from '@erp/shared';
 import { type Page, pageArgs, toPage } from '../../common/http/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit.service';
+import { BranchesService } from '../../core/branches.service';
 import { StudentsService } from '../../core/students.service';
-import { BranchInfoReader } from '../shared/branch-info';
 import { fromDbDate, taipeiDayRange } from '../shared/dates';
 import { conflict, notFound } from '../shared/errors';
 import { amountInWords } from './amount-in-words';
@@ -37,7 +37,7 @@ export class ReceiptsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly students: StudentsService,
-    private readonly branches: BranchInfoReader,
+    private readonly branches: BranchesService,
     private readonly audit: AuditService,
   ) {}
 
@@ -47,7 +47,7 @@ export class ReceiptsService {
   async issue(tx: Prisma.TransactionClient, branchId: string, paymentId: string) {
     const issuedAt = new Date();
     const year = Number(toTaipeiDateString(issuedAt).slice(0, 4));
-    const branch = await this.branches.find(branchId, tx);
+    const branch = await this.branches.findInfo(branchId, tx);
     const seq = await this.nextSeq(tx, branchId, year);
     const receipt = await tx.receipt.create({
       data: {
@@ -138,7 +138,7 @@ export class ReceiptsService {
         },
       },
     });
-    const branch = await this.branches.find(branchId);
+    const branch = await this.branches.findInfo(branchId);
     const student = payment.studentId ? await this.students.findById(payment.studentId) : null;
 
     const rows = payment.allocations.map((a) => ({

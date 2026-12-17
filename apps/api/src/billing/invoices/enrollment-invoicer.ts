@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { type DomainEvent, OnDomainEvent } from '../../common/events/domain-event-bus';
+import { BranchesService } from '../../core/branches.service';
 import { ClassesService } from '../../core/classes.service';
 import { FeePlansService } from '../fee-plans/fee-plans.service';
 import { conflict } from '../shared/errors';
 import { buildInvoiceLines } from './invoice-calc';
-import { DEFAULT_INVOICE_DUE_DAYS, InvoicesService } from './invoices.service';
+import { InvoicesService } from './invoices.service';
 
 /** 系統觸發（沒有操作者）時寫入 `Invoice.createdById` 的值。 */
 export const SYSTEM_ACTOR = 'system';
@@ -18,6 +19,7 @@ export const SYSTEM_ACTOR = 'system';
 @Injectable()
 export class EnrollmentInvoicer {
   constructor(
+    private readonly branches: BranchesService,
     private readonly classes: ClassesService,
     private readonly feePlans: FeePlansService,
     private readonly invoices: InvoicesService,
@@ -38,8 +40,7 @@ export class EnrollmentInvoicer {
       studentId: payload.studentId,
       enrollmentId: payload.enrollmentId,
       lines,
-      // TODO(#41)：改用 A3 匯出的分校設定 invoiceDueDays
-      dueDays: DEFAULT_INVOICE_DUE_DAYS,
+      dueDays: (await this.branches.findInfo(payload.branchId, tx)).invoiceDueDays,
       createdById: payload.actorUserId ?? SYSTEM_ACTOR,
       issuedAt: event.occurredAt,
     });
