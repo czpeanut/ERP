@@ -4720,6 +4720,60 @@
         ]
       }
     },
+    "/payments/{id}/reissue-receipt": {
+      "post": {
+        "operationId": "PaymentsController_reissueReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "payments"
+        ]
+      }
+    },
     "/receipts": {
       "get": {
         "operationId": "ReceiptsController_list",
@@ -8768,12 +8822,20 @@
           },
           "receipt": {
             "nullable": true,
+            "description": "目前有效（未作廢）的收據；沒有時為 null（沖正紀錄、或收據已作廢尚未補開）",
             "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PaymentReceiptDto"
               }
             ]
+          },
+          "receipts": {
+            "description": "這筆收款開過的所有收據（含已作廢），依開立時間排序",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentReceiptDto"
+            }
           }
         },
         "required": [
@@ -8791,7 +8853,8 @@
           "reversedById",
           "allocations",
           "unallocatedAmount",
-          "receipt"
+          "receipt",
+          "receipts"
         ]
       },
       "AllocationInputDto": {
