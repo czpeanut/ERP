@@ -49,3 +49,11 @@ export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
   PAID: '已付清',
   VOID: '已作廢',
 };
+
+type PaymentMethod = components['schemas']['PaymentMethod'];
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH: '現金',
+  BANK_TRANSFER: '轉帳',
+  CARD: '刷卡',
+};
