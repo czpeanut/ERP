@@ -42,13 +42,13 @@ async function newStudent() {
 
 /** 建立一張帳單（單一明細）。 */
 async function newInvoice(amount: number, opts: { studentId?: string; branchId?: string } = {}) {
-  seq += 1;
+  const n = ++seq; // await 之後再讀 seq 會被並行的呼叫改掉，先記下來
   const studentId = opts.studentId ?? (await newStudent());
   const inv = await prisma.invoice.create({
     data: {
       branchId: opts.branchId ?? ids.tpe,
       studentId,
-      number: `T-${tag}-${seq}`,
+      number: `T-${tag}-${n}`,
       dueDate: new Date('2999-01-08T00:00:00Z'),
       totalAmount: amount,
       createdById: ids.staff,
