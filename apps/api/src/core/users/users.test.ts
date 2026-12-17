@@ -121,6 +121,47 @@ describe('總部管理帳號', () => {
       .send({ role: 'HQ_ADMIN', branchId: ids.tpe })
       .expect(422);
     await http().post(`/users/${userId}/roles`).set(hq()).send({ role: 'STAFF' }).expect(422);
+    await http()
+      .post(`/users/${userId}/roles`)
+      .set(hq())
+      .send({ role: 'TEAM_LEADER', branchId: ids.tpe })
+      .expect(422);
+    await http()
+      .post(`/users/${userId}/roles`)
+      .set(hq())
+      .send({ role: 'REGION_MANAGER' })
+      .expect(422);
+  });
+
+  it('區主任：每間負責的分校各指派一次；團隊負責人不綁分校', async () => {
+    for (const branchId of [ids.tpe, ids.ntp]) {
+      await http()
+        .post(`/users/${userId}/roles`)
+        .set(hq())
+        .send({ role: 'REGION_MANAGER', branchId })
+        .expect(201);
+    }
+    const res = await http()
+      .post(`/users/${userId}/roles`)
+      .set(hq())
+      .send({ role: 'TEAM_LEADER' })
+      .expect(201);
+    const roles = res.body.roles.map((r: { role: string; branchId: string | null }) => [
+      r.role,
+      r.branchId,
+    ]);
+    expect(roles).toEqual(
+      expect.arrayContaining([
+        ['REGION_MANAGER', ids.tpe],
+        ['REGION_MANAGER', ids.ntp],
+        ['TEAM_LEADER', null],
+      ]),
+    );
+    for (const r of res.body.roles.filter((x: { role: string }) =>
+      ['REGION_MANAGER', 'TEAM_LEADER'].includes(x.role),
+    )) {
+      await http().delete(`/users/${userId}/roles/${r.id}`).set(hq()).expect(200);
+    }
   });
 
   it('可指派任一分校的任一角色，重複指派 → 409，可移除', async () => {

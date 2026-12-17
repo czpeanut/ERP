@@ -8,6 +8,15 @@ import { ConflictCheckService } from './conflicts/conflict-check.service';
 import { ConflictsController } from './conflicts/conflicts.controller';
 import { HolidaysController } from './holidays/holidays.controller';
 import { HolidaysService } from './holidays/holidays.service';
+import { ClosedSlotsService } from './plans/closed-slots.service';
+import {
+  TeacherPlanSchedulesController,
+  TeamPlanReviewsController,
+} from './plans/plan-reviews.controller';
+import { PlanDocumentsService } from './plans/plan-documents.service';
+import { PlanReviewsService } from './plans/plan-reviews.service';
+import { ClosedSlotsController, PlansController } from './plans/plans.controller';
+import { PlansService } from './plans/plans.service';
 import { SessionQueriesModule } from './session-query/session-query.service';
 import { SessionsController } from './sessions/sessions.controller';
 import { SessionsService } from './sessions/sessions.service';
@@ -28,6 +37,10 @@ import { TimetableService } from './timetable/timetable.service';
     ClassSchedulesController,
     SessionsController,
     TimetableController,
+    PlansController,
+    ClosedSlotsController,
+    TeamPlanReviewsController,
+    TeacherPlanSchedulesController,
   ],
   providers: [
     TeachersService,
@@ -37,6 +50,10 @@ import { TimetableService } from './timetable/timetable.service';
     ClassSchedulesService,
     SessionsService,
     TimetableService,
+    PlansService,
+    ClosedSlotsService,
+    PlanReviewsService,
+    PlanDocumentsService,
   ],
 })
 export class SchedulingModule {}

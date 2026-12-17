@@ -80,6 +80,80 @@ async function main() {
     create: { userId: teacherUser.id, name: '王老師', phone: '0912-000-001' },
   });
 
+  // ───────────── 組織：品牌、區域、縣市區、團隊 ─────────────
+  const brands = await Promise.all(
+    ['逸學', '粹學', '達睿', '達學', '學城', '學築'].map((name) =>
+      prisma.brand.upsert({ where: { name }, update: {}, create: { name } }),
+    ),
+  );
+  const regionAreas: [string, string[]][] = [
+    ['北部', ['臺北', '新北']],
+    ['中部', ['台中']],
+    ['南部', ['台南', '高雄', '屏東']],
+  ];
+  const areaIds: Record<string, string> = {};
+  const regionIds: Record<string, string> = {};
+  for (const [i, [regionName, areaNames]] of regionAreas.entries()) {
+    const region = await prisma.region.upsert({
+      where: { name: regionName },
+      update: {},
+      create: { name: regionName, sortOrder: i },
+    });
+    regionIds[regionName] = region.id;
+    for (const [j, name] of areaNames.entries()) {
+      const area = await prisma.area.upsert({
+        where: { name },
+        update: {},
+        create: { regionId: region.id, name, sortOrder: j },
+      });
+      areaIds[name] = area.id;
+    }
+  }
+  await prisma.branch.update({
+    where: { id: tpe.id },
+    data: { brandId: brands[0]!.id, areaId: areaIds['臺北'] },
+  });
+  await prisma.branch.update({
+    where: { id: ntp.id },
+    data: { brandId: brands[0]!.id, areaId: areaIds['新北'] },
+  });
+
+  const leaderUser = await user('leader.math@example.com', '北部國中數學負責人');
+  const leaderRole = { userId: leaderUser.id, branchId: null, role: 'TEAM_LEADER' as const };
+  if (!(await prisma.userBranchRole.findFirst({ where: leaderRole }))) {
+    await prisma.userBranchRole.create({ data: leaderRole });
+  }
+  const mathTeam = await prisma.team.upsert({
+    where: {
+      regionId_schoolLevel_subject: {
+        regionId: regionIds['北部']!,
+        schoolLevel: 'JUNIOR',
+        subject: '數學',
+      },
+    },
+    update: {},
+    create: {
+      regionId: regionIds['北部']!,
+      schoolLevel: 'JUNIOR',
+      subject: '數學',
+      name: '北部國中數學',
+      leaderId: leaderUser.id,
+    },
+  });
+  await prisma.teamMember.upsert({
+    where: { teamId_teacherId: { teamId: mathTeam.id, teacherId: teacher.id } },
+    update: {},
+    create: { teamId: mathTeam.id, teacherId: teacher.id, isPrimary: true },
+  });
+  await prisma.teacher.update({ where: { id: teacher.id }, data: { subject: '數學' } });
+  for (const name of ['臺北', '新北']) {
+    await prisma.teacherArea.upsert({
+      where: { teacherId_areaId: { teacherId: teacher.id, areaId: areaIds[name]! } },
+      update: {},
+      create: { teacherId: teacher.id, areaId: areaIds[name]! },
+    });
+  }
+
   const math = await prisma.course.upsert({
     where: { code: 'MATH-G7' },
     update: {},
@@ -166,6 +240,52 @@ async function main() {
     });
   }
 
+  // 課表版本（排課中）：示範校稿流程，與上面已開班的班級分開
+  const plan = await prisma.schedulePlan.upsert({
+    where: { branchId_term: { branchId: tpe.id, term: '2027F' } },
+    update: {},
+    create: {
+      branchId: tpe.id,
+      term: '2027F',
+      name: '2027 秋季課表',
+      preferences: {
+        create: [
+          { weekday: 2, dayPart: 'EVENING', willing: true, note: '國一、國二優先' },
+          { weekday: 3, dayPart: 'EVENING', willing: true },
+          { weekday: 6, dayPart: 'MORNING', willing: true, note: '週六上午可加開' },
+          { weekday: 0, dayPart: 'MORNING', willing: false },
+        ],
+      },
+    },
+  });
+  await prisma.class.upsert({
+    where: { branchId_code: { branchId: tpe.id, code: '2027F-MATH-G8A' } },
+    update: {},
+    create: {
+      branchId: tpe.id,
+      courseId: math.id,
+      code: '2027F-MATH-G8A',
+      name: '2027 秋季 國二數學 A 班',
+      termStart: d('2027-09-01'),
+      termEnd: d('2028-01-15'),
+      totalSessions: 18,
+      capacity: 20,
+      planId: plan.id,
+      schoolLevel: 'JUNIOR',
+      grade: 2,
+      schedules: {
+        create: {
+          weekday: 3,
+          startMinute: 19 * 60,
+          endMinute: 21 * 60,
+          teacherId: teacher.id,
+          classroomId: room.id,
+          effectiveFrom: d('2027-09-01'),
+        },
+      },
+    },
+  });
+
   const student = await prisma.student.upsert({
     where: { code: 'S0001' },
     update: {},
@@ -185,7 +305,9 @@ async function main() {
     });
   }
 
-  console.log('Seed 完成：2 個分校、4 個帳號、1 位老師、2 門課程、1 個班級、1 位學生');
+  console.log(
+    'Seed 完成：2 個分校、5 個帳號、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、2 個班級、1 份課表版本、1 位學生',
+  );
 }
 
 main()

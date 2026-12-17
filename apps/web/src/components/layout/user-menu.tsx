@@ -3,9 +3,6 @@
 import { LogOut, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useCurrentUser } from '@/lib/auth/auth-provider';
-import { rolesInBranch, isHqAdmin } from '@/lib/auth/permissions';
-import { useBranch } from '@/lib/branch/branch-provider';
-import { ROLE_LABELS } from '@/lib/labels';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,17 +13,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-export function UserMenu() {
+/** 使用者選單。roleText 由版面決定（分校系統顯示目前分校的角色，團隊頁顯示團隊負責人）。 */
+export function UserMenu({ roleText }: { roleText?: string }) {
   const router = useRouter();
   const { logout } = useAuth();
   const user = useCurrentUser();
-  const { current } = useBranch();
-
-  const roleText = isHqAdmin(user)
-    ? ROLE_LABELS.HQ_ADMIN
-    : rolesInBranch(user, current.id)
-        .map((r) => ROLE_LABELS[r])
-        .join('、');
 
   async function handleLogout() {
     await logout();

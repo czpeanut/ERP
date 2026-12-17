@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractPdfText } from './pdf-text.testutil';
+import { extractPdfText } from '../../common/pdf/pdf-text.testutil';
 import { renderReceipt, type ReceiptView } from './receipt-pdf';
 
 const view: ReceiptView = {

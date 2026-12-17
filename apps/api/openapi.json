@@ -553,6 +553,789 @@
         ]
       }
     },
+    "/brands": {
+      "get": {
+        "operationId": "OrganizationController_brands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrandDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizationController_createBrand",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/brands/{id}": {
+      "patch": {
+        "operationId": "OrganizationController_updateBrand",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/regions": {
+      "get": {
+        "operationId": "OrganizationController_regions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RegionDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizationController_createRegion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRegionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/regions/{id}": {
+      "patch": {
+        "operationId": "OrganizationController_updateRegion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRegionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/areas": {
+      "post": {
+        "operationId": "OrganizationController_createArea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAreaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/areas/{id}": {
+      "patch": {
+        "operationId": "OrganizationController_updateArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAreaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams": {
+      "get": {
+        "operationId": "OrganizationController_teams",
+        "parameters": [
+          {
+            "name": "regionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "schoolLevel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SchoolLevel"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "只列出啟用中的團隊（預設 true）",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamSummaryDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizationController_createTeam",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/me/teams": {
+      "get": {
+        "operationId": "OrganizationController_myTeams",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamSummaryDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams/current": {
+      "get": {
+        "operationId": "OrganizationController_currentTeam",
+        "parameters": [
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams/{id}": {
+      "get": {
+        "operationId": "OrganizationController_team",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "patch": {
+        "operationId": "OrganizationController_updateTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams/{id}/members/{teacherId}": {
+      "put": {
+        "operationId": "OrganizationController_setMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teacherId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTeamMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "delete": {
+        "operationId": "OrganizationController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teacherId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
     "/courses": {
       "get": {
         "operationId": "CoursesController_list",
@@ -1212,6 +1995,15 @@
             "name": "courseId",
             "required": false,
             "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "planId",
+            "required": false,
+            "in": "query",
+            "description": "只列出這個課表版本的班級",
             "schema": {
               "type": "string"
             }
@@ -2694,6 +3486,60 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EnrollmentDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "enrollments"
+        ]
+      }
+    },
+    "/classes/{classId}/enrollments/carry-over": {
+      "post": {
+        "operationId": "EnrollmentsController_carryOver",
+        "parameters": [
+          {
+            "name": "classId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarryOverResultDto"
                 }
               }
             }
@@ -5113,6 +5959,24 @@
             }
           },
           {
+            "name": "teamId",
+            "required": false,
+            "in": "query",
+            "description": "只列出這個團隊的成員（含兼任）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "areaId",
+            "required": false,
+            "in": "query",
+            "description": "只列出可在這個縣市區上課的老師",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "active",
             "required": false,
             "in": "query",
@@ -6668,6 +7532,1306 @@
           "sessions"
         ]
       }
+    },
+    "/schedule-plans": {
+      "get": {
+        "operationId": "PlansController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SchedulePlanStatus"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchedulePlanDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      },
+      "post": {
+        "operationId": "PlansController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSchedulePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}": {
+      "get": {
+        "operationId": "PlansController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      },
+      "patch": {
+        "operationId": "PlansController_rename",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSchedulePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      },
+      "delete": {
+        "operationId": "PlansController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/timetable-pdf": {
+      "get": {
+        "operationId": "PlansController_timetablePdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF 檔",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/invitations/{teacherId}/pdf": {
+      "get": {
+        "operationId": "PlansController_invitationPdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teacherId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF 檔",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/preferences": {
+      "put": {
+        "operationId": "PlansController_replacePreferences",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacePreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/comments": {
+      "post": {
+        "operationId": "PlansController_comment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlanCommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCommentDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/submit-branch-review": {
+      "post": {
+        "operationId": "PlansController_submitBranchReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/submit-team-review": {
+      "post": {
+        "operationId": "PlansController_submitTeamReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/finalize": {
+      "post": {
+        "operationId": "PlansController_finalize",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/reopen": {
+      "post": {
+        "operationId": "PlansController_reopen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePlanDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/schedule-plans/{id}/upgrade": {
+      "post": {
+        "operationId": "PlansController_upgrade",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpgradeSchedulePlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpgradeResultDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/closed-slots": {
+      "get": {
+        "operationId": "ClosedSlotsController_list",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClosedSlotDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      },
+      "post": {
+        "operationId": "ClosedSlotsController_create",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClosedSlotDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosedSlotDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/closed-slots/{id}": {
+      "delete": {
+        "operationId": "ClosedSlotsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/team/plan-reviews": {
+      "get": {
+        "operationId": "TeamPlanReviewsController_list",
+        "parameters": [
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamPlanReviewDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/team/plan-reviews/{planId}": {
+      "get": {
+        "operationId": "TeamPlanReviewsController_get",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPlanReviewDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/team/plan-reviews/{planId}/open-teacher-review": {
+      "post": {
+        "operationId": "TeamPlanReviewsController_openTeacherReview",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPlanReviewDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/team/plan-reviews/{planId}/complete": {
+      "post": {
+        "operationId": "TeamPlanReviewsController_complete",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteTeamReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamPlanReviewDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/team/plan-reviews/{planId}/comments": {
+      "post": {
+        "operationId": "TeamPlanReviewsController_comment",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlanCommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanCommentDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/me/plan-schedules/{planId}/invitation-pdf": {
+      "get": {
+        "operationId": "TeacherPlanSchedulesController_invitationPdf",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF 檔",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/me/plan-schedules": {
+      "get": {
+        "operationId": "TeacherPlanSchedulesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeacherPlanScheduleDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
+    },
+    "/me/plan-schedules/{planId}/reply": {
+      "put": {
+        "operationId": "TeacherPlanSchedulesController_reply",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherPlanReplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherPlanScheduleDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "schedule-plans"
+        ]
+      }
     }
   },
   "info": {
@@ -6716,6 +8880,7 @@
           "DUPLICATE",
           "LEDGER_IMMUTABLE",
           "DAY_CLOSED",
+          "PLAN_LOCKED",
           "CONSTRAINT_VIOLATION",
           "INTERNAL"
         ]
@@ -6777,7 +8942,10 @@
           "BRANCH_MANAGER",
           "STAFF",
           "TEACHER",
-          "GUARDIAN"
+          "GUARDIAN",
+          "REGION_MANAGER",
+          "TEAM_LEADER",
+          "VENDOR"
         ]
       },
       "MeRoleDto": {
@@ -6979,6 +9147,26 @@
             "type": "string",
             "nullable": true
           },
+          "brandId": {
+            "type": "string",
+            "nullable": true,
+            "description": "品牌 ID"
+          },
+          "areaId": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬縣市區 ID"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "分校聯絡信箱"
+          },
+          "lineId": {
+            "type": "string",
+            "nullable": true,
+            "description": "班主任 LINE ID"
+          },
           "setting": {
             "description": "省略的設定使用預設值",
             "allOf": [
@@ -6992,6 +9180,47 @@
           "code",
           "name",
           "county"
+        ]
+      },
+      "BranchBrandDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "BranchAreaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string",
+            "example": "中部"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "regionId",
+          "regionName"
         ]
       },
       "BranchDto": {
@@ -7020,6 +9249,35 @@
             "type": "string",
             "nullable": true
           },
+          "brand": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BranchBrandDto"
+              }
+            ]
+          },
+          "area": {
+            "nullable": true,
+            "description": "所屬縣市區",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BranchAreaDto"
+              }
+            ]
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "分校聯絡信箱"
+          },
+          "lineId": {
+            "type": "string",
+            "nullable": true,
+            "description": "班主任 LINE ID"
+          },
           "active": {
             "type": "boolean"
           },
@@ -7034,6 +9292,10 @@
           "county",
           "address",
           "phone",
+          "brand",
+          "area",
+          "email",
+          "lineId",
           "active",
           "setting"
         ]
@@ -7058,9 +9320,466 @@
             "type": "string",
             "nullable": true
           },
+          "brandId": {
+            "type": "string",
+            "nullable": true,
+            "description": "品牌 ID"
+          },
+          "areaId": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬縣市區 ID"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "分校聯絡信箱"
+          },
+          "lineId": {
+            "type": "string",
+            "nullable": true,
+            "description": "班主任 LINE ID"
+          },
           "active": {
             "type": "boolean",
             "description": "停用後無法再被選為操作分校"
+          }
+        }
+      },
+      "BrandDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active"
+        ]
+      },
+      "CreateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AreaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "regionId",
+          "name",
+          "sortOrder"
+        ]
+      },
+      "RegionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "areas": {
+            "description": "所屬縣市區，依 sortOrder 排序",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sortOrder",
+          "areas"
+        ]
+      },
+      "CreateRegionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "中部"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateRegionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "中部"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        }
+      },
+      "CreateAreaDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "regionId",
+          "name"
+        ]
+      },
+      "UpdateAreaDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        }
+      },
+      "SchoolLevel": {
+        "type": "string",
+        "enum": [
+          "JUNIOR",
+          "SENIOR"
+        ]
+      },
+      "TeamLeaderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ]
+      },
+      "TeamSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string",
+            "example": "中部"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leader": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamLeaderDto"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "memberCount": {
+            "type": "number",
+            "description": "成員人數（含兼任）"
+          }
+        },
+        "required": [
+          "id",
+          "regionId",
+          "regionName",
+          "schoolLevel",
+          "subject",
+          "name",
+          "email",
+          "leader",
+          "active",
+          "memberCount"
+        ]
+      },
+      "TeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "teacherId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "藝名"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "是否為主要團隊；false 表示兼任"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "teacherId",
+          "name",
+          "stageName",
+          "subject",
+          "isPrimary",
+          "active"
+        ]
+      },
+      "TeamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string",
+            "example": "中部"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leader": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamLeaderDto"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "memberCount": {
+            "type": "number",
+            "description": "成員人數（含兼任）"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "regionId",
+          "regionName",
+          "schoolLevel",
+          "subject",
+          "name",
+          "email",
+          "leader",
+          "active",
+          "memberCount",
+          "members"
+        ]
+      },
+      "CreateTeamDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學",
+            "description": "省略時用「區域＋學制＋學科」"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leaderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "團隊負責人的使用者 ID；設定時自動加上 TEAM_LEADER 角色"
+          }
+        },
+        "required": [
+          "regionId",
+          "schoolLevel",
+          "subject"
+        ]
+      },
+      "UpdateTeamDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學",
+            "description": "省略時用「區域＋學制＋學科」"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leaderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "團隊負責人的使用者 ID；設定時自動加上 TEAM_LEADER 角色"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SetTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "isPrimary": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否為主要團隊。設為主要團隊時，老師原本的主要團隊會改成兼任"
           }
         }
       },
@@ -7321,6 +10040,30 @@
             "type": "number",
             "example": 8,
             "description": "目前在讀（ACTIVE）的報名數"
+          },
+          "planId": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬課表版本"
+          },
+          "schoolLevel": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "grade": {
+            "type": "number",
+            "nullable": true,
+            "example": 1,
+            "description": "年級 1–3"
+          },
+          "previousClassId": {
+            "type": "string",
+            "nullable": true,
+            "description": "升級時複製來源的班級"
           }
         },
         "required": [
@@ -7335,7 +10078,11 @@
           "totalSessions",
           "capacity",
           "status",
-          "activeEnrollmentCount"
+          "activeEnrollmentCount",
+          "planId",
+          "schoolLevel",
+          "grade",
+          "previousClassId"
         ]
       },
       "CreateClassDto": {
@@ -7368,6 +10115,25 @@
           "capacity": {
             "type": "number",
             "example": 20
+          },
+          "planId": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬課表版本（只有總部可設定）；null 表示移出版本"
+          },
+          "schoolLevel": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "grade": {
+            "type": "number",
+            "nullable": true,
+            "example": 1,
+            "description": "年級 1–3"
           }
         },
         "required": [
@@ -7410,6 +10176,25 @@
           "capacity": {
             "type": "number",
             "example": 20
+          },
+          "planId": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬課表版本（只有總部可設定）；null 表示移出版本"
+          },
+          "schoolLevel": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "grade": {
+            "type": "number",
+            "nullable": true,
+            "example": 1,
+            "description": "年級 1–3"
           }
         }
       },
@@ -8011,6 +10796,49 @@
           "studentId"
         ]
       },
+      "CarryOverStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string",
+            "example": "陳小明"
+          },
+          "reason": {
+            "type": "string",
+            "description": "未結轉的原因"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName"
+        ]
+      },
+      "CarryOverResultDto": {
+        "type": "object",
+        "properties": {
+          "enrolled": {
+            "description": "已報名到這個班級的學生",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarryOverStudentDto"
+            }
+          },
+          "skipped": {
+            "description": "未結轉的學生與原因",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarryOverStudentDto"
+            }
+          }
+        },
+        "required": [
+          "enrolled",
+          "skipped"
+        ]
+      },
       "WithdrawEnrollmentDto": {
         "type": "object",
         "properties": {
@@ -8099,7 +10927,7 @@
         "properties": {
           "branchId": {
             "type": "string",
-            "description": "分校 ID；HQ_ADMIN 必須省略，其他角色必須指定"
+            "description": "分校 ID；HQ_ADMIN、TEAM_LEADER、VENDOR 必須省略，其他角色必須指定（區主任每間負責的分校各指派一次）"
           },
           "role": {
             "allOf": [
@@ -9023,6 +11851,27 @@
           "reason"
         ]
       },
+      "TeacherTeamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "false 表示兼任"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isPrimary"
+        ]
+      },
       "TeacherDto": {
         "type": "object",
         "properties": {
@@ -9032,6 +11881,30 @@
           "name": {
             "type": "string",
             "example": "王老師"
+          },
+          "stageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "藝名"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "example": "數學"
+          },
+          "areaIds": {
+            "description": "可上課的縣市區 ID",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "teams": {
+            "description": "所屬團隊，主要團隊在前",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherTeamDto"
+            }
           },
           "phone": {
             "type": "string",
@@ -9050,6 +11923,10 @@
         "required": [
           "id",
           "name",
+          "stageName",
+          "subject",
+          "areaIds",
+          "teams",
           "phone",
           "userId",
           "active"
@@ -9065,6 +11942,21 @@
           "phone": {
             "type": "string",
             "example": "0912-000-001"
+          },
+          "stageName": {
+            "type": "string",
+            "description": "藝名"
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "areaIds": {
+            "description": "可上課的縣市區 ID",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "userId": {
             "type": "string",
@@ -9085,6 +11977,23 @@
             "type": "string",
             "nullable": true,
             "description": "傳 null 清除"
+          },
+          "stageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "藝名；傳 null 清除"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "description": "傳 null 清除"
+          },
+          "areaIds": {
+            "description": "可上課的縣市區 ID（整組取代）",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "userId": {
             "type": "string",
@@ -9925,6 +12834,826 @@
           "status",
           "isMakeup",
           "cancelReason"
+        ]
+      },
+      "SchedulePlanStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFTING",
+          "BRANCH_REVIEW",
+          "TEAM_REVIEW",
+          "FINALIZED"
+        ]
+      },
+      "SchedulePlanDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "臺北"
+          },
+          "term": {
+            "type": "string",
+            "example": "2027S",
+            "description": "學期代碼"
+          },
+          "name": {
+            "type": "string",
+            "example": "2027 春季課表"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchedulePlanStatus"
+              }
+            ]
+          },
+          "previousPlanId": {
+            "type": "string",
+            "nullable": true,
+            "description": "升級時的來源版本"
+          },
+          "finalizedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classCount": {
+            "type": "number",
+            "example": 12,
+            "description": "版本內的班級數"
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "branchName",
+          "term",
+          "name",
+          "status",
+          "previousPlanId",
+          "finalizedAt",
+          "createdAt",
+          "classCount"
+        ]
+      },
+      "DayPart": {
+        "type": "string",
+        "enum": [
+          "MORNING",
+          "AFTERNOON",
+          "EVENING"
+        ]
+      },
+      "SchedulePreferenceDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "example": 1,
+            "description": "0 = 星期日 … 6 = 星期六"
+          },
+          "dayPart": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayPart"
+              }
+            ]
+          },
+          "willing": {
+            "type": "boolean",
+            "description": "是否願意在這個時段排課"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "weekday",
+          "dayPart",
+          "willing",
+          "note"
+        ]
+      },
+      "PlanCommentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "authorId": {
+            "type": "string"
+          },
+          "authorName": {
+            "type": "string",
+            "example": "陳主任"
+          },
+          "stage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchedulePlanStatus"
+              }
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "authorId",
+          "authorName",
+          "stage",
+          "body",
+          "createdAt"
+        ]
+      },
+      "PlanTeacherReplyDto": {
+        "type": "object",
+        "properties": {
+          "teacherId": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": "string",
+            "example": "王老師"
+          },
+          "reply": {
+            "type": "string",
+            "nullable": true
+          },
+          "repliedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "teacherId",
+          "teacherName",
+          "reply",
+          "repliedAt"
+        ]
+      },
+      "PlanTeamReviewDto": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "北部國中數學"
+          },
+          "leaderName": {
+            "type": "string",
+            "nullable": true
+          },
+          "teacherReviewOpenedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "團隊負責人勾選「講師校稿」的時間；勾選後講師才看得到課表"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "團隊負責人勾選「校稿完成」的時間"
+          },
+          "completedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "teachers": {
+            "description": "這個團隊排在版本中的講師與回覆",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanTeacherReplyDto"
+            }
+          }
+        },
+        "required": [
+          "teamId",
+          "teamName",
+          "leaderName",
+          "teacherReviewOpenedAt",
+          "completedAt",
+          "completedByName",
+          "note",
+          "teachers"
+        ]
+      },
+      "RoomShortageDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "example": 1
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 1140
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 1260
+          },
+          "needed": {
+            "type": "number",
+            "example": 4,
+            "description": "同時上課的班級數"
+          },
+          "available": {
+            "type": "number",
+            "example": 3,
+            "description": "分校可用教室數"
+          }
+        },
+        "required": [
+          "weekday",
+          "startMinute",
+          "endMinute",
+          "needed",
+          "available"
+        ]
+      },
+      "PlanTeacherDto": {
+        "type": "object",
+        "properties": {
+          "teacherId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "王老師"
+          }
+        },
+        "required": [
+          "teacherId",
+          "name"
+        ]
+      },
+      "SchedulePlanDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "臺北"
+          },
+          "term": {
+            "type": "string",
+            "example": "2027S",
+            "description": "學期代碼"
+          },
+          "name": {
+            "type": "string",
+            "example": "2027 春季課表"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchedulePlanStatus"
+              }
+            ]
+          },
+          "previousPlanId": {
+            "type": "string",
+            "nullable": true,
+            "description": "升級時的來源版本"
+          },
+          "finalizedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classCount": {
+            "type": "number",
+            "example": 12,
+            "description": "版本內的班級數"
+          },
+          "preferences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchedulePreferenceDto"
+            }
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanCommentDto"
+            }
+          },
+          "teamReviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanTeamReviewDto"
+            }
+          },
+          "roomShortages": {
+            "description": "同一時段上課的班級數超過分校教室數的時段",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomShortageDto"
+            }
+          },
+          "teachers": {
+            "description": "版本中有排課的講師（產生邀課函用）",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanTeacherDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "branchName",
+          "term",
+          "name",
+          "status",
+          "previousPlanId",
+          "finalizedAt",
+          "createdAt",
+          "classCount",
+          "preferences",
+          "comments",
+          "teamReviews",
+          "roomShortages",
+          "teachers"
+        ]
+      },
+      "SchedulePreferenceInputDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "example": 1
+          },
+          "dayPart": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayPart"
+              }
+            ]
+          },
+          "willing": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "weekday",
+          "dayPart",
+          "willing"
+        ]
+      },
+      "ReplacePreferencesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "整張意願表（最多 7 天 × 3 時段），未列出的時段視為未填",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchedulePreferenceInputDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreatePlanCommentDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "example": "週三晚上國二數學與英文撞到同一間教室"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "CreateSchedulePlanDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "example": "2027S",
+            "description": "學期代碼；同一分校不可重複"
+          },
+          "name": {
+            "type": "string",
+            "example": "2027 春季課表"
+          }
+        },
+        "required": [
+          "branchId",
+          "term",
+          "name"
+        ]
+      },
+      "UpdateSchedulePlanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "2027 春季課表"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpgradeSchedulePlanDto": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "example": "2028S",
+            "description": "新學年的學期代碼"
+          },
+          "name": {
+            "type": "string",
+            "example": "2028 春季課表"
+          },
+          "termStart": {
+            "type": "string",
+            "example": "2028-02-14",
+            "description": "新班級的開班日"
+          },
+          "termEnd": {
+            "type": "string",
+            "example": "2028-06-30",
+            "description": "新班級的結業日"
+          },
+          "courseMap": {
+            "type": "object",
+            "description": "升級後改用的課程：{ 原課程 ID: 新課程 ID }；未列出的沿用原課程",
+            "example": {
+              "course-g7-math": "course-g8-math"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "term",
+          "name",
+          "termStart",
+          "termEnd"
+        ]
+      },
+      "UpgradeResultDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/SchedulePlanDto"
+          },
+          "copiedClasses": {
+            "type": "number",
+            "example": 8,
+            "description": "升一級複製的班級數"
+          },
+          "graduatedClasses": {
+            "type": "number",
+            "example": 4,
+            "description": "國三、高三不再複製的班級數"
+          },
+          "skippedClasses": {
+            "type": "number",
+            "example": 1,
+            "description": "沒有設定年級、未複製的班級數"
+          },
+          "skippedRules": {
+            "type": "number",
+            "example": 0,
+            "description": "老師或教室已停用、或落在不營業時段而未複製的排課規則數"
+          }
+        },
+        "required": [
+          "plan",
+          "copiedClasses",
+          "graduatedClasses",
+          "skippedClasses",
+          "skippedRules"
+        ]
+      },
+      "ClosedSlotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "weekday": {
+            "type": "number",
+            "example": 0
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 0
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 1440
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "weekday",
+          "startMinute",
+          "endMinute",
+          "note"
+        ]
+      },
+      "CreateClosedSlotDto": {
+        "type": "object",
+        "properties": {
+          "weekday": {
+            "type": "number",
+            "example": 0,
+            "description": "0 = 星期日 … 6 = 星期六"
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 0,
+            "description": "台北時間午夜起算的分鐘數"
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 720
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "週日上午公休"
+          }
+        },
+        "required": [
+          "weekday",
+          "startMinute",
+          "endMinute"
+        ]
+      },
+      "TeamPlanReviewDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/SchedulePlanDto"
+          },
+          "review": {
+            "$ref": "#/components/schemas/PlanTeamReviewDto"
+          }
+        },
+        "required": [
+          "plan",
+          "review"
+        ]
+      },
+      "PlanScheduleEntryDto": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "臺北"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "classCode": {
+            "type": "string",
+            "example": "2027S-MATH-G7A"
+          },
+          "className": {
+            "type": "string",
+            "example": "2027 春季 國一數學 A 班"
+          },
+          "grade": {
+            "type": "number",
+            "nullable": true,
+            "example": 1
+          },
+          "weekday": {
+            "type": "number",
+            "example": 3
+          },
+          "startMinute": {
+            "type": "number",
+            "example": 1140
+          },
+          "endMinute": {
+            "type": "number",
+            "example": 1260
+          },
+          "teacherId": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": "string",
+            "example": "王老師"
+          },
+          "classroomName": {
+            "type": "string",
+            "nullable": true,
+            "example": "201 教室"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2027-02-15",
+            "description": "這條排課規則開始生效的日期"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "nullable": true,
+            "description": "生效結束日；null 表示到結業"
+          }
+        },
+        "required": [
+          "planId",
+          "branchName",
+          "classId",
+          "classCode",
+          "className",
+          "grade",
+          "weekday",
+          "startMinute",
+          "endMinute",
+          "teacherId",
+          "teacherName",
+          "classroomName",
+          "effectiveFrom",
+          "effectiveTo"
+        ]
+      },
+      "TeamPlanReviewDetailDto": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/SchedulePlanDto"
+          },
+          "review": {
+            "$ref": "#/components/schemas/PlanTeamReviewDto"
+          },
+          "entries": {
+            "description": "這個版本中團隊講師的課",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanScheduleEntryDto"
+            }
+          },
+          "otherEntries": {
+            "description": "同一學期其他分校版本（團隊校稿或定稿）中，這些講師的課，用來對照",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanScheduleEntryDto"
+            }
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanCommentDto"
+            }
+          }
+        },
+        "required": [
+          "plan",
+          "review",
+          "entries",
+          "otherEntries",
+          "comments"
+        ]
+      },
+      "CompleteTeamReviewDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "王老師週三改到 19:00"
+          }
+        }
+      },
+      "TeacherPlanView": {
+        "type": "string",
+        "enum": [
+          "DRAFTING",
+          "REVIEWING",
+          "FINALIZED"
+        ],
+        "description": "DRAFTING：排課中（看不到課）；REVIEWING：講師校稿中；FINALIZED：定稿"
+      },
+      "TeacherPlanScheduleDto": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string",
+            "example": "2027S"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "臺北"
+          },
+          "view": {
+            "description": "DRAFTING：排課中（看不到課）；REVIEWING：講師校稿中；FINALIZED：定稿",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeacherPlanView"
+              }
+            ]
+          },
+          "entries": {
+            "description": "view 為 DRAFTING 時為空",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanScheduleEntryDto"
+            }
+          },
+          "reply": {
+            "type": "string",
+            "nullable": true
+          },
+          "repliedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "canReply": {
+            "type": "boolean",
+            "description": "目前是否可以回覆（講師校稿中，且團隊尚未完成校稿）"
+          }
+        },
+        "required": [
+          "planId",
+          "term",
+          "branchName",
+          "view",
+          "entries",
+          "reply",
+          "repliedAt",
+          "canReply"
+        ]
+      },
+      "TeacherPlanReplyDto": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "type": "string",
+            "example": "週三晚上可以，週五請改到週四"
+          }
+        },
+        "required": [
+          "reply"
         ]
       }
     }

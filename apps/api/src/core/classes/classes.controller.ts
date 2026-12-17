@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { BranchScoped, CurrentBranch } from '../../common/auth/access.decorators';
+import { BranchScoped, CurrentBranch, CurrentUser } from '../../common/auth/access.decorators';
+import type { AuthUser } from '../../common/auth/auth-user';
 import { ApiPageResponse, type Page } from '../../common/http/pagination';
 import { ClassDto, ClassListQueryDto, CreateClassDto, UpdateClassDto } from './classes.dto';
 import { ClassesService } from './classes.service';
@@ -30,20 +31,28 @@ export class ClassesController {
   @Post()
   @BranchScoped('BRANCH_MANAGER', 'STAFF')
   @ApiCreatedResponse({ type: ClassDto })
-  create(@CurrentBranch() branchId: string, @Body() dto: CreateClassDto): Promise<ClassDto> {
-    return this.classes.create(branchId, dto);
+  create(
+    @CurrentBranch() branchId: string,
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CreateClassDto,
+  ): Promise<ClassDto> {
+    return this.classes.create(branchId, dto, user);
   }
 
-  /** 修改班級資料。已結業不可修改；已有報名紀錄時不可改課程與總堂數。 */
+  /**
+   * 修改班級資料。已結業不可修改；已有報名紀錄時不可改課程與總堂數。
+   * 課表版本內的班級只有總部可以修改，版本送出校稿後不可修改（409 PLAN_LOCKED）。
+   */
   @Patch(':id')
   @BranchScoped('BRANCH_MANAGER', 'STAFF')
   @ApiOkResponse({ type: ClassDto })
   update(
     @CurrentBranch() branchId: string,
     @Param('id') id: string,
+    @CurrentUser() user: AuthUser,
     @Body() dto: UpdateClassDto,
   ): Promise<ClassDto> {
-    return this.classes.update(branchId, id, dto);
+    return this.classes.update(branchId, id, dto, user);
   }
 
   /** 開班：PLANNED → OPEN */
@@ -69,7 +78,11 @@ export class ClassesController {
   @BranchScoped('BRANCH_MANAGER', 'STAFF')
   @HttpCode(204)
   @ApiNoContentResponse()
-  remove(@CurrentBranch() branchId: string, @Param('id') id: string): Promise<void> {
-    return this.classes.remove(branchId, id);
+  remove(
+    @CurrentBranch() branchId: string,
+    @Param('id') id: string,
+    @CurrentUser() user: AuthUser,
+  ): Promise<void> {
+    return this.classes.remove(branchId, id, user);
   }
 }

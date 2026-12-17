@@ -5,6 +5,9 @@ import * as db from './generated/prisma/enums';
 // packages/shared 的列舉是前後端共用的契約，必須與資料庫 enum 完全一致。
 const pairs = [
   'Role',
+  'SchoolLevel',
+  'SchedulePlanStatus',
+  'DayPart',
   'EnrollmentStatus',
   'PaymentMethod',
   'InvoiceStatus',

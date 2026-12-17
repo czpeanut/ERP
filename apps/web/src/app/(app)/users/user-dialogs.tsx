@@ -1,6 +1,6 @@
 'use client';
 
-import type { Role } from '@erp/shared';
+import { isGlobalRole, type Role } from '@erp/shared';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '@/api/client';
@@ -25,7 +25,14 @@ type User = components['schemas']['UserDto'];
 export const MIN_PASSWORD = 8;
 
 /** 總部指派的角色（不含家長，Phase 3）。 */
-const HQ_ROLES: Role[] = ['HQ_ADMIN', 'BRANCH_MANAGER', 'STAFF', 'TEACHER'];
+const HQ_ROLES: Role[] = [
+  'HQ_ADMIN',
+  'REGION_MANAGER',
+  'BRANCH_MANAGER',
+  'STAFF',
+  'TEACHER',
+  'TEAM_LEADER',
+];
 /** 分校主任只能指派的角色。 */
 export const BRANCH_ROLES = ['STAFF', 'TEACHER'] as const;
 
@@ -81,7 +88,7 @@ export function CreateUserDialog({
             email: email.trim(),
             name: name.trim(),
             password: password || undefined,
-            roles: [role === 'HQ_ADMIN' ? { role } : { role, branchId }],
+            roles: [isGlobalRole(role) ? { role } : { role, branchId }],
           },
         }),
       );
@@ -129,7 +136,7 @@ export function CreateUserDialog({
             options={roles.map((r) => ({ id: r, label: ROLE_LABELS[r] }))}
           />
         </Field>
-        {scope === 'hq' && role !== 'HQ_ADMIN' && (
+        {scope === 'hq' && !isGlobalRole(role) && (
           <Field label="分校" htmlFor="branchId" required>
             <OptionSelect
               id="branchId"
@@ -249,7 +256,7 @@ export function HqUserDialog({ user, onClose }: { user: User; onClose: () => voi
       unwrap(
         await api.POST('/users/{id}/roles', {
           params: { path: { id: user.id } },
-          body: role === 'HQ_ADMIN' ? { role } : { role, branchId },
+          body: isGlobalRole(role) ? { role } : { role, branchId },
         }),
       ),
     invalidate: [['users']],
@@ -301,10 +308,11 @@ export function HqUserDialog({ user, onClose }: { user: User; onClose: () => voi
           {user.roles.map((r) => (
             <li key={r.id}>
               <Badge variant="secondary" className="gap-1">
-                {r.branchName ?? '所有分校'}・{ROLE_LABELS[r.role]}
+                {r.branchName ? `${r.branchName}・` : ''}
+                {ROLE_LABELS[r.role]}
                 <button
                   type="button"
-                  aria-label={`移除 ${r.branchName ?? '所有分校'} ${ROLE_LABELS[r.role]}`}
+                  aria-label={`移除 ${r.branchName ?? ''} ${ROLE_LABELS[r.role]}`}
                   onClick={() => removeRole.mutate(r.id)}
                   disabled={removeRole.isPending}
                 >
@@ -322,7 +330,7 @@ export function HqUserDialog({ user, onClose }: { user: User; onClose: () => voi
             onChange={(v) => setRole(v as Role)}
             options={HQ_ROLES.map((r) => ({ id: r, label: ROLE_LABELS[r] }))}
           />
-          {role !== 'HQ_ADMIN' && (
+          {!isGlobalRole(role) && (
             <OptionSelect
               aria-label="角色所屬分校"
               className="w-40"

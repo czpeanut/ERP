@@ -5,7 +5,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { ApiDefaultResponse, ApiHeader, ApiSecurity } from '@nestjs/swagger';
-import { BRANCH_HEADER, type Role } from '@erp/shared';
+import { BRANCH_HEADER, TEAM_HEADER, type Role } from '@erp/shared';
 import { ErrorResponseDto } from '../http/error-response.dto';
 import type { AuthUser } from './auth-user';
 
@@ -26,7 +26,8 @@ export type AccessRule =
   | { kind: 'public' }
   | { kind: 'authenticated' }
   | { kind: 'hq' }
-  | { kind: 'branch'; roles: Role[] };
+  | { kind: 'branch'; roles: Role[] }
+  | { kind: 'team' };
 
 /** 不需登入，例如健康檢查。 */
 export const Public = () =>
@@ -61,9 +62,22 @@ export const BranchScoped = (...roles: Role[]) =>
     ApiHeader({ name: BRANCH_HEADER, required: true, description: '目前操作的分校 ID' }),
   );
 
+/**
+ * 團隊層級的 API（團隊負責人管理自己的團隊）。請求必須帶 x-team-id 標頭，且使用者是該團隊的負責人；
+ * 總部管理者可進入所有團隊。Handler 以 @CurrentTeam() 取得已驗證的團隊 ID，所有查詢都必須用它過濾。
+ */
+export const TeamScoped = () =>
+  applyDecorators(
+    SetMetadata(ACCESS_KEY, { kind: 'team' } satisfies AccessRule),
+    ApiSecurity('session'),
+    ApiErrors(),
+    ApiHeader({ name: TEAM_HEADER, required: true, description: '目前操作的團隊 ID' }),
+  );
+
 export interface ErpRequest {
   user?: AuthUser;
   branchId?: string;
+  teamId?: string;
   headers: Record<string, string | string[] | undefined>;
 }
 
@@ -71,6 +85,12 @@ export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionConte
   const user = ctx.switchToHttp().getRequest<ErpRequest>().user;
   if (!user) throw new Error('CurrentUser 只能用在需要登入的 API');
   return user;
+});
+
+export const CurrentTeam = createParamDecorator((_: unknown, ctx: ExecutionContext): string => {
+  const teamId = ctx.switchToHttp().getRequest<ErpRequest>().teamId;
+  if (!teamId) throw new Error('CurrentTeam 只能用在 @TeamScoped() 的 API');
+  return teamId;
 });
 
 export const CurrentBranch = createParamDecorator((_: unknown, ctx: ExecutionContext): string => {

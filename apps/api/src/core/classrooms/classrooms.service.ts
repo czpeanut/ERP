@@ -56,6 +56,11 @@ export class ClassroomsService {
     return new Map(rows.map((r) => [r.id, r.name]));
   }
 
+  /** 分校目前可用（未停用）的教室數，給排課檢查教室是否足夠。 */
+  activeCount(branchId: string, db: Prisma.TransactionClient = this.prisma): Promise<number> {
+    return db.classroom.count({ where: { branchId, active: true } });
+  }
+
   // ───────────── API ─────────────
 
   async list(branchId: string, query: ClassroomListQueryDto): Promise<Page<ClassroomDto>> {

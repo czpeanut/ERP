@@ -93,7 +93,7 @@ export default function UsersPage() {
         title="使用者"
         description={
           scope === 'hq'
-            ? '所有分校的帳號與角色。同一個帳號可在不同分校有不同角色。'
+            ? '所有分校的帳號與角色。同一個帳號可在不同分校有不同角色；區主任負責的每間分校各指派一次，團隊負責人不綁分校。'
             : `${current.name}的帳號；分校主任可新增行政與老師，並重設他們的密碼。`
         }
         actions={
@@ -142,7 +142,8 @@ export default function UsersPage() {
                 <div className="flex flex-wrap gap-1">
                   {u.roles.map((r) => (
                     <Badge key={r.id} variant="secondary">
-                      {r.branchName ?? '所有分校'}・{ROLE_LABELS[r.role]}
+                      {r.branchName ? `${r.branchName}・` : ''}
+                      {ROLE_LABELS[r.role]}
                     </Badge>
                   ))}
                 </div>

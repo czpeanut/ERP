@@ -4,15 +4,19 @@ import {
   Building2,
   CalendarClock,
   CalendarDays,
+  ClipboardCheck,
+  FileStack,
   Contact,
   DoorOpen,
   GraduationCap,
   House,
+  Network,
   Receipt,
   ScrollText,
   School,
   UserCog,
   Users,
+  UsersRound,
   Wallet,
 } from 'lucide-react';
 import type { AccessRule } from '@/lib/auth/permissions';
@@ -39,7 +43,16 @@ const OFFICE = ['BRANCH_MANAGER', 'STAFF'] as const;
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: null,
-    items: [{ label: '首頁', href: '/', icon: House, ready: true }],
+    items: [
+      { label: '首頁', href: '/', icon: House, ready: true },
+      {
+        label: '我的團隊',
+        href: '/team',
+        icon: UsersRound,
+        globalRoles: ['TEAM_LEADER'],
+        ready: true,
+      },
+    ],
   },
   {
     label: '學生',
@@ -67,6 +80,20 @@ export const NAV_GROUPS: NavGroup[] = [
     label: '排課',
     items: [
       { label: '課表', href: '/timetable', icon: CalendarDays, ready: true },
+      {
+        label: '課表版本',
+        href: '/schedule-plans',
+        icon: FileStack,
+        roles: ['BRANCH_MANAGER', 'STAFF', 'REGION_MANAGER'],
+        ready: true,
+      },
+      {
+        label: '我的課表校稿',
+        href: '/my-plan-schedules',
+        icon: ClipboardCheck,
+        roles: ['TEACHER'],
+        ready: true,
+      },
       { label: '老師', href: '/teachers', icon: Contact, roles: OFFICE, ready: true },
       {
         label: '可授課時段',
@@ -82,6 +109,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: '使用者', href: '/users', icon: UserCog, roles: ['BRANCH_MANAGER'], ready: true },
       { label: '分校', href: '/branches', icon: Building2, hqOnly: true, ready: true },
+      { label: '組織', href: '/organization', icon: Network, hqOnly: true, ready: true },
       {
         label: '稽核日誌',
         href: '/audit-logs',

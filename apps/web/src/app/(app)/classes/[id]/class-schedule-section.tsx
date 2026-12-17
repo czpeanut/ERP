@@ -24,7 +24,19 @@ type Schedule = components['schemas']['ClassScheduleDto'];
  * 班級排課：週期規則 → 預覽展開結果與衝突 → 確認寫入。
  * 課堂只能展開一次；之後的異動（改期、取消、換老師）到課表上個別處理。
  */
-export function ClassScheduleSection({ klass, canEdit }: { klass: Klass; canEdit: boolean }) {
+export function ClassScheduleSection({
+  klass,
+  canEdit,
+  canEditRules = canEdit,
+  planStatus,
+}: {
+  klass: Klass;
+  canEdit: boolean;
+  /** 課表版本內的班級：只有總部在排課中可以改規則 */
+  canEditRules?: boolean;
+  /** 所屬課表版本的狀態；undefined 表示不屬於版本。定稿後才能展開課堂 */
+  planStatus?: components['schemas']['SchedulePlanStatus'] | null;
+}) {
   const [editing, setEditing] = useState<Schedule | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Schedule | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -59,7 +71,11 @@ export function ClassScheduleSection({ klass, canEdit }: { klass: Klass; canEdit
       ),
   });
   const generated = (sessions.data?.length ?? 0) > 0;
-  const editable = canEdit && klass.status !== 'CLOSED';
+  const editable = canEditRules && klass.status !== 'CLOSED';
+  const canGenerate =
+    canEdit &&
+    klass.status !== 'CLOSED' &&
+    (planStatus === undefined || planStatus === 'FINALIZED');
 
   const remove = useApiMutation({
     mutationFn: async (s: Schedule) =>
@@ -79,10 +95,19 @@ export function ClassScheduleSection({ klass, canEdit }: { klass: Klass; canEdit
           <h2 id="schedule-title" className="text-lg font-semibold">
             排課
           </h2>
-          {generated && (
+          {generated ? (
             <p className="text-sm text-muted-foreground" data-testid="sessions-generated">
               課堂已展開，異動請到課表處理。
             </p>
+          ) : (
+            planStatus !== undefined &&
+            planStatus !== 'FINALIZED' && (
+              <p className="text-sm text-muted-foreground">
+                {planStatus === 'DRAFTING'
+                  ? '課表版本排課中，由總部排課；定稿後才能展開課堂。'
+                  : '課表版本校稿中，排課規則鎖定；定稿後才能展開課堂。'}
+              </p>
+            )
           )}
         </div>
         <div className="flex gap-2">
@@ -93,11 +118,13 @@ export function ClassScheduleSection({ klass, canEdit }: { klass: Klass; canEdit
             </Link>
           </Button>
           {editable && !generated && (
+            <Button variant="outline" onClick={() => setEditing('new')}>
+              <Plus className="size-4" />
+              新增規則
+            </Button>
+          )}
+          {canGenerate && !generated && (
             <>
-              <Button variant="outline" onClick={() => setEditing('new')}>
-                <Plus className="size-4" />
-                新增規則
-              </Button>
               <Button
                 onClick={() => setGenerating(true)}
                 disabled={!schedules.data?.length}

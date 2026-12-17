@@ -39,6 +39,7 @@ export function mapDatabaseError(err: unknown): ErrorResponse | null {
     const [, tag, text] = tagged;
     if (tag === 'LEDGER_IMMUTABLE') return error(409, ErrorCode.LEDGER_IMMUTABLE, text!.trim());
     if (tag === 'DAY_CLOSED') return error(409, ErrorCode.DAY_CLOSED, text!.trim());
+    if (tag === 'PLAN_LOCKED') return error(409, ErrorCode.PLAN_LOCKED, text!.trim());
   }
 
   const sqlState = cause?.sqlState;

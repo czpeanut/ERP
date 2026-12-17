@@ -234,7 +234,7 @@ describe('鐘點費率', () => {
 });
 
 describe('分校角色', () => {
-  it('HQ_ADMIN 不可指定分校，其他角色必須指定', () =>
+  it('HQ_ADMIN、TEAM_LEADER、VENDOR 不可指定分校，其他角色必須指定；不綁分校的角色不可重複', () =>
     inTx(async () => {
       const f = await fixture();
       const userId = await insert('users', {
@@ -243,16 +243,143 @@ describe('分校角色', () => {
         name: 'u',
         updatedAt: new Date(),
       });
+      const role = (branchId: string | null, r: string) =>
+        [
+          `INSERT INTO "user_branch_roles" ("id","userId","branchId","role") VALUES ($1,$2,$3,'${r}')`,
+          [f.id(), userId, branchId],
+        ] as [string, unknown[]];
+      for (const r of ['HQ_ADMIN', 'TEAM_LEADER', 'VENDOR']) {
+        await expectRejected(...role(f.branchId, r), /user_branch_roles_branch_scope_chk/);
+      }
+      for (const r of ['STAFF', 'REGION_MANAGER']) {
+        await expectRejected(...role(null, r), /user_branch_roles_branch_scope_chk/);
+      }
+      await q(...role(null, 'TEAM_LEADER'));
+      await q(...role(null, 'HQ_ADMIN'));
+      await q(...role(f.branchId, 'REGION_MANAGER'));
+      await expectRejected(...role(null, 'TEAM_LEADER'), /user_branch_roles_global_unique/);
+    }));
+});
+
+describe('團隊', () => {
+  it('每位老師最多一個主要團隊，可兼任其他團隊；同一區域、學制、學科只有一個團隊', () =>
+    inTx(async () => {
+      const f = await fixture();
+      const regionId = await insert('regions', {
+        id: f.id(),
+        name: uid('區'),
+        updatedAt: new Date(),
+      });
+      const team = (subject: string) =>
+        insert('teams', {
+          id: f.id(),
+          regionId,
+          schoolLevel: 'JUNIOR',
+          subject,
+          name: subject,
+          updatedAt: new Date(),
+        });
+      const math = await team('數學');
+      const english = await team('英文');
+      const science = await team('自然');
       await expectRejected(
-        `INSERT INTO "user_branch_roles" ("id","userId","branchId","role") VALUES ($1,$2,$3,'HQ_ADMIN')`,
-        [f.id(), userId, f.branchId],
-        /user_branch_roles_hq_scope_chk/,
+        `INSERT INTO "teams" ("id","regionId","schoolLevel","subject","name","updatedAt") VALUES ($1,$2,'JUNIOR','數學','重複',now())`,
+        [f.id(), regionId],
+        /teams_regionId_schoolLevel_subject_key/,
+      );
+      const member = (teamId: string, isPrimary: boolean) =>
+        [
+          `INSERT INTO "team_members" ("id","teamId","teacherId","isPrimary") VALUES ($1,$2,$3,$4)`,
+          [f.id(), teamId, f.teacherId, isPrimary],
+        ] as [string, unknown[]];
+      await q(...member(math, true));
+      await q(...member(english, false));
+      await expectRejected(...member(science, true), /team_members_one_primary/);
+    }));
+});
+
+describe('課表版本', () => {
+  it('年級 1–3；不營業時段的星期與時刻；班級與版本必須同一分校', () =>
+    inTx(async () => {
+      const f = await fixture();
+      await expectRejected(
+        `UPDATE "classes" SET "grade" = 4 WHERE "id" = $1`,
+        [f.classId],
+        /classes_grade_chk/,
       );
       await expectRejected(
-        `INSERT INTO "user_branch_roles" ("id","userId","branchId","role") VALUES ($1,$2,NULL,'STAFF')`,
-        [f.id(), userId],
-        /user_branch_roles_hq_scope_chk/,
+        `INSERT INTO "branch_closed_slots" ("id","branchId","weekday","startMinute","endMinute") VALUES ($1,$2,7,0,60)`,
+        [f.id(), f.branchId],
+        /branch_closed_slots_weekday_chk/,
       );
+      await expectRejected(
+        `INSERT INTO "branch_closed_slots" ("id","branchId","weekday","startMinute","endMinute") VALUES ($1,$2,1,600,600)`,
+        [f.id(), f.branchId],
+        /branch_closed_slots_minutes_chk/,
+      );
+      const planId = await insert('schedule_plans', {
+        id: f.id(),
+        branchId: f.branchId,
+        term: uid('T'),
+        name: '版本',
+        updatedAt: new Date(),
+      });
+      await expectRejected(
+        `UPDATE "classes" SET "planId" = $1 WHERE "id" = $2`,
+        [planId, f.class2Id],
+        /ERP_PLAN_LOCKED: 班級與課表版本必須屬於同一間分校/,
+      );
+      await q(`UPDATE "classes" SET "planId" = $1 WHERE "id" = $2`, [planId, f.classId]);
+    }));
+
+  it('送出校稿後，班級的排課欄位與排課規則鎖定；狀態變更不受影響', () =>
+    inTx(async () => {
+      const f = await fixture();
+      const planId = await insert('schedule_plans', {
+        id: f.id(),
+        branchId: f.branchId,
+        term: uid('T'),
+        name: '版本',
+        updatedAt: new Date(),
+      });
+      await q(`UPDATE "classes" SET "planId" = $1 WHERE "id" = $2`, [planId, f.classId]);
+      const ruleId = await insert('class_schedules', {
+        id: f.id(),
+        classId: f.classId,
+        weekday: 3,
+        startMinute: 1140,
+        endMinute: 1260,
+        teacherId: f.teacherId,
+        effectiveFrom: '2027-02-01',
+      });
+      await q(`UPDATE "schedule_plans" SET "status" = 'BRANCH_REVIEW' WHERE "id" = $1`, [planId]);
+
+      await expectRejected(
+        `UPDATE "classes" SET "name" = '改名' WHERE "id" = $1`,
+        [f.classId],
+        /ERP_PLAN_LOCKED/,
+      );
+      await expectRejected(`DELETE FROM "classes" WHERE "id" = $1`, [f.classId], /ERP_PLAN_LOCKED/);
+      await expectRejected(
+        `UPDATE "class_schedules" SET "startMinute" = 1080 WHERE "id" = $1`,
+        [ruleId],
+        /ERP_PLAN_LOCKED/,
+      );
+      await expectRejected(
+        `DELETE FROM "class_schedules" WHERE "id" = $1`,
+        [ruleId],
+        /ERP_PLAN_LOCKED/,
+      );
+      await expectRejected(
+        `INSERT INTO "class_schedules" ("id","classId","weekday","startMinute","endMinute","teacherId","effectiveFrom") VALUES ($1,$2,4,600,700,$3,'2027-02-01')`,
+        [f.id(), f.classId, f.teacherId],
+        /ERP_PLAN_LOCKED/,
+      );
+      await q(`UPDATE "classes" SET "status" = 'OPEN' WHERE "id" = $1`, [f.classId]);
+
+      // 退回排課中後可以修改
+      await q(`UPDATE "schedule_plans" SET "status" = 'DRAFTING' WHERE "id" = $1`, [planId]);
+      await q(`UPDATE "class_schedules" SET "startMinute" = 1080 WHERE "id" = $1`, [ruleId]);
     }));
 });
 

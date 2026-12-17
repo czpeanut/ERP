@@ -34,6 +34,17 @@ describe('canAccess', () => {
     expect(canAccess(user([{ branchId: A, role: 'TEACHER' }]), A, {})).toBe(true);
   });
 
+  it('不綁分校的角色（團隊負責人）：有該角色才看得到，與目前分校無關', () => {
+    const leader = user([
+      { branchId: null, role: 'TEAM_LEADER' },
+      { branchId: A, role: 'TEACHER' },
+    ]);
+    expect(canAccess(leader, A, { globalRoles: ['TEAM_LEADER'] })).toBe(true);
+    expect(canAccess(leader, B, { globalRoles: ['TEAM_LEADER'] })).toBe(true);
+    const teacher = user([{ branchId: A, role: 'TEACHER' }]);
+    expect(canAccess(teacher, A, { globalRoles: ['TEAM_LEADER'] })).toBe(false);
+  });
+
   it('沒有任何角色時看不到有角色限制的功能', () => {
     expect(canAccess(user([]), A, { roles: ['STAFF'] })).toBe(false);
   });

@@ -148,6 +148,182 @@ export interface paths {
         patch: operations["BranchesController_update"];
         trace?: never;
     };
+    "/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_brands"];
+        put?: never;
+        post: operations["OrganizationController_createBrand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brands/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["OrganizationController_updateBrand"];
+        trace?: never;
+    };
+    "/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_regions"];
+        put?: never;
+        post: operations["OrganizationController_createRegion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/regions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["OrganizationController_updateRegion"];
+        trace?: never;
+    };
+    "/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrganizationController_createArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/areas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["OrganizationController_updateArea"];
+        trace?: never;
+    };
+    "/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_teams"];
+        put?: never;
+        post: operations["OrganizationController_createTeam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_myTeams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_currentTeam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["OrganizationController_updateTeam"];
+        trace?: never;
+    };
+    "/teams/{id}/members/{teacherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationController_setMember"];
+        post?: never;
+        delete: operations["OrganizationController_removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/courses": {
         parameters: {
             query?: never;
@@ -414,6 +590,22 @@ export interface paths {
         get: operations["EnrollmentsController_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/classes/{classId}/enrollments/carry-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EnrollmentsController_carryOver"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1108,6 +1300,342 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/schedule-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlansController_list"];
+        put?: never;
+        post: operations["PlansController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlansController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["PlansController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["PlansController_rename"];
+        trace?: never;
+    };
+    "/schedule-plans/{id}/timetable-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlansController_timetablePdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/invitations/{teacherId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlansController_invitationPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["PlansController_replacePreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlansController_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/submit-branch-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlansController_submitBranchReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/submit-team-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlansController_submitTeamReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlansController_finalize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlansController_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/schedule-plans/{id}/upgrade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PlansController_upgrade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closed-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ClosedSlotsController_list"];
+        put?: never;
+        post: operations["ClosedSlotsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/closed-slots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ClosedSlotsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/plan-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamPlanReviewsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/plan-reviews/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamPlanReviewsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/plan-reviews/{planId}/open-teacher-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TeamPlanReviewsController_openTeacherReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/plan-reviews/{planId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TeamPlanReviewsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/plan-reviews/{planId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TeamPlanReviewsController_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/plan-schedules/{planId}/invitation-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeacherPlanSchedulesController_invitationPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/plan-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeacherPlanSchedulesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/plan-schedules/{planId}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["TeacherPlanSchedulesController_reply"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1119,7 +1647,7 @@ export interface components {
             database: string;
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "SESSION_CONFLICT" | "CONFLICT" | "DUPLICATE" | "LEDGER_IMMUTABLE" | "DAY_CLOSED" | "CONSTRAINT_VIOLATION" | "INTERNAL";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "SESSION_CONFLICT" | "CONFLICT" | "DUPLICATE" | "LEDGER_IMMUTABLE" | "DAY_CLOSED" | "PLAN_LOCKED" | "CONSTRAINT_VIOLATION" | "INTERNAL";
         ErrorResponseDto: {
             /** @example 409 */
             statusCode: number;
@@ -1143,7 +1671,7 @@ export interface components {
             password: string;
         };
         /** @enum {string} */
-        Role: "HQ_ADMIN" | "BRANCH_MANAGER" | "STAFF" | "TEACHER" | "GUARDIAN";
+        Role: "HQ_ADMIN" | "BRANCH_MANAGER" | "STAFF" | "TEACHER" | "GUARDIAN" | "REGION_MANAGER" | "TEAM_LEADER" | "VENDOR";
         MeRoleDto: {
             /** @description HQ_ADMIN 為 null（所有分校） */
             branchId: string | null;
@@ -1225,8 +1753,29 @@ export interface components {
             county: string;
             address?: string | null;
             phone?: string | null;
+            /** @description 品牌 ID */
+            brandId?: string | null;
+            /** @description 所屬縣市區 ID */
+            areaId?: string | null;
+            /** @description 分校聯絡信箱 */
+            email?: string | null;
+            /** @description 班主任 LINE ID */
+            lineId?: string | null;
             /** @description 省略的設定使用預設值 */
             setting?: components["schemas"]["UpdateBranchSettingDto"];
+        };
+        BranchBrandDto: {
+            id: string;
+            /** @example 逸學 */
+            name: string;
+        };
+        BranchAreaDto: {
+            id: string;
+            /** @example 台中 */
+            name: string;
+            regionId: string;
+            /** @example 中部 */
+            regionName: string;
         };
         BranchDto: {
             id: string;
@@ -1238,6 +1787,13 @@ export interface components {
             county: string;
             address: string | null;
             phone: string | null;
+            brand: components["schemas"]["BranchBrandDto"] | null;
+            /** @description 所屬縣市區 */
+            area: components["schemas"]["BranchAreaDto"] | null;
+            /** @description 分校聯絡信箱 */
+            email: string | null;
+            /** @description 班主任 LINE ID */
+            lineId: string | null;
             active: boolean;
             setting: components["schemas"]["BranchSettingDto"];
         };
@@ -1251,8 +1807,158 @@ export interface components {
             county?: string;
             address?: string | null;
             phone?: string | null;
+            /** @description 品牌 ID */
+            brandId?: string | null;
+            /** @description 所屬縣市區 ID */
+            areaId?: string | null;
+            /** @description 分校聯絡信箱 */
+            email?: string | null;
+            /** @description 班主任 LINE ID */
+            lineId?: string | null;
             /** @description 停用後無法再被選為操作分校 */
             active?: boolean;
+        };
+        BrandDto: {
+            id: string;
+            /** @example 逸學 */
+            name: string;
+            active: boolean;
+        };
+        CreateBrandDto: {
+            /** @example 逸學 */
+            name: string;
+        };
+        UpdateBrandDto: {
+            /** @example 逸學 */
+            name?: string;
+            active?: boolean;
+        };
+        AreaDto: {
+            id: string;
+            regionId: string;
+            /** @example 台中 */
+            name: string;
+            sortOrder: number;
+        };
+        RegionDto: {
+            id: string;
+            /** @example 中部 */
+            name: string;
+            sortOrder: number;
+            /** @description 所屬縣市區，依 sortOrder 排序 */
+            areas: components["schemas"]["AreaDto"][];
+        };
+        CreateRegionDto: {
+            /** @example 中部 */
+            name: string;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        UpdateRegionDto: {
+            /** @example 中部 */
+            name?: string;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        CreateAreaDto: {
+            regionId: string;
+            /** @example 台中 */
+            name: string;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        UpdateAreaDto: {
+            regionId?: string;
+            /** @example 台中 */
+            name?: string;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        /** @enum {string} */
+        SchoolLevel: "JUNIOR" | "SENIOR";
+        TeamLeaderDto: {
+            id: string;
+            name: string;
+            email: string;
+        };
+        TeamSummaryDto: {
+            id: string;
+            regionId: string;
+            /** @example 中部 */
+            regionName: string;
+            schoolLevel: components["schemas"]["SchoolLevel"];
+            /** @example 數學 */
+            subject: string;
+            /** @example 中部國中數學 */
+            name: string;
+            email: string | null;
+            leader: components["schemas"]["TeamLeaderDto"] | null;
+            active: boolean;
+            /** @description 成員人數（含兼任） */
+            memberCount: number;
+        };
+        TeamMemberDto: {
+            teacherId: string;
+            name: string;
+            /** @description 藝名 */
+            stageName: string | null;
+            subject: string | null;
+            /** @description 是否為主要團隊；false 表示兼任 */
+            isPrimary: boolean;
+            active: boolean;
+        };
+        TeamDto: {
+            id: string;
+            regionId: string;
+            /** @example 中部 */
+            regionName: string;
+            schoolLevel: components["schemas"]["SchoolLevel"];
+            /** @example 數學 */
+            subject: string;
+            /** @example 中部國中數學 */
+            name: string;
+            email: string | null;
+            leader: components["schemas"]["TeamLeaderDto"] | null;
+            active: boolean;
+            /** @description 成員人數（含兼任） */
+            memberCount: number;
+            members: components["schemas"]["TeamMemberDto"][];
+        };
+        CreateTeamDto: {
+            regionId: string;
+            schoolLevel: components["schemas"]["SchoolLevel"];
+            /** @example 數學 */
+            subject: string;
+            /**
+             * @description 省略時用「區域＋學制＋學科」
+             * @example 中部國中數學
+             */
+            name?: string;
+            email?: string | null;
+            /** @description 團隊負責人的使用者 ID；設定時自動加上 TEAM_LEADER 角色 */
+            leaderId?: string | null;
+        };
+        UpdateTeamDto: {
+            regionId?: string;
+            schoolLevel?: components["schemas"]["SchoolLevel"];
+            /** @example 數學 */
+            subject?: string;
+            /**
+             * @description 省略時用「區域＋學制＋學科」
+             * @example 中部國中數學
+             */
+            name?: string;
+            email?: string | null;
+            /** @description 團隊負責人的使用者 ID；設定時自動加上 TEAM_LEADER 角色 */
+            leaderId?: string | null;
+            active?: boolean;
+        };
+        SetTeamMemberDto: {
+            /**
+             * @description 是否為主要團隊。設為主要團隊時，老師原本的主要團隊會改成兼任
+             * @default true
+             */
+            isPrimary: boolean;
         };
         CourseDto: {
             id: string;
@@ -1379,6 +2085,16 @@ export interface components {
              * @example 8
              */
             activeEnrollmentCount: number;
+            /** @description 所屬課表版本 */
+            planId: string | null;
+            schoolLevel: components["schemas"]["SchoolLevel"] | null;
+            /**
+             * @description 年級 1–3
+             * @example 1
+             */
+            grade: number | null;
+            /** @description 升級時複製來源的班級 */
+            previousClassId: string | null;
         };
         CreateClassDto: {
             courseId: string;
@@ -1397,6 +2113,14 @@ export interface components {
             totalSessions: number;
             /** @example 20 */
             capacity: number;
+            /** @description 所屬課表版本（只有總部可設定）；null 表示移出版本 */
+            planId?: string | null;
+            schoolLevel?: components["schemas"]["SchoolLevel"] | null;
+            /**
+             * @description 年級 1–3
+             * @example 1
+             */
+            grade?: number | null;
         };
         UpdateClassDto: {
             courseId?: string;
@@ -1415,6 +2139,14 @@ export interface components {
             totalSessions?: number;
             /** @example 20 */
             capacity?: number;
+            /** @description 所屬課表版本（只有總部可設定）；null 表示移出版本 */
+            planId?: string | null;
+            schoolLevel?: components["schemas"]["SchoolLevel"] | null;
+            /**
+             * @description 年級 1–3
+             * @example 1
+             */
+            grade?: number | null;
         };
         StudentDto: {
             id: string;
@@ -1623,6 +2355,19 @@ export interface components {
              */
             startSessionSeq?: number;
         };
+        CarryOverStudentDto: {
+            studentId: string;
+            /** @example 陳小明 */
+            studentName: string;
+            /** @description 未結轉的原因 */
+            reason?: string;
+        };
+        CarryOverResultDto: {
+            /** @description 已報名到這個班級的學生 */
+            enrolled: components["schemas"]["CarryOverStudentDto"][];
+            /** @description 未結轉的學生與原因 */
+            skipped: components["schemas"]["CarryOverStudentDto"][];
+        };
         WithdrawEnrollmentDto: {
             /**
              * @description 退班原因（記錄在稽核日誌）
@@ -1651,7 +2396,7 @@ export interface components {
             roles: components["schemas"]["UserRoleDto"][];
         };
         RoleAssignmentDto: {
-            /** @description 分校 ID；HQ_ADMIN 必須省略，其他角色必須指定 */
+            /** @description 分校 ID；HQ_ADMIN、TEAM_LEADER、VENDOR 必須省略，其他角色必須指定（區主任每間負責的分校各指派一次） */
             branchId?: string;
             role: components["schemas"]["Role"];
         };
@@ -2007,10 +2752,25 @@ export interface components {
             /** @example 列印錯誤 */
             reason: string;
         };
+        TeacherTeamDto: {
+            id: string;
+            /** @example 中部國中數學 */
+            name: string;
+            /** @description false 表示兼任 */
+            isPrimary: boolean;
+        };
         TeacherDto: {
             id: string;
             /** @example 王老師 */
             name: string;
+            /** @description 藝名 */
+            stageName: string | null;
+            /** @example 數學 */
+            subject: string | null;
+            /** @description 可上課的縣市區 ID */
+            areaIds: string[];
+            /** @description 所屬團隊，主要團隊在前 */
+            teams: components["schemas"]["TeacherTeamDto"][];
             /** @example 0912-000-001 */
             phone: string | null;
             /** @description 關聯的登入帳號（可選） */
@@ -2022,6 +2782,12 @@ export interface components {
             name: string;
             /** @example 0912-000-001 */
             phone?: string;
+            /** @description 藝名 */
+            stageName?: string;
+            /** @example 數學 */
+            subject?: string;
+            /** @description 可上課的縣市區 ID */
+            areaIds?: string[];
             /** @description 關聯的登入帳號 ID（老師要自己維護時段時才需要） */
             userId?: string;
         };
@@ -2029,6 +2795,12 @@ export interface components {
             name?: string;
             /** @description 傳 null 清除 */
             phone?: string | null;
+            /** @description 藝名；傳 null 清除 */
+            stageName?: string | null;
+            /** @description 傳 null 清除 */
+            subject?: string | null;
+            /** @description 可上課的縣市區 ID（整組取代） */
+            areaIds?: string[];
             /** @description 傳 null 解除關聯 */
             userId?: string | null;
             /** @description 離職時設為 false（老師資料不刪除，已排的課堂仍會引用） */
@@ -2314,6 +3086,318 @@ export interface components {
             status: "SCHEDULED" | "COMPLETED" | "CANCELLED" | null;
             isMakeup: boolean | null;
             cancelReason: string | null;
+        };
+        /** @enum {string} */
+        SchedulePlanStatus: "DRAFTING" | "BRANCH_REVIEW" | "TEAM_REVIEW" | "FINALIZED";
+        SchedulePlanDto: {
+            id: string;
+            branchId: string;
+            /** @example 臺北 */
+            branchName: string;
+            /**
+             * @description 學期代碼
+             * @example 2027S
+             */
+            term: string;
+            /** @example 2027 春季課表 */
+            name: string;
+            status: components["schemas"]["SchedulePlanStatus"];
+            /** @description 升級時的來源版本 */
+            previousPlanId: string | null;
+            /** Format: date-time */
+            finalizedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description 版本內的班級數
+             * @example 12
+             */
+            classCount: number;
+        };
+        /** @enum {string} */
+        DayPart: "MORNING" | "AFTERNOON" | "EVENING";
+        SchedulePreferenceDto: {
+            /**
+             * @description 0 = 星期日 … 6 = 星期六
+             * @example 1
+             */
+            weekday: number;
+            dayPart: components["schemas"]["DayPart"];
+            /** @description 是否願意在這個時段排課 */
+            willing: boolean;
+            note: string | null;
+        };
+        PlanCommentDto: {
+            id: string;
+            authorId: string;
+            /** @example 陳主任 */
+            authorName: string;
+            stage: components["schemas"]["SchedulePlanStatus"];
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PlanTeacherReplyDto: {
+            teacherId: string;
+            /** @example 王老師 */
+            teacherName: string;
+            reply: string | null;
+            /** Format: date-time */
+            repliedAt: string | null;
+        };
+        PlanTeamReviewDto: {
+            teamId: string;
+            /** @example 北部國中數學 */
+            teamName: string;
+            leaderName: string | null;
+            /**
+             * Format: date-time
+             * @description 團隊負責人勾選「講師校稿」的時間；勾選後講師才看得到課表
+             */
+            teacherReviewOpenedAt: string | null;
+            /**
+             * Format: date-time
+             * @description 團隊負責人勾選「校稿完成」的時間
+             */
+            completedAt: string | null;
+            completedByName: string | null;
+            note: string | null;
+            /** @description 這個團隊排在版本中的講師與回覆 */
+            teachers: components["schemas"]["PlanTeacherReplyDto"][];
+        };
+        RoomShortageDto: {
+            /** @example 1 */
+            weekday: number;
+            /** @example 1140 */
+            startMinute: number;
+            /** @example 1260 */
+            endMinute: number;
+            /**
+             * @description 同時上課的班級數
+             * @example 4
+             */
+            needed: number;
+            /**
+             * @description 分校可用教室數
+             * @example 3
+             */
+            available: number;
+        };
+        PlanTeacherDto: {
+            teacherId: string;
+            /** @example 王老師 */
+            name: string;
+        };
+        SchedulePlanDetailDto: {
+            id: string;
+            branchId: string;
+            /** @example 臺北 */
+            branchName: string;
+            /**
+             * @description 學期代碼
+             * @example 2027S
+             */
+            term: string;
+            /** @example 2027 春季課表 */
+            name: string;
+            status: components["schemas"]["SchedulePlanStatus"];
+            /** @description 升級時的來源版本 */
+            previousPlanId: string | null;
+            /** Format: date-time */
+            finalizedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description 版本內的班級數
+             * @example 12
+             */
+            classCount: number;
+            preferences: components["schemas"]["SchedulePreferenceDto"][];
+            comments: components["schemas"]["PlanCommentDto"][];
+            teamReviews: components["schemas"]["PlanTeamReviewDto"][];
+            /** @description 同一時段上課的班級數超過分校教室數的時段 */
+            roomShortages: components["schemas"]["RoomShortageDto"][];
+            /** @description 版本中有排課的講師（產生邀課函用） */
+            teachers: components["schemas"]["PlanTeacherDto"][];
+        };
+        SchedulePreferenceInputDto: {
+            /** @example 1 */
+            weekday: number;
+            dayPart: components["schemas"]["DayPart"];
+            willing: boolean;
+            note?: string | null;
+        };
+        ReplacePreferencesDto: {
+            /** @description 整張意願表（最多 7 天 × 3 時段），未列出的時段視為未填 */
+            items: components["schemas"]["SchedulePreferenceInputDto"][];
+        };
+        CreatePlanCommentDto: {
+            /** @example 週三晚上國二數學與英文撞到同一間教室 */
+            body: string;
+        };
+        CreateSchedulePlanDto: {
+            branchId: string;
+            /**
+             * @description 學期代碼；同一分校不可重複
+             * @example 2027S
+             */
+            term: string;
+            /** @example 2027 春季課表 */
+            name: string;
+        };
+        UpdateSchedulePlanDto: {
+            /** @example 2027 春季課表 */
+            name: string;
+        };
+        UpgradeSchedulePlanDto: {
+            /**
+             * @description 新學年的學期代碼
+             * @example 2028S
+             */
+            term: string;
+            /** @example 2028 春季課表 */
+            name: string;
+            /**
+             * @description 新班級的開班日
+             * @example 2028-02-14
+             */
+            termStart: string;
+            /**
+             * @description 新班級的結業日
+             * @example 2028-06-30
+             */
+            termEnd: string;
+            /**
+             * @description 升級後改用的課程：{ 原課程 ID: 新課程 ID }；未列出的沿用原課程
+             * @example {
+             *       "course-g7-math": "course-g8-math"
+             *     }
+             */
+            courseMap?: {
+                [key: string]: string;
+            };
+        };
+        UpgradeResultDto: {
+            plan: components["schemas"]["SchedulePlanDto"];
+            /**
+             * @description 升一級複製的班級數
+             * @example 8
+             */
+            copiedClasses: number;
+            /**
+             * @description 國三、高三不再複製的班級數
+             * @example 4
+             */
+            graduatedClasses: number;
+            /**
+             * @description 沒有設定年級、未複製的班級數
+             * @example 1
+             */
+            skippedClasses: number;
+            /**
+             * @description 老師或教室已停用、或落在不營業時段而未複製的排課規則數
+             * @example 0
+             */
+            skippedRules: number;
+        };
+        ClosedSlotDto: {
+            id: string;
+            branchId: string;
+            /** @example 0 */
+            weekday: number;
+            /** @example 0 */
+            startMinute: number;
+            /** @example 1440 */
+            endMinute: number;
+            note: string | null;
+        };
+        CreateClosedSlotDto: {
+            /**
+             * @description 0 = 星期日 … 6 = 星期六
+             * @example 0
+             */
+            weekday: number;
+            /**
+             * @description 台北時間午夜起算的分鐘數
+             * @example 0
+             */
+            startMinute: number;
+            /** @example 720 */
+            endMinute: number;
+            /** @example 週日上午公休 */
+            note?: string | null;
+        };
+        TeamPlanReviewDto: {
+            plan: components["schemas"]["SchedulePlanDto"];
+            review: components["schemas"]["PlanTeamReviewDto"];
+        };
+        PlanScheduleEntryDto: {
+            planId: string;
+            /** @example 臺北 */
+            branchName: string;
+            classId: string;
+            /** @example 2027S-MATH-G7A */
+            classCode: string;
+            /** @example 2027 春季 國一數學 A 班 */
+            className: string;
+            /** @example 1 */
+            grade: number | null;
+            /** @example 3 */
+            weekday: number;
+            /** @example 1140 */
+            startMinute: number;
+            /** @example 1260 */
+            endMinute: number;
+            teacherId: string;
+            /** @example 王老師 */
+            teacherName: string;
+            /** @example 201 教室 */
+            classroomName: string | null;
+            /**
+             * @description 這條排課規則開始生效的日期
+             * @example 2027-02-15
+             */
+            effectiveFrom: string;
+            /** @description 生效結束日；null 表示到結業 */
+            effectiveTo: string | null;
+        };
+        TeamPlanReviewDetailDto: {
+            plan: components["schemas"]["SchedulePlanDto"];
+            review: components["schemas"]["PlanTeamReviewDto"];
+            /** @description 這個版本中團隊講師的課 */
+            entries: components["schemas"]["PlanScheduleEntryDto"][];
+            /** @description 同一學期其他分校版本（團隊校稿或定稿）中，這些講師的課，用來對照 */
+            otherEntries: components["schemas"]["PlanScheduleEntryDto"][];
+            comments: components["schemas"]["PlanCommentDto"][];
+        };
+        CompleteTeamReviewDto: {
+            /** @example 王老師週三改到 19:00 */
+            note?: string | null;
+        };
+        /**
+         * @description DRAFTING：排課中（看不到課）；REVIEWING：講師校稿中；FINALIZED：定稿
+         * @enum {string}
+         */
+        TeacherPlanView: "DRAFTING" | "REVIEWING" | "FINALIZED";
+        TeacherPlanScheduleDto: {
+            planId: string;
+            /** @example 2027S */
+            term: string;
+            /** @example 臺北 */
+            branchName: string;
+            /** @description DRAFTING：排課中（看不到課）；REVIEWING：講師校稿中；FINALIZED：定稿 */
+            view: components["schemas"]["TeacherPlanView"];
+            /** @description view 為 DRAFTING 時為空 */
+            entries: components["schemas"]["PlanScheduleEntryDto"][];
+            reply: string | null;
+            /** Format: date-time */
+            repliedAt: string | null;
+            /** @description 目前是否可以回覆（講師校稿中，且團隊尚未完成校稿） */
+            canReply: boolean;
+        };
+        TeacherPlanReplyDto: {
+            /** @example 週三晚上可以，週五請改到週四 */
+            reply: string;
         };
     };
     responses: never;
@@ -2695,6 +3779,514 @@ export interface operations {
             };
         };
     };
+    OrganizationController_brands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_createBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBrandDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_updateBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBrandDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_regions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_createRegion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRegionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_updateRegion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRegionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_createArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAreaDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_updateArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAreaDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_teams: {
+        parameters: {
+            query?: {
+                regionId?: string;
+                schoolLevel?: components["schemas"]["SchoolLevel"];
+                /** @description 只列出啟用中的團隊（預設 true） */
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamSummaryDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_createTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTeamDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_myTeams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamSummaryDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_currentTeam: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_updateTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTeamDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_setMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTeamMemberDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    OrganizationController_removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     CoursesController_list: {
         parameters: {
             query?: {
@@ -3047,6 +4639,8 @@ export interface operations {
                 q?: string;
                 status?: components["schemas"]["ClassStatus"];
                 courseId?: string;
+                /** @description 只列出這個課表版本的班級 */
+                planId?: string;
             };
             header: {
                 /** @description 目前操作的分校 ID */
@@ -3845,6 +5439,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrollmentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EnrollmentsController_carryOver: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarryOverResultDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
@@ -5084,6 +6711,10 @@ export interface operations {
                 pageSize?: number;
                 /** @description 依姓名或電話搜尋 */
                 q?: string;
+                /** @description 只列出這個團隊的成員（含兼任） */
+                teamId?: string;
+                /** @description 只列出可在這個縣市區上課的老師 */
+                areaId?: string;
                 /** @description 只列出在職的老師（預設 true） */
                 active?: boolean;
             };
@@ -5955,6 +7586,824 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimetableEntryDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_list: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["SchedulePlanStatus"];
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSchedulePlanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSchedulePlanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_timetablePdf: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF 檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_invitationPdf: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+                teacherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF 檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_replacePreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplacePreferencesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_comment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlanCommentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanCommentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_submitBranchReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_submitTeamReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_finalize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePlanDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlansController_upgrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpgradeSchedulePlanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpgradeResultDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosedSlotsController_list: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosedSlotDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosedSlotsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateClosedSlotDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosedSlotDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosedSlotsController_remove: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamPlanReviewsController_list: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPlanReviewDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamPlanReviewsController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPlanReviewDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamPlanReviewsController_openTeacherReview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPlanReviewDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamPlanReviewsController_complete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteTeamReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamPlanReviewDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamPlanReviewsController_comment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlanCommentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanCommentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeacherPlanSchedulesController_invitationPdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF 檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeacherPlanSchedulesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPlanScheduleDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeacherPlanSchedulesController_reply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeacherPlanReplyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeacherPlanScheduleDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { BRANCH_HEADER } from '@erp/shared';
+import { BRANCH_HEADER, TEAM_HEADER } from '@erp/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ACCESS_KEY, type AccessRule, type ErpRequest } from './access.decorators';
 import { isHqAdmin, rolesInBranch } from './auth-user';
@@ -41,6 +41,22 @@ export class AccessGuard implements CanActivate {
     if (rule.kind === 'authenticated') return true;
     if (rule.kind === 'hq') {
       if (!isHqAdmin(user)) throw new ForbiddenException('僅限總部管理者');
+      return true;
+    }
+
+    if (rule.kind === 'team') {
+      const rawTeam = req.headers[TEAM_HEADER];
+      const teamId = Array.isArray(rawTeam) ? rawTeam[0] : rawTeam;
+      if (!teamId) throw new ForbiddenException(`缺少 ${TEAM_HEADER} 標頭`);
+      const team = await this.prisma.team.findFirst({
+        where: { id: teamId, active: true },
+        select: { leaderId: true },
+      });
+      if (!team) throw new ForbiddenException('團隊不存在或已停用');
+      if (!isHqAdmin(user) && team.leaderId !== user.id) {
+        throw new ForbiddenException('只有團隊負責人可以操作這個團隊');
+      }
+      req.teamId = teamId;
       return true;
     }
 

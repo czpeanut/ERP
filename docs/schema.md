@@ -6,7 +6,7 @@
 
 | 範圍                             | 資料表                                                                                                                                                              | 說明                                                                   |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 全公司共用                       | `users`、`teachers`、`students`、`guardians`、`courses`                                                                                                             | 學生可在多個分校報名，不重複建檔；老師可在多個分校授課；課程由總部定義 |
+| 全公司共用                       | `users`、`teachers`、`students`、`guardians`、`courses`、`brands`、`regions`、`areas`、`teams`                                                                      | 學生可在多個分校報名，不重複建檔；老師可在多個分校授課；課程由總部定義 |
 | 分校層級（有 `branchId`）        | `classes`、`classrooms`、`sessions`、`enrollments`、`invoices`、`payments`、`receipts`、`refunds`、`adjustments`、`daily_closes`、`refund_rules`、`payroll_periods` | 查詢必須以 `@CurrentBranch()` 過濾                                     |
 | 可選分校（`branchId` 可為 null） | `discount_rules`、`holidays`、`teacher_availabilities`、`user_branch_roles`                                                                                         | null 表示所有分校適用                                                  |
 
@@ -33,7 +33,50 @@ Teacher ─ TeacherAvailability / TeacherAvailabilityException
 
 User ─ UserBranchRole（User × Branch × Role）
      ─ UserSession（登入 Session）
+
+Brand ─ Branch                      （一間分校一個品牌）
+Region ─ Area ─ Branch               （區域 → 縣市區 → 分校）
+       ─ Team ─ TeamMember ─ Teacher （團隊 = 區域 × 學制 × 學科；負責人 Team.leaderId）
+Teacher ─ TeacherArea ─ Area         （老師可上課的縣市區）
+
+Branch ─ SchedulePlan（一學期一份課表版本）─ Class（Class.planId）
+                                          ─ SchedulePreference（7 天 × 早／午／晚的排課意願）
+                                          ─ PlanComment（署名校稿意見）
+                                          ─ PlanTeamReview（× Team）／PlanTeacherReview（× Teacher）
+       ─ BranchClosedSlot（每週固定不營業時段）
 ```
+
+### 組織與角色
+
+客戶需求的整理見 [client-requirements.md](client-requirements.md)。
+
+| 角色             | `user_branch_roles`  | 範圍                                                              |
+| ---------------- | -------------------- | ----------------------------------------------------------------- |
+| `HQ_ADMIN`       | `branchId` 為 null   | 全部（教務主任）                                                  |
+| `REGION_MANAGER` | 負責的每間分校各一筆 | 被指派的分校；`@BranchScoped()` 不限角色的 API 都可使用           |
+| `TEAM_LEADER`    | `branchId` 為 null   | 負責的團隊（`teams.leaderId`），用 `@TeamScoped()` 與 `x-team-id` |
+| `VENDOR`         | `branchId` 為 null   | 廠商（書務，之後實作）                                            |
+| 其他             | 每間分校各一筆       | 該分校                                                            |
+
+- 老師原則上只屬於一個主要團隊（`team_members.isPrimary`），例外可兼任其他團隊。
+- 設定團隊負責人時自動加上 `TEAM_LEADER` 角色；移除負責人不會自動拿掉角色。
+
+### 課表版本與校稿流程
+
+一間分校一學期一份 `SchedulePlan`，班級以 `Class.planId` 掛在版本底下（沒有版本的班級維持原本的行為）。
+
+| 狀態            | 誰能改版本內的班級與排課規則 | 其他                                                                                                     |
+| --------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `DRAFTING`      | 只有總部                     | 分校填排課意願（`schedule_preferences`）                                                                 |
+| `BRANCH_REVIEW` | 沒有人（trigger 擋下）       | 分校、總部寫署名校稿意見                                                                                 |
+| `TEAM_REVIEW`   | 沒有人（trigger 擋下）       | 每個有講師排在版本中的團隊一筆 `plan_team_reviews`；團隊負責人開放講師校稿、講師回覆、團隊負責人勾選完成 |
+| `FINALIZED`     | 沒有人（trigger 擋下）       | 可以展開課堂（sessions generate）、升級到下一學年                                                        |
+
+- 校稿中要修改時，總部把版本退回 `DRAFTING`；團隊校稿與講師回覆一併清除。
+- 講師端只看得到已開放講師校稿（`teacherReviewOpenedAt`）或已定稿的版本，其他一律顯示「排課中」。
+- 升級：國三、高三（`grade = 3`）不複製，其餘班級 `grade + 1`、沿用排課規則，記錄 `previousClassId`。
+- 結轉學生：升級建立的班級開班後，`POST /classes/:classId/enrollments/carry-over` 把上一學年班級在讀或已結業的學生報名進來（走一般報名流程，各自產生帳單）。
+- 定稿後可下載分校課表 PDF（含講師聯絡方式）與講師邀課函 PDF（含班主任聯絡方式）；Email 寄送待通知機制完成後再加。
 
 ## 重要設計
 
@@ -83,30 +126,38 @@ User ─ UserBranchRole（User × Branch × Role）
 
 ## 資料庫層約束
 
-寫在 [`migrations/*_constraints_and_ledger_guards/migration.sql`](../packages/db/prisma/migrations)，測試在 [`packages/db/src/constraints.test.ts`](../packages/db/src/constraints.test.ts)。
+寫在 [`migrations/*_constraints_and_ledger_guards/migration.sql`](../packages/db/prisma/migrations) 與之後的 migration（例如 `*_organization_constraints`），測試在 [`packages/db/src/constraints.test.ts`](../packages/db/src/constraints.test.ts)。
 
-| 約束                                  | 內容                                                                                   |
-| ------------------------------------- | -------------------------------------------------------------------------------------- |
-| `sessions_teacher_no_overlap`         | 同一老師未取消的課堂時間不可重疊（跨分校）                                             |
-| `sessions_classroom_no_overlap`       | 同一教室未取消的課堂時間不可重疊                                                       |
-| `teacher_rates_target_chk`            | 費率必須指定課程或班級其中之一                                                         |
-| `teacher_rates_*_no_overlap`          | 同一老師同一課程（或班級）的費率生效期間不可重疊                                       |
-| `fee_plans_one_default_per_class`     | 每班最多一個預設收費方案（partial unique index）                                       |
-| `invoices_feePlanId_fkey`             | 已被帳單使用的收費方案不可刪除（`ON DELETE RESTRICT`）                                 |
-| `user_branch_roles_hq_scope_chk`      | HQ_ADMIN 不可指定分校，其他角色必須指定                                                |
-| 時段 CHECK                            | `weekday` 0–6、`startMinute < endMinute ≤ 1440`、`startsAt < endsAt`                   |
-| 金額 CHECK                            | 收費項目不可為負、收款與沖帳金額不可為 0、折扣萬分比 ≤ 10000 等                        |
-| `refund_rule_tiers_chk`               | 區間種類與 `elapsedNum`／`elapsedDen` 的組合必須合法                                   |
-| `*_immutable` trigger                 | `invoice_lines`、`payments`、`payment_allocations`、`daily_closes` 不可 UPDATE／DELETE |
-| `receipts_one_active_per_payment`     | 同一筆收款最多一張有效（未作廢）收據；作廢後可補開新編號（partial unique index）       |
-| `receipts_void_only` trigger          | 收據只能作廢一次，不可改其他欄位、不可刪除                                             |
-| `payments_reject_after_close` trigger | 已日結的分校營業日不可新增收款                                                         |
+| 約束                                  | 內容                                                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `sessions_teacher_no_overlap`         | 同一老師未取消的課堂時間不可重疊（跨分校）                                                                                |
+| `sessions_classroom_no_overlap`       | 同一教室未取消的課堂時間不可重疊                                                                                          |
+| `teacher_rates_target_chk`            | 費率必須指定課程或班級其中之一                                                                                            |
+| `teacher_rates_*_no_overlap`          | 同一老師同一課程（或班級）的費率生效期間不可重疊                                                                          |
+| `fee_plans_one_default_per_class`     | 每班最多一個預設收費方案（partial unique index）                                                                          |
+| `invoices_feePlanId_fkey`             | 已被帳單使用的收費方案不可刪除（`ON DELETE RESTRICT`）                                                                    |
+| `user_branch_roles_branch_scope_chk`  | HQ_ADMIN、TEAM_LEADER、VENDOR 不可指定分校，其他角色必須指定；不綁分校的角色不可重複                                      |
+| `team_members_one_primary`            | 每位老師最多一個主要團隊（partial unique index）                                                                          |
+| `teams_regionId_schoolLevel_subject`  | 同一區域、學制、學科只有一個團隊                                                                                          |
+| `classes_plan_guard` trigger          | 班級與課表版本必須同一分校；版本不在排課中時，排課欄位不可改、不可新增或刪除班級（`ERP_PLAN_LOCKED` → 409 `PLAN_LOCKED`） |
+| `class_schedules_plan_guard` trigger  | 版本不在排課中時，班級的排課規則不可新增、修改、刪除                                                                      |
+| `plan_comments_immutable` trigger     | 校稿意見送出後不可修改                                                                                                    |
+| `classes_grade_chk`                   | 年級 1–3                                                                                                                  |
+| 時段 CHECK                            | `weekday` 0–6、`startMinute < endMinute ≤ 1440`、`startsAt < endsAt`                                                      |
+| 金額 CHECK                            | 收費項目不可為負、收款與沖帳金額不可為 0、折扣萬分比 ≤ 10000 等                                                           |
+| `refund_rule_tiers_chk`               | 區間種類與 `elapsedNum`／`elapsedDen` 的組合必須合法                                                                      |
+| `*_immutable` trigger                 | `invoice_lines`、`payments`、`payment_allocations`、`daily_closes` 不可 UPDATE／DELETE                                    |
+| `receipts_one_active_per_payment`     | 同一筆收款最多一張有效（未作廢）收據；作廢後可補開新編號（partial unique index）                                          |
+| `receipts_void_only` trigger          | 收據只能作廢一次，不可改其他欄位、不可刪除                                                                                |
+| `payments_reject_after_close` trigger | 已日結的分校營業日不可新增收款                                                                                            |
 
 應用層檢查（不在資料庫）：
 
 - 老師同一天跨分校上課的交通緩衝（`BranchSetting.travelBufferMinutes`，用 `violatesBuffer`）
 - 課堂是否落在老師可授課時段內
 - 學生同時段重複報名
+- 排課規則不可落在分校的不營業時段（`branch_closed_slots`）
+- 課表版本內的班級只有總部可以修改；定稿後才能展開課堂
 
 ## 模組間事件
 

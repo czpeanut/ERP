@@ -6,6 +6,7 @@ import { ChevronLeft, Pencil, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { api } from '@/api/client';
 import { unwrap } from '@/api/errors';
 import type { components } from '@/api/schema';
@@ -27,10 +28,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useCurrentUser } from '@/lib/auth/auth-provider';
-import { canAccess } from '@/lib/auth/permissions';
+import { canAccess, isHqAdmin } from '@/lib/auth/permissions';
 import { useBranch } from '@/lib/branch/branch-provider';
 import { formatDate, formatDateTime } from '@/lib/format';
 import { ENROLLMENT_STATUS_LABELS } from '@/lib/labels';
+import { gradeLabel, planKeys } from '@/lib/schedule-plans';
+import { PlanStatusBadge } from '@/components/schedule-plans/plan-status-badge';
 import { useApiMutation } from '@/lib/use-api-mutation';
 import { useListParams } from '@/lib/use-list-params';
 import { ClassFormDialog } from '../class-form-dialog';
@@ -44,13 +47,14 @@ type Enrollment = components['schemas']['EnrollmentDto'];
 const PAGE_SIZE = 50;
 const ALL = 'ALL';
 
-type Confirm = 'open' | 'close' | 'delete' | null;
+type Confirm = 'open' | 'close' | 'delete' | 'carry-over' | null;
 
 export default function ClassDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { current } = useBranch();
-  const canEdit = canAccess(useCurrentUser(), current.id, { roles: ['BRANCH_MANAGER', 'STAFF'] });
+  const user = useCurrentUser();
+  const canEdit = canAccess(user, current.id, { roles: ['BRANCH_MANAGER', 'STAFF'] });
   const { page, values, update } = useListParams(['status'] as const);
   // 預設只看在讀的學生
   const status = (values.status === ALL ? undefined : values.status || 'ACTIVE') as
@@ -64,6 +68,14 @@ export default function ClassDetailPage() {
   const classQuery = useQuery({
     queryKey: ['classes', id],
     queryFn: async () => unwrap(await api.GET('/classes/{id}', { params: { path: { id } } })),
+  });
+
+  const planId = classQuery.data?.planId ?? null;
+  const plan = useQuery({
+    queryKey: planKeys.detail(planId ?? ''),
+    queryFn: async () =>
+      unwrap(await api.GET('/schedule-plans/{id}', { params: { path: { id: planId! } } })),
+    enabled: planId !== null,
   });
 
   const enrollments = useQuery({
@@ -87,6 +99,25 @@ export default function ClassDetailPage() {
     successMessage: (c) => (c.status === 'OPEN' ? '已開班' : '已結業'),
   });
 
+  const carryOver = useApiMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.POST('/classes/{classId}/enrollments/carry-over', {
+          params: { path: { classId: id } },
+        }),
+      ),
+    invalidate: [['classes'], ['enrollments']],
+    onSuccess: (r) => {
+      const msg = `已結轉 ${r.enrolled.length} 位學生`;
+      if (r.skipped.length === 0) toast.success(msg);
+      else
+        toast.warning(`${msg}，${r.skipped.length} 位未結轉`, {
+          description: r.skipped.map((s) => `${s.studentName}：${s.reason}`).join('\n'),
+          duration: 15_000,
+        });
+    },
+  });
+
   const remove = useApiMutation({
     mutationFn: async () => unwrap(await api.DELETE('/classes/{id}', { params: { path: { id } } })),
     invalidate: [['classes']],
@@ -106,6 +137,9 @@ export default function ClassDetailPage() {
 
   const klass = classQuery.data;
   const closed = klass.status === 'CLOSED';
+  // 課表版本內的班級：排課中只有總部能改班級資料與排課規則，送出校稿後鎖定
+  const planStatus = plan.data?.status ?? null;
+  const canEditClass = klass.planId ? isHqAdmin(user) && planStatus === 'DRAFTING' : canEdit;
   const full = klass.activeEnrollmentCount >= klass.capacity;
 
   return (
@@ -122,7 +156,7 @@ export default function ClassDetailPage() {
         actions={
           canEdit && (
             <>
-              {!closed && (
+              {!closed && canEditClass && (
                 <Button variant="outline" onClick={() => setEditing(true)}>
                   <Pencil className="size-4" />
                   編輯
@@ -130,9 +164,11 @@ export default function ClassDetailPage() {
               )}
               {klass.status === 'PLANNED' && (
                 <>
-                  <Button variant="outline" onClick={() => setConfirm('delete')}>
-                    刪除
-                  </Button>
+                  {canEditClass && (
+                    <Button variant="outline" onClick={() => setConfirm('delete')}>
+                      刪除
+                    </Button>
+                  )}
                   <Button variant="outline" onClick={() => setConfirm('open')}>
                     開班
                   </Button>
@@ -141,6 +177,11 @@ export default function ClassDetailPage() {
               {klass.status === 'OPEN' && (
                 <Button variant="outline" onClick={() => setConfirm('close')}>
                   結業
+                </Button>
+              )}
+              {klass.previousClassId && klass.status === 'OPEN' && (
+                <Button variant="outline" onClick={() => setConfirm('carry-over')}>
+                  結轉學生
                 </Button>
               )}
               {!closed && (
@@ -175,11 +216,36 @@ export default function ClassDetailPage() {
               }
             />
             <Info label="課程代碼" value={<span className="font-mono">{klass.course.code}</span>} />
+            {klass.grade && (
+              <Info label="年級" value={gradeLabel(klass.schoolLevel, klass.grade)} />
+            )}
+            {klass.planId && (
+              <Info
+                label="課表版本"
+                value={
+                  plan.data ? (
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Link href={`/schedule-plans/${plan.data.id}`} className="hover:underline">
+                        {plan.data.term} {plan.data.name}
+                      </Link>
+                      <PlanStatusBadge status={plan.data.status} />
+                    </span>
+                  ) : (
+                    '…'
+                  )
+                }
+              />
+            )}
           </dl>
         </CardContent>
       </Card>
 
-      <ClassScheduleSection klass={klass} canEdit={canEdit} />
+      <ClassScheduleSection
+        klass={klass}
+        canEdit={canEdit}
+        canEditRules={canEditClass}
+        planStatus={klass.planId ? planStatus : undefined}
+      />
 
       <FeePlanSection klass={klass} canEdit={canEdit} />
 
@@ -284,6 +350,14 @@ export default function ClassDetailPage() {
         confirmLabel="刪除"
         destructive
         onConfirm={() => remove.mutate()}
+      />
+      <ConfirmDialog
+        open={confirm === 'carry-over'}
+        onOpenChange={() => setConfirm(null)}
+        title="結轉學生"
+        description="把上一學年班級在讀或已結業的學生報名到這個班級（從第 1 堂開始），每位學生會依預設收費方案產生帳單。已報名或額滿的學生會略過。"
+        confirmLabel="結轉"
+        onConfirm={() => carryOver.mutate()}
       />
     </>
   );

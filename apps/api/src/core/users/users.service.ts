@@ -6,7 +6,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { Prisma } from '@erp/db';
-import { ErrorCode, Role } from '@erp/shared';
+import { ErrorCode, isGlobalRole, Role } from '@erp/shared';
 import { type Page, pageArgs, toPage } from '../../common/http/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -352,16 +352,30 @@ function assertBranchAssignable(role: string): asserts role is Role {
   }
 }
 
-/** HQ_ADMIN 不可指定分校，其他角色必須指定（與資料庫的 user_branch_roles_hq_scope_chk 一致）。 */
+/**
+ * 總部管理者、團隊負責人、廠商不可指定分校，其他角色必須指定
+ * （與資料庫的 user_branch_roles_branch_scope_chk 一致）。
+ */
 function assertRoleScope(r: RoleAssignmentDto) {
-  if (r.role === Role.HQ_ADMIN ? r.branchId !== undefined : r.branchId === undefined) {
+  const global = isGlobalRole(r.role);
+  if (global ? r.branchId !== undefined : r.branchId === undefined) {
     throw new UnprocessableEntityException({
       code: ErrorCode.CONSTRAINT_VIOLATION,
-      message:
-        r.role === Role.HQ_ADMIN ? '總部管理者不可指定分校' : '分校角色必須指定分校（branchId）',
+      message: global ? `${ROLE_LABELS[r.role]}不可指定分校` : '分校角色必須指定分校（branchId）',
     });
   }
 }
+
+const ROLE_LABELS: Record<Role, string> = {
+  HQ_ADMIN: '總部管理者',
+  BRANCH_MANAGER: '分校主任',
+  STAFF: '行政',
+  TEACHER: '老師',
+  GUARDIAN: '家長',
+  REGION_MANAGER: '區主任',
+  TEAM_LEADER: '團隊負責人',
+  VENDOR: '廠商',
+};
 
 function dedupeRoles(roles: RoleAssignmentDto[]): RoleAssignmentDto[] {
   const seen = new Set<string>();

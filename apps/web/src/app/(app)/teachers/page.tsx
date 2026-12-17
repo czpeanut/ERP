@@ -97,7 +97,18 @@ export default function TeachersPage() {
         error={query.error}
         empty="沒有老師"
         columns={[
-          { header: '姓名', cell: (t) => t.name },
+          {
+            header: '姓名',
+            cell: (t) => (t.stageName ? `${t.name}（${t.stageName}）` : t.name),
+          },
+          { header: '學科', cell: (t) => t.subject ?? '—' },
+          {
+            header: '團隊',
+            cell: (t) =>
+              t.teams.length === 0
+                ? '—'
+                : t.teams.map((m) => (m.isPrimary ? m.name : `${m.name}（兼）`)).join('、'),
+          },
           { header: '電話', cell: (t) => t.phone ?? '—' },
           { header: '登入帳號', cell: (t) => (t.userId ? '已關聯' : '—') },
           { header: '狀態', cell: (t) => <ActiveBadge active={t.active} /> },

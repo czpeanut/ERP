@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { BranchScoped, CurrentBranch } from '../../common/auth/access.decorators';
+import { BranchScoped, CurrentBranch, CurrentUser } from '../../common/auth/access.decorators';
+import type { AuthUser } from '../../common/auth/auth-user';
 import { uuidPipe } from '../shared/params';
 import {
   ClassScheduleDto,
@@ -9,7 +10,10 @@ import {
 } from './class-schedules.dto';
 import { ClassSchedulesService } from './class-schedules.service';
 
-/** 班級的週期上課規則。讀取：分校任何角色；修改：分校主任、行政。 */
+/**
+ * 班級的週期上課規則。讀取：分校任何角色；修改：分校主任、行政。
+ * 課表版本內的班級只有總部可以修改，版本送出校稿後不可修改（409 PLAN_LOCKED）。
+ */
 @ApiTags('class-schedules')
 @Controller('classes/:classId/schedules')
 export class ClassSchedulesController {
@@ -31,9 +35,10 @@ export class ClassSchedulesController {
   create(
     @CurrentBranch() branchId: string,
     @Param('classId', uuidPipe) classId: string,
+    @CurrentUser() user: AuthUser,
     @Body() dto: CreateClassScheduleDto,
   ): Promise<ClassScheduleDto> {
-    return this.schedules.create(branchId, classId, dto);
+    return this.schedules.create(branchId, classId, dto, user);
   }
 
   @Patch(':id')
@@ -43,9 +48,10 @@ export class ClassSchedulesController {
     @CurrentBranch() branchId: string,
     @Param('classId', uuidPipe) classId: string,
     @Param('id', uuidPipe) id: string,
+    @CurrentUser() user: AuthUser,
     @Body() dto: UpdateClassScheduleDto,
   ): Promise<ClassScheduleDto> {
-    return this.schedules.update(branchId, classId, id, dto);
+    return this.schedules.update(branchId, classId, id, dto, user);
   }
 
   @Delete(':id')
@@ -56,7 +62,8 @@ export class ClassSchedulesController {
     @CurrentBranch() branchId: string,
     @Param('classId', uuidPipe) classId: string,
     @Param('id', uuidPipe) id: string,
+    @CurrentUser() user: AuthUser,
   ): Promise<void> {
-    await this.schedules.remove(branchId, classId, id);
+    await this.schedules.remove(branchId, classId, id, user);
   }
 }

@@ -11,7 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { ClassStatus } from '@erp/db';
+import { ClassStatus, SchoolLevel } from '@erp/db';
 import { PageQueryDto } from '../../common/http/pagination';
 import { IsTaipeiDate } from '../../common/http/validators';
 
@@ -36,6 +36,14 @@ export class ClassDto {
   @ApiProperty({ enum: ClassStatus, enumName: 'ClassStatus' }) status!: ClassStatus;
   @ApiProperty({ example: 8, description: '目前在讀（ACTIVE）的報名數' })
   activeEnrollmentCount!: number;
+  @ApiProperty({ type: String, nullable: true, description: '所屬課表版本' })
+  planId!: string | null;
+  @ApiProperty({ enum: SchoolLevel, enumName: 'SchoolLevel', nullable: true })
+  schoolLevel!: SchoolLevel | null;
+  @ApiProperty({ type: Number, nullable: true, example: 1, description: '年級 1–3' })
+  grade!: number | null;
+  @ApiProperty({ type: String, nullable: true, description: '升級時複製來源的班級' })
+  previousClassId!: string | null;
 }
 
 export class CreateClassDto {
@@ -72,6 +80,27 @@ export class CreateClassDto {
   @Min(1)
   @Max(1000)
   capacity!: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: '所屬課表版本（只有總部可設定）；null 表示移出版本',
+  })
+  @IsOptional()
+  @IsUUID()
+  planId?: string | null;
+
+  @ApiPropertyOptional({ enum: SchoolLevel, enumName: 'SchoolLevel', nullable: true })
+  @IsOptional()
+  @IsEnum(SchoolLevel)
+  schoolLevel?: SchoolLevel | null;
+
+  @ApiPropertyOptional({ type: Number, nullable: true, example: 1, description: '年級 1–3' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(3)
+  grade?: number | null;
 }
 
 /** 狀態請用 open / close 動作變更，不在這裡修改。 */
@@ -93,4 +122,9 @@ export class ClassListQueryDto extends PageQueryDto {
   @IsOptional()
   @IsUUID()
   courseId?: string;
+
+  @ApiPropertyOptional({ description: '只列出這個課表版本的班級' })
+  @IsOptional()
+  @IsUUID()
+  planId?: string;
 }

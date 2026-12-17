@@ -9,10 +9,20 @@ import { FormDialog } from '@/components/common/form-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useBrands, useRegions } from '@/lib/organization';
 import { checkInteger, parseIntegerInput } from '@/lib/parse';
 import { useApiMutation } from '@/lib/use-api-mutation';
 
 type Branch = components['schemas']['BranchDto'];
+
+const NONE = 'NONE';
 
 /** 新增或編輯分校（總部）。分校代碼是收據字軌前綴，建立後不可修改。 */
 export function BranchFormDialog({
@@ -27,6 +37,12 @@ export function BranchFormDialog({
   const [county, setCounty] = useState(branch?.county ?? '');
   const [address, setAddress] = useState(branch?.address ?? '');
   const [phone, setPhone] = useState(branch?.phone ?? '');
+  const [brandId, setBrandId] = useState(branch?.brand?.id ?? NONE);
+  const [areaId, setAreaId] = useState(branch?.area?.id ?? NONE);
+  const [email, setEmail] = useState(branch?.email ?? '');
+  const [lineId, setLineId] = useState(branch?.lineId ?? '');
+  const brands = useBrands();
+  const regions = useRegions();
   const [active, setActive] = useState(branch?.active ?? true);
   const [buffer, setBuffer] = useState('30');
   const [dueDays, setDueDays] = useState('7');
@@ -44,6 +60,7 @@ export function BranchFormDialog({
           : null,
     name: name.trim() ? null : '請輸入名稱',
     county: county.trim() ? null : '請輸入縣市',
+    email: !email.trim() || /^[^\s@]+@[^\s@]+$/.test(email.trim()) ? null : 'Email 格式不正確',
     buffer: branch
       ? null
       : checkInteger(bufferValue, '交通緩衝', { required: true, min: 0, max: 600 }),
@@ -61,6 +78,10 @@ export function BranchFormDialog({
         county: county.trim(),
         address: address.trim() || undefined,
         phone: phone.trim() || undefined,
+        brandId: brandId === NONE ? null : brandId,
+        areaId: areaId === NONE ? null : areaId,
+        email: email.trim() || null,
+        lineId: lineId.trim() || null,
       };
       return branch
         ? unwrap(
@@ -129,6 +150,48 @@ export function BranchFormDialog({
       <Field label="地址" htmlFor="address">
         <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} />
       </Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="品牌" htmlFor="brandId">
+          <Select value={brandId} onValueChange={setBrandId}>
+            <SelectTrigger id="brandId" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>未設定</SelectItem>
+              {(brands.data ?? [])
+                .filter((b) => b.active || b.id === branch?.brand?.id)
+                .map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {b.name}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="縣市區" htmlFor="areaId" hint="排課與教務依縣市區分組">
+          <Select value={areaId} onValueChange={setAreaId}>
+            <SelectTrigger id="areaId" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>未設定</SelectItem>
+              {(regions.data ?? []).flatMap((r) =>
+                r.areas.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    {r.name}／{a.name}
+                  </SelectItem>
+                )),
+              )}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="聯絡信箱" htmlFor="email" error={err('email')}>
+          <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </Field>
+        <Field label="班主任 LINE ID" htmlFor="lineId">
+          <Input id="lineId" value={lineId} onChange={(e) => setLineId(e.target.value)} />
+        </Field>
+      </div>
       {branch ? (
         <div className="flex items-center gap-2">
           <Checkbox id="active" checked={active} onCheckedChange={(v) => setActive(v === true)} />
