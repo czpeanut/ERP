@@ -142,6 +142,11 @@ describe('報名後自動開帳單', () => {
     });
     expect(inv.number).toMatch(/^INV-\d{4}-\d{6}$/);
     expect(inv.lines.map((l: { amount: number }) => l.amount)).toEqual([10000, 800]);
+    // 記錄依哪個收費方案開立
+    const plan = await prisma.feePlan.findFirstOrThrow({ where: { classId, isDefault: true } });
+    expect((await prisma.invoice.findUniqueOrThrow({ where: { id: inv.id } })).feePlanId).toBe(
+      plan.id,
+    );
     const issuedDate = toTaipeiDateString(new Date(inv.issuedAt));
     expect(inv.dueDate).toBe(addDays(issuedDate, 7));
 

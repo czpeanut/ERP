@@ -39,6 +39,7 @@ export class EnrollmentInvoicer {
       branchId: payload.branchId,
       studentId: payload.studentId,
       enrollmentId: payload.enrollmentId,
+      feePlanId: plan.id,
       lines,
       dueDays: (await this.branches.findInfo(payload.branchId, tx)).invoiceDueDays,
       createdById: payload.actorUserId ?? SYSTEM_ACTOR,

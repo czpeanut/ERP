@@ -601,8 +601,10 @@ model FeePlan {
   isDefault Boolean  @default(false)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  items FeePlanItem[]
+  items    FeePlanItem[]
+  invoices Invoice[]
 
+  // 每班最多一個預設方案：partial unique index fee_plans_one_default_per_class（見 migration）
   @@map("fee_plans")
 }
 
@@ -645,6 +647,9 @@ model Invoice {
   student      Student       @relation(fields: [studentId], references: [id])
   enrollmentId String?
   enrollment   Enrollment?   @relation(fields: [enrollmentId], references: [id])
+  // 依哪個收費方案開立；手動開立、續班批次或資料轉移的帳單可為 null
+  feePlanId    String?
+  feePlan      FeePlan?      @relation(fields: [feePlanId], references: [id], onDelete: Restrict)
   number       String // 分校內唯一
   issuedAt     DateTime      @default(now()) @db.Timestamptz(3)
   dueDate      DateTime      @db.Date
@@ -660,6 +665,7 @@ model Invoice {
 
   @@unique([branchId, number])
   @@index([studentId])
+  @@index([feePlanId])
   @@index([branchId, status])
   @@map("invoices")
 }

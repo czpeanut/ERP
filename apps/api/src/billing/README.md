@@ -20,14 +20,14 @@
 
 - 每班恰有一個預設方案；第一個方案一律為預設，預設方案不能刪除。
 - 項目的 `prorate` 未指定時：學費（`TUITION`）為 `true`，其他為 `false`。
-- 已被帳單使用的方案不可刪除、不可修改項目，只能新增新方案。
-  目前 `invoices` 沒有 `feePlanId`（#42），暫以「班級已有任何帳單」判斷。
+- 已被帳單使用（有帳單的 `feePlanId` 指向它）的方案不可刪除、不可修改項目，只能新增新方案；同班其他方案不受影響。
+- 資料庫有 partial unique index `fee_plans_one_default_per_class`，保證每班最多一個預設方案。
 
 ## 帳單
 
 ### 開立時機
 
-報名（`enrollment.created`）在**同一個交易內**依班級的預設方案開立；開立失敗則整筆報名回復。
+報名（`enrollment.created`）在**同一個交易內**依班級的預設方案開立，並在 `Invoice.feePlanId` 記錄使用的方案；開立失敗則整筆報名回復。
 班級沒有預設方案時拒絕報名（409 `CONFLICT`）。
 
 ### 金額
@@ -83,3 +83,9 @@
 - `GET /receipts/:id/pdf`：A4 收據，含補習班名稱、地址電話、收據編號、學生、付款方式、營業日、項目（帳單明細與帳單編號）、合計與金額大寫；作廢的收據加上「作廢」標記與原因。
 - PDF 由 `receipts/simple-pdf.ts` 產生，不需額外套件：中文使用 PDF 標準的非嵌入字型 `MSung-Light`（`UniCNS-UCS2-H`），由閱讀器以系統的繁體中文字型顯示。
 - 分校代碼、名稱、地址電話透過 A3 的 `BranchesService.findInfo` 取得。
+
+## 測試資料清除
+
+`testing.ts` 的 `purgeBillingData` 以 `SET LOCAL session_replication_role = replica` 暫停帳務保護 trigger 後刪除測試資料，**只能在測試中使用**，而且需要資料庫超級使用者（CI 與 docker compose 的 `erp` 是）。本機用非超級使用者連線時清除會失敗。
+
+正式環境的 API **絕不可用超級使用者連線**：超級使用者可以用同樣方式繞過「只新增不修改」與「已日結不可收款」的 trigger。
