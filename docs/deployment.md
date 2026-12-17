@@ -14,15 +14,24 @@
 
 ## 環境變數
 
-| 變數                  | 服務           | 說明                                               |
-| --------------------- | -------------- | -------------------------------------------------- |
-| `DATABASE_URL`        | API、Migration | PostgreSQL 連線字串                                |
-| `API_PORT` 或 `PORT`  | API            | 預設 3001                                          |
-| `WEB_ORIGIN`          | API            | 允許的前端網址（CORS），多個以逗號分隔             |
-| `NODE_ENV`            | API            | 正式環境設 `production`：關閉 `/docs` 與開發用登入 |
-| `DEV_AUTH`            | API            | **正式環境不可設定**                               |
-| `NEXT_PUBLIC_API_URL` | 前端（建置時） | 瀏覽器呼叫 API 的網址                              |
-| `API_INTERNAL_URL`    | 前端（執行時） | 伺服器端呼叫 API 的網址                            |
+| 變數                  | 服務           | 說明                                                                            |
+| --------------------- | -------------- | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`        | API、Migration | PostgreSQL 連線字串                                                             |
+| `API_PORT` 或 `PORT`  | API            | 預設 3001                                                                       |
+| `WEB_ORIGIN`          | API            | 允許的前端網址（CORS），多個以逗號分隔；**正式環境必填**，未設定時 API 無法啟動 |
+| `NODE_ENV`            | API            | 正式環境設 `production`：關閉 `/docs` 與開發用登入                              |
+| `DEV_AUTH`            | API            | **正式環境不可設定**                                                            |
+| `NEXT_PUBLIC_API_URL` | 前端（建置時） | 瀏覽器呼叫 API 的網址                                                           |
+| `API_INTERNAL_URL`    | 前端（執行時） | 伺服器端呼叫 API 的網址                                                         |
+
+## 網域與登入 Cookie
+
+登入後 API 設定 `erp_session` cookie（httpOnly、Secure、`SameSite=Lax`）。`SameSite=Lax` 的 cookie 只會在**同一個網站**（same-site，同一個可註冊網域）的請求中送出，所以：
+
+- 前端與 API 要放在同一個網域底下，例如前端 `https://erp.example.com.tw`、API `https://api.erp.example.com.tw`。
+- **不可以**直接用雲端平台給的預設網址（例如兩個不同的 `*.run.app`、`*.vercel.app`）：這些網域在 Public Suffix List 上，彼此是不同網站，瀏覽器不會送出登入 cookie，登入後會一直被當成未登入。
+- `WEB_ORIGIN` 設為前端的完整網址（含 `https://`），`NEXT_PUBLIC_API_URL` 設為 API 的網址。
+- 本機的 `localhost:3000` 與 `localhost:3001` 是同一個網站，不受影響。
 
 ## 本機試用
 
@@ -38,7 +47,7 @@ docker compose up --build
 選定平台前的建議，以 GCP 為例（AWS、Zeabur 等做法相同）：
 
 1. **資料庫**：Cloud SQL for PostgreSQL 16，開啟每日自動備份與時間點還原（PITR），備份保留至少 30 天。
-2. **API 與前端**：Cloud Run 各一個服務；API 只允許前端網域的 CORS。
+2. **API 與前端**：Cloud Run 各一個服務，綁定同一個自訂網域底下的子網域（見「網域與登入 Cookie」）；API 只允許前端網域的 CORS。
 3. **Migration**：部署流程中先以 `erp-migrate` 映像跑一次 Cloud Run Job，成功後才更新 API。
 4. **機密**：`DATABASE_URL` 放在 Secret Manager，不寫在設定檔。
 5. **CI/CD**：`main` 分支合併後 → 建置三個映像 → 推到 Artifact Registry → 執行 migration → 部署測試環境；正式環境手動核准後部署。

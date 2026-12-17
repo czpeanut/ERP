@@ -5430,7 +5430,7 @@
   },
   "info": {
     "title": "補習班 ERP API",
-    "description": "分校層級的 API 需帶 x-branch-id 標頭。登入方式於 Phase 1 實作。",
+    "description": "分校層級的 API 需帶 x-branch-id 標頭。以 POST /auth/login 登入，Session 存在 erp_session cookie。",
     "version": "0.1.0",
     "contact": {}
   },
