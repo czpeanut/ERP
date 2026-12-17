@@ -332,6 +332,33 @@ describe('帳務只新增不修改', () => {
       await expectRejected(`DELETE FROM "receipts" WHERE "id" = $1`, [receiptId], /不可 DELETE/);
     }));
 
+  it('同一筆收款最多一張有效收據，作廢後可補開', () =>
+    inTx(async () => {
+      const f = await fixture();
+      const { paymentId } = await invoiceWithPayment(f);
+      const receipt = (seq: number) => ({
+        id: f.id(),
+        branchId: f.branchId,
+        paymentId,
+        year: 2027,
+        seq,
+        number: uid('R'),
+      });
+      const firstId = await insert('receipts', receipt(1));
+      const second = receipt(2);
+      await expectRejected(
+        `INSERT INTO "receipts" ("id", "branchId", "paymentId", "year", "seq", "number")
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        Object.values(second),
+        /receipts_one_active_per_payment/,
+      );
+      await q(
+        `UPDATE "receipts" SET "voidedAt" = now(), "voidReason" = '列印錯誤' WHERE "id" = $1`,
+        [firstId],
+      );
+      await insert('receipts', second);
+    }));
+
   it('日結後該營業日不可再新增收款', () =>
     inTx(async () => {
       const f = await fixture();

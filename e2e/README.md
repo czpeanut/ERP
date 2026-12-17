@@ -46,7 +46,7 @@ test('A 分校行政看不到 B 分校', async ({ factory, apiAs, page }) => {
 | `prisma`                    | 每個 worker 共用的 PrismaClient，用來查驗資料庫狀態                               |
 | `apiAs(userId?, branchId?)` | API client，帶開發用登入標頭 `x-dev-user-id` 與分校標頭 `x-branch-id`（皆可省略） |
 
-工廠提供：`branch`、`user`、`hqAdmin`、`staff`（可指定角色）、`teacher`（含使用者帳號與各分校 TEACHER 角色）、`course`、`classroom`、`class`（含預設收費方案）、`student`（可含家長）。
+工廠提供：`branch`、`user`、`hqAdmin`、`staff`（可指定角色）、`teacher`（含使用者帳號與各分校 TEACHER 角色）、`availability`（老師可授課時段，預設每天全天）、`course`、`classroom`、`class`（含預設收費方案）、`student`（可含家長）。
 
 ### 原則
 
