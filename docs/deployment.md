@@ -14,15 +14,16 @@
 
 ## 環境變數
 
-| 變數                  | 服務           | 說明                                                                            |
-| --------------------- | -------------- | ------------------------------------------------------------------------------- |
-| `DATABASE_URL`        | API、Migration | PostgreSQL 連線字串                                                             |
-| `API_PORT` 或 `PORT`  | API            | 預設 3001                                                                       |
-| `WEB_ORIGIN`          | API            | 允許的前端網址（CORS），多個以逗號分隔；**正式環境必填**，未設定時 API 無法啟動 |
-| `NODE_ENV`            | API            | 正式環境設 `production`：關閉 `/docs` 與開發用登入                              |
-| `DEV_AUTH`            | API            | **正式環境不可設定**                                                            |
-| `NEXT_PUBLIC_API_URL` | 前端（建置時） | 瀏覽器呼叫 API 的網址                                                           |
-| `API_INTERNAL_URL`    | 前端（執行時） | 伺服器端呼叫 API 的網址                                                         |
+| 變數                  | 服務           | 說明                                                                                                              |
+| --------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`        | API、Migration | PostgreSQL 連線字串                                                                                               |
+| `API_PORT` 或 `PORT`  | API            | 預設 3001                                                                                                         |
+| `WEB_ORIGIN`          | API            | 允許的前端網址（CORS），多個以逗號分隔；**正式環境必填**，未設定時 API 無法啟動                                   |
+| `PDF_FONT_PATH`       | API            | 選填。收據 PDF 的中文字型檔路徑；預設使用映像內附的 `apps/api/assets/fonts/NotoSansTC-Regular.ttf`（SIL OFL 1.1） |
+| `NODE_ENV`            | API            | 正式環境設 `production`：關閉 `/docs` 與開發用登入                                                                |
+| `DEV_AUTH`            | API            | **正式環境不可設定**                                                                                              |
+| `NEXT_PUBLIC_API_URL` | 前端（建置時） | 瀏覽器呼叫 API 的網址                                                                                             |
+| `API_INTERNAL_URL`    | 前端（執行時） | 伺服器端呼叫 API 的網址                                                                                           |
 
 ## 網域與登入 Cookie
 

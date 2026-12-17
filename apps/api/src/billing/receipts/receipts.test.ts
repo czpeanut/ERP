@@ -11,6 +11,7 @@ import { toTaipeiDateString } from '@erp/shared';
 import { AppModule } from '../../app.module';
 import { DEV_USER_HEADER } from '../../common/auth/authentication.service';
 import { purgeBillingData } from '../testing';
+import { extractPdfText } from './pdf-text.testutil';
 
 process.env.DEV_AUTH = 'true';
 
@@ -370,16 +371,16 @@ describe('查詢與 PDF', () => {
       .expect(200);
     expect(res.headers['content-type']).toBe('application/pdf');
     expect(res.headers['content-disposition']).toContain(`${p.receipt.number}.pdf`);
-    const pdf = (res.body as Buffer).toString('latin1');
-    expect(pdf.startsWith('%PDF-')).toBe(true);
+    const pdf = res.body as Buffer;
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(pdf.toString('latin1')).toContain('/FontFile2');
 
-    const hex = (s: string) =>
-      [...s].map((c) => c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')).join('');
-    expect(pdf).toContain(hex(`快樂補習班 ${codes.tpe}`));
-    expect(pdf).toContain(hex(p.receipt.number));
-    expect(pdf).toContain(hex('王小明'));
-    expect(pdf).toContain(hex('教材費'));
-    expect(pdf).toContain(hex('壹萬貳仟參佰肆拾伍元整'));
+    const text = extractPdfText(pdf).join('\n');
+    expect(text).toContain(`快樂補習班 ${codes.tpe}`);
+    expect(text).toContain(p.receipt.number);
+    expect(text).toContain('王小明');
+    expect(text).toContain('教材費');
+    expect(text).toContain('壹萬貳仟參佰肆拾伍元整');
   });
 
   it('其他分校看不到、印不到、也不能作廢', async () => {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { PaymentMethod, Prisma } from '@erp/db';
-import { formatTwd, sumTwd, toTaipeiDateString } from '@erp/shared';
+import { sumTwd, toTaipeiDateString } from '@erp/shared';
 import { type Page, pageArgs, toPage } from '../../common/http/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../core/audit.service';
@@ -8,9 +8,8 @@ import { BranchesService } from '../../core/branches.service';
 import { StudentsService } from '../../core/students.service';
 import { fromDbDate, taipeiDayRange } from '../shared/dates';
 import { conflict, notFound } from '../shared/errors';
-import { amountInWords } from './amount-in-words';
+import { renderReceipt } from './receipt-pdf';
 import type { ReceiptDto, ReceiptListQueryDto, VoidReceiptDto } from './receipts.dto';
-import { A4, SimplePdf, truncate } from './simple-pdf';
 
 const withPayment = {
   payment: {
@@ -205,7 +204,7 @@ export class ReceiptsService {
     const unallocated = payment.amount - sumTwd(payment.allocations.map((a) => a.amount));
     if (unallocated !== 0) rows.push({ item: '預收款', invoice: '', amount: unallocated });
 
-    const content = renderReceipt({
+    const content = await renderReceipt({
       branch,
       number: receipt.number,
       issuedDate: toTaipeiDateString(receipt.issuedAt),
@@ -287,75 +286,4 @@ function toDto(r: ReceiptRow): ReceiptDto {
     voidedAt: r.voidedAt?.toISOString() ?? null,
     voidReason: r.voidReason,
   };
-}
-
-export interface ReceiptView {
-  branch: { name: string; address: string | null; phone: string | null };
-  number: string;
-  issuedDate: string;
-  businessDate: string;
-  student: string;
-  method: string;
-  rows: { item: string; invoice: string; amount: number }[];
-  total: number;
-  voided: { reason: string } | null;
-}
-
-/** 收據版面（A4 直式，上半頁）。 */
-export function renderReceipt(v: ReceiptView): Buffer {
-  const pdf = new SimplePdf();
-  const left = 56;
-  const right = A4.width - 56;
-  const center = A4.width / 2;
-
-  pdf.text(center, 70, v.branch.name, { size: 18, align: 'center' });
-  pdf.text(center, 98, '收\u3000據', { size: 22, align: 'center' });
-  pdf.text(right, 128, `收據編號：${v.number}`, { size: 10, align: 'right' });
-  pdf.text(right, 144, `開立日期：${v.issuedDate}`, { size: 10, align: 'right' });
-
-  pdf.text(left, 170, `學生：${v.student}`, { size: 11 });
-  pdf.text(left, 188, `付款方式：${v.method}\u3000\u3000營業日：${v.businessDate}`, { size: 11 });
-
-  // 明細表
-  const colInvoice = 360;
-  const colAmount = right;
-  let y = 206;
-  pdf.line(left, y, right, y, 0.8);
-  y += 16;
-  pdf.text(left + 4, y, '項目', { size: 10 });
-  pdf.text(colInvoice, y, '帳單編號', { size: 10 });
-  pdf.text(colAmount - 4, y, '金額', { size: 10, align: 'right' });
-  y += 8;
-  pdf.line(left, y, right, y);
-  for (const row of v.rows) {
-    y += 18;
-    pdf.text(left + 4, y, truncate(row.item, 10, colInvoice - left - 16), { size: 10 });
-    pdf.text(colInvoice, y, row.invoice, { size: 10 });
-    pdf.text(colAmount - 4, y, formatTwd(row.amount), { size: 10, align: 'right' });
-  }
-  y += 10;
-  pdf.line(left, y, right, y, 0.8);
-  y += 20;
-  pdf.text(left + 4, y, '合計', { size: 12 });
-  pdf.text(colAmount - 4, y, formatTwd(v.total), { size: 12, align: 'right' });
-  y += 22;
-  pdf.text(left + 4, y, `金額大寫：新臺幣${amountInWords(v.total)}`, { size: 12 });
-
-  y += 36;
-  const contact = [v.branch.address, v.branch.phone ? `電話 ${v.branch.phone}` : null]
-    .filter(Boolean)
-    .join('\u3000');
-  if (contact) pdf.text(left, y, contact, { size: 9, gray: 0.35 });
-  pdf.text(right, y, '本收據經塗改或作廢者無效', { size: 9, align: 'right', gray: 0.35 });
-
-  if (v.voided) {
-    pdf.rect(center - 70, 120, 140, 50, { width: 2.5, gray: 0.5 });
-    pdf.text(center, 156, '作\u3000廢', { size: 26, align: 'center', gray: 0.5 });
-    pdf.text(center, y + 22, `作廢原因：${truncate(v.voided.reason, 10, 400)}`, {
-      size: 10,
-      align: 'center',
-      gray: 0.35,
-    });
-  }
-  return pdf.toBuffer({ title: `收據 ${v.number}` });
 }
