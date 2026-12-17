@@ -17,13 +17,12 @@ import type {
   VoidInvoiceDto,
 } from './invoices.dto';
 
-/** 分校沒有設定時的繳費期限（與 schema.prisma 的 BranchSetting.invoiceDueDays 預設一致）。 */
-export const DEFAULT_INVOICE_DUE_DAYS = 7;
-
 export interface CreateInvoiceInput {
   branchId: string;
   studentId: string;
   enrollmentId: string | null;
+  /** 依哪個收費方案開立；手動或轉入的帳單可為 null。 */
+  feePlanId: string | null;
   lines: LineDraft[];
   dueDays: number;
   createdById: string;
@@ -60,6 +59,7 @@ export class InvoicesService {
         branchId: input.branchId,
         studentId: input.studentId,
         enrollmentId: input.enrollmentId,
+        feePlanId: input.feePlanId,
         number,
         issuedAt,
         dueDate: toDbDate(addDays(issuedDate, input.dueDays)),
