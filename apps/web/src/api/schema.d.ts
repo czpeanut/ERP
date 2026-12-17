@@ -708,6 +708,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_list"];
+        put?: never;
+        post: operations["PaymentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_reverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teachers": {
         parameters: {
             query?: never;
@@ -1753,6 +1801,95 @@ export interface components {
         VoidInvoiceDto: {
             /** @example 報名資料輸入錯誤，重新開立 */
             reason: string;
+        };
+        /** @enum {string} */
+        PaymentMethod: "CASH" | "BANK_TRANSFER" | "CARD";
+        PaymentAllocationDto: {
+            invoiceId: string;
+            /** @example INV-2027-000123 */
+            invoiceNumber: string;
+            /**
+             * @description 沖帳金額（元）；沖正為負數
+             * @example 5000
+             */
+            amount: number;
+        };
+        PaymentReceiptDto: {
+            id: string;
+            /** @example TPE-01-2027-000123 */
+            number: string;
+            issuedAt: string;
+            voidedAt: string | null;
+            voidReason: string | null;
+        };
+        PaymentDto: {
+            id: string;
+            branchId: string;
+            studentId: string | null;
+            guardianId: string | null;
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description 金額（元）；沖正為負數
+             * @example 10000
+             */
+            amount: number;
+            /**
+             * @description 歸屬的營業日（台北日期）
+             * @example 2027-03-02
+             */
+            businessDate: string;
+            receivedAt: string;
+            receivedById: string;
+            note: string | null;
+            /** @description 這筆是沖正時，指向原收款 */
+            reversalOfId: string | null;
+            /** @description 已被沖正時，指向沖正的那筆收款 */
+            reversedById: string | null;
+            allocations: components["schemas"]["PaymentAllocationDto"][];
+            /**
+             * @description 未沖帳金額（預收款，元）
+             * @example 0
+             */
+            unallocatedAmount: number;
+            receipt: components["schemas"]["PaymentReceiptDto"] | null;
+        };
+        AllocationInputDto: {
+            invoiceId: string;
+            /**
+             * @description 沖到這張帳單的金額（正整數元）
+             * @example 5000
+             */
+            amount: number;
+        };
+        CreatePaymentDto: {
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description 收款金額（正整數元）
+             * @example 10000
+             */
+            amount: number;
+            /**
+             * @description 營業日（台北日期）；未指定為今天。不可晚於今天，已日結的營業日不可收款
+             * @example 2027-03-02
+             */
+            businessDate?: string;
+            /** @description 付款的學生；未指定時，若沖帳的帳單都屬於同一位學生則自動帶入 */
+            studentId?: string;
+            /** @description 付款的家長（例如兄弟姊妹合併繳費） */
+            guardianId?: string;
+            /** @example 現金，找零 0 元 */
+            note?: string;
+            /** @description 沖帳明細；合計不可超過收款金額，剩下的為預收款。每張帳單只能出現一次 */
+            allocations: components["schemas"]["AllocationInputDto"][];
+        };
+        ReversePaymentDto: {
+            /** @example 金額輸入錯誤 */
+            reason: string;
+            /**
+             * @description 沖正歸屬的營業日（台北日期）；未指定為今天
+             * @example 2027-03-03
+             */
+            businessDate?: string;
         };
         TeacherDto: {
             id: string;
@@ -4480,6 +4617,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvoiceDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                studentId?: string;
+                /** @description 沖到這張帳單的收款 */
+                invoiceId?: string;
+                method?: components["schemas"]["PaymentMethod"];
+                /** @description 營業日起（台北日期，含） */
+                businessDateFrom?: string;
+                /** @description 營業日迄（台北日期，含） */
+                businessDateTo?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMetaDto"] & {
+                        items: components["schemas"]["PaymentDto"][];
+                    };
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_get: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_reverse: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReversePaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

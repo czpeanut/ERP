@@ -5,11 +5,13 @@ import { FeePlansService } from './fee-plans/fee-plans.service';
 import { EnrollmentInvoicer } from './invoices/enrollment-invoicer';
 import { InvoicesController } from './invoices/invoices.controller';
 import { InvoicesService } from './invoices/invoices.service';
+import { PaymentsController } from './payments/payments.controller';
+import { PaymentsService } from './payments/payments.service';
 
 /** 學費帳務模組（擁有者：A1）：收費方案、帳單、收款、退費、收據、日結。 */
 @Module({
   imports: [CoreModule],
-  controllers: [FeePlansController, InvoicesController],
-  providers: [FeePlansService, InvoicesService, EnrollmentInvoicer],
+  controllers: [FeePlansController, InvoicesController, PaymentsController],
+  providers: [FeePlansService, InvoicesService, PaymentsService, EnrollmentInvoicer],
 })
 export class BillingModule {}
