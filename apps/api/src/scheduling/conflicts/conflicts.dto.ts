@@ -100,6 +100,13 @@ export class ConflictDto {
 
   @ApiProperty({ type: Number, nullable: true, description: '交通緩衝不足時要求的分鐘數' })
   bufferMinutes!: number | null;
+
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    description: '學生同時段有其他課時，衝堂的學生 ID',
+  })
+  studentIds!: string[] | null;
 }
 
 export class ConflictCheckResultDto {

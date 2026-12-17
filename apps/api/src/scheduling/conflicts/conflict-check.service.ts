@@ -1,7 +1,10 @@
 import { BadRequestException, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import type { Prisma } from '@erp/db';
 import { ErrorCode } from '@erp/shared';
+import { BranchesService } from '../../core/branches.service';
 import { ClassesService } from '../../core/classes.service';
+import { ClassroomsService } from '../../core/classrooms.service';
+import { EnrollmentsService } from '../../core/enrollments.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AvailabilityService } from '../availability/availability.service';
 import type { AvailabilitySlot } from '../availability/expand-availability';
@@ -12,6 +15,9 @@ import {
   type Conflict,
   detectConflicts,
   type ExistingSession,
+  findStudentClashes,
+  type RosterEntry,
+  type StudentClash,
 } from './detect-conflicts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -41,6 +47,9 @@ export class ConflictCheckService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly classes: ClassesService,
+    private readonly classrooms: ClassroomsService,
+    private readonly branches: BranchesService,
+    private readonly enrollments: EnrollmentsService,
     private readonly availability: AvailabilityService,
   ) {}
 
@@ -108,18 +117,77 @@ export class ConflictCheckService {
       );
     }
 
-    const buffers = await this.travelBufferMinutes(db, [
-      branchId,
-      ...existing.map((s) => s.branchId),
-    ]);
+    const buffers = await this.branches.travelBufferMinutes(
+      [branchId, ...existing.map((s) => s.branchId)],
+      db,
+    );
     const bufferOf = (b: string) => buffers.get(b) ?? DEFAULT_TRAVEL_BUFFER_MINUTES;
 
-    // TODO(#44)：A3 匯出在讀報名查詢後，補上學生同時段有其他課（STUDENT_OVERLAP）。
+    const studentClashes = await this.studentClashes(db, branchId, slots, {
+      minStart,
+      maxEnd,
+      excludeSessionIds: options.excludeSessionIds ?? [],
+    });
+
     return detectConflicts({
       candidates: slots,
       existing: existing satisfies ExistingSession[],
       availability,
       bufferMinutes: (a, b) => Math.max(bufferOf(a), bufferOf(b)),
+      studentClashes,
+    });
+  }
+
+  /** 候選課堂的在讀學生，在其他班級（所有分校）同時段已有的課。 */
+  private async studentClashes(
+    db: Prisma.TransactionClient,
+    branchId: string,
+    slots: readonly CandidateSlot[],
+    window: { minStart: number; maxEnd: number; excludeSessionIds: readonly string[] },
+  ): Promise<StudentClash[]> {
+    const classIds = [...new Set(slots.map((c) => c.classId))];
+    const rosterByClass = new Map<string, RosterEntry[]>();
+    for (const classId of classIds) {
+      rosterByClass.set(
+        classId,
+        await this.enrollments.activeEnrollmentsOfClass(branchId, classId, db),
+      );
+    }
+    const studentIds = [...rosterByClass.values()].flat().map((r) => r.studentId);
+    if (studentIds.length === 0) return [];
+
+    const otherEnrollments = (
+      await this.enrollments.activeEnrollmentsOfStudents(studentIds, db)
+    ).filter((e) => !classIds.includes(e.classId));
+    const otherClassIds = [...new Set(otherEnrollments.map((e) => e.classId))];
+    if (otherClassIds.length === 0) return [];
+
+    const otherSessions = await db.session.findMany({
+      where: {
+        classId: { in: otherClassIds },
+        status: { not: 'CANCELLED' },
+        ...(window.excludeSessionIds.length
+          ? { id: { notIn: [...window.excludeSessionIds] } }
+          : {}),
+        startsAt: { lt: new Date(window.maxEnd) },
+        endsAt: { gt: new Date(window.minStart) },
+      },
+      select: {
+        id: true,
+        branchId: true,
+        classId: true,
+        seq: true,
+        teacherId: true,
+        classroomId: true,
+        startsAt: true,
+        endsAt: true,
+      },
+    });
+    return findStudentClashes({
+      candidates: slots,
+      rosterByClass,
+      otherEnrollments,
+      otherSessions,
     });
   }
 
@@ -131,6 +199,7 @@ export class ConflictCheckService {
       message: describe(c),
       conflictingWith: c.with ? toSlotDto(c.with, viewer) : null,
       bufferMinutes: c.bufferMinutes ?? null,
+      studentIds: c.studentIds ?? null,
     }));
   }
 
@@ -143,7 +212,18 @@ export class ConflictCheckService {
     for (const classId of new Set(slots.map((c) => c.classId))) {
       await this.classes.findInBranch(branchId, classId, db);
     }
-    // TODO(#44)：A3 匯出教室查詢後，檢查教室屬於目前分校。
+    for (const classroomId of new Set(
+      slots.flatMap((c) => (c.classroomId ? [c.classroomId] : [])),
+    )) {
+      const room = await this.classrooms.findInBranch(branchId, classroomId, db);
+      if (!room.active) {
+        throw new UnprocessableEntityException({
+          code: ErrorCode.CONSTRAINT_VIOLATION,
+          message: `教室「${room.name}」已停用，不能排課`,
+          details: { classroomId },
+        });
+      }
+    }
     const teacherIds = [...new Set(slots.map((c) => c.teacherId))];
     const teachers = await db.teacher.findMany({
       where: { id: { in: teacherIds } },
@@ -160,17 +240,6 @@ export class ConflictCheckService {
       }
     }
   }
-
-  /**
-   * 各分校的交通緩衝分鐘數。
-   * TODO(#44)：A3 匯出分校設定查詢後改為呼叫 BranchesService；在那之前一律用預設值。
-   */
-  private async travelBufferMinutes(
-    _db: Prisma.TransactionClient,
-    _branchIds: readonly string[],
-  ): Promise<Map<string, number>> {
-    return new Map();
-  }
 }
 
 function describe(c: Conflict): string {
@@ -186,7 +255,7 @@ function describe(c: Conflict): string {
     case 'OUTSIDE_AVAILABILITY':
       return '超出老師的可授課時段';
     case 'STUDENT_OVERLAP':
-      return '有學生在這個時段已有其他課程';
+      return `有 ${c.studentIds?.length ?? 0} 位學生在這個時段已有其他課程`;
   }
 }
 

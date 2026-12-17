@@ -7455,6 +7455,14 @@
             "type": "number",
             "nullable": true,
             "description": "交通緩衝不足時要求的分鐘數"
+          },
+          "studentIds": {
+            "nullable": true,
+            "description": "學生同時段有其他課時，衝堂的學生 ID",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -7462,7 +7470,8 @@
           "candidateIndex",
           "message",
           "conflictingWith",
-          "bufferMinutes"
+          "bufferMinutes",
+          "studentIds"
         ]
       },
       "ConflictCheckResultDto": {
@@ -7863,6 +7872,16 @@
             "type": "string",
             "nullable": true
           },
+          "classCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027S-MATH-G7A"
+          },
+          "className": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027 春季 國一數學 A 班"
+          },
           "seq": {
             "type": "number",
             "nullable": true,
@@ -7874,6 +7893,11 @@
           "classroomId": {
             "type": "string",
             "nullable": true
+          },
+          "classroomName": {
+            "type": "string",
+            "nullable": true,
+            "example": "A101"
           },
           "startsAt": {
             "type": "string",
@@ -7907,9 +7931,12 @@
           "id",
           "branchId",
           "classId",
+          "classCode",
+          "className",
           "seq",
           "teacher",
           "classroomId",
+          "classroomName",
           "startsAt",
           "endsAt",
           "status",
