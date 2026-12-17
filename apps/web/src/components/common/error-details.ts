@@ -21,6 +21,14 @@ const LABELS: Record<string, string> = {
 const CONSTRAINTS: Record<string, string> = {
   sessions_teacher_no_overlap: '老師同一時段只能上一堂課',
   sessions_classroom_no_overlap: '教室同一時段只能排一堂課',
+  branches_code_key: '分校代碼已被使用',
+  courses_code_key: '課程代碼已被使用',
+  classes_branchId_code_key: '班級代碼在這個分校已被使用',
+  classrooms_branchId_name_key: '教室名稱在這個分校已被使用',
+  students_code_key: '學號已被使用',
+  users_email_key: '電子郵件已被使用',
+  user_branch_roles_userId_branchId_role_key: '使用者在這個分校已有此角色',
+  daily_closes_branchId_businessDate_key: '這一天已經日結',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -30,7 +38,7 @@ const STATUS_LABELS: Record<string, string> = {
   WITHDRAWN: '已退班',
   COMPLETED: '已結業',
   PLANNED: '籌備中',
-  CLOSED: '已結班',
+  CLOSED: '已結業',
   PARTIALLY_PAID: '部分付款',
   PAID: '已付清',
   VOID: '已作廢',

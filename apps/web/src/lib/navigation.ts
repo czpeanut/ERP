@@ -50,9 +50,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: '課程與班級',
     items: [
-      { label: '班級', href: '/classes', icon: School, roles: OFFICE, ready: false },
-      { label: '教室', href: '/classrooms', icon: DoorOpen, roles: OFFICE, ready: false },
-      { label: '課程', href: '/courses', icon: BookOpen, hqOnly: true, ready: false },
+      { label: '班級', href: '/classes', icon: School, roles: OFFICE, ready: true },
+      { label: '教室', href: '/classrooms', icon: DoorOpen, roles: OFFICE, ready: true },
+      { label: '課程', href: '/courses', icon: BookOpen, hqOnly: true, ready: true },
     ],
   },
   {

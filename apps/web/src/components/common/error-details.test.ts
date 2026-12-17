@@ -27,6 +27,12 @@ describe('detailItems', () => {
     ]);
   });
 
+  it('唯一值重複時說明是哪個欄位', () => {
+    expect(detailItems({ constraint: 'courses_code_key' })).toEqual([
+      { label: '違反的規則', values: ['課程代碼已被使用'] },
+    ]);
+  });
+
   it('沒有 details 時回傳空陣列', () => {
     expect(detailItems(undefined)).toEqual([]);
   });
