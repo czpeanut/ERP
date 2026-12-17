@@ -5321,6 +5321,111 @@
           "sessions"
         ]
       }
+    },
+    "/sessions": {
+      "get": {
+        "operationId": "TimetableController_list",
+        "parameters": [
+          {
+            "name": "teacherId",
+            "required": false,
+            "in": "query",
+            "description": "老師課表（可跨分校）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classroomId",
+            "required": false,
+            "in": "query",
+            "description": "教室課表（目前分校）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classId",
+            "required": false,
+            "in": "query",
+            "description": "班級課表（目前分校）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "台北日期（含）",
+            "schema": {
+              "example": "2027-03-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "台北日期（含），最多 93 天",
+            "schema": {
+              "example": "2027-03-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeCancelled",
+            "required": false,
+            "in": "query",
+            "description": "包含已取消的課堂（預設 false）",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimetableEntryDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "sessions"
+        ]
+      }
     }
   },
   "info": {
@@ -7722,6 +7827,94 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "TimetableTeacherDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TimetableEntryDto": {
+        "type": "object",
+        "properties": {
+          "busy": {
+            "type": "boolean",
+            "description": "true：其他分校的課堂，只顯示為忙碌"
+          },
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "忙碌時為 null"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "classId": {
+            "type": "string",
+            "nullable": true
+          },
+          "seq": {
+            "type": "number",
+            "nullable": true,
+            "description": "第幾堂"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/TimetableTeacherDto"
+          },
+          "classroomId": {
+            "type": "string",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "example": "2027-03-02T11:00:00.000Z"
+          },
+          "endsAt": {
+            "type": "string",
+            "example": "2027-03-02T13:00:00.000Z"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "nullable": true,
+            "description": "忙碌時為 null"
+          },
+          "isMakeup": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "busy",
+          "id",
+          "branchId",
+          "classId",
+          "seq",
+          "teacher",
+          "classroomId",
+          "startsAt",
+          "endsAt",
+          "status",
+          "isMakeup",
+          "cancelReason"
         ]
       }
     }
