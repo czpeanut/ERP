@@ -80,6 +80,80 @@ async function main() {
     create: { userId: teacherUser.id, name: '王老師', phone: '0912-000-001' },
   });
 
+  // ───────────── 組織：品牌、區域、縣市區、團隊 ─────────────
+  const brands = await Promise.all(
+    ['逸學', '粹學', '達睿', '達學', '學城', '學築'].map((name) =>
+      prisma.brand.upsert({ where: { name }, update: {}, create: { name } }),
+    ),
+  );
+  const regionAreas: [string, string[]][] = [
+    ['北部', ['臺北', '新北']],
+    ['中部', ['台中']],
+    ['南部', ['台南', '高雄', '屏東']],
+  ];
+  const areaIds: Record<string, string> = {};
+  const regionIds: Record<string, string> = {};
+  for (const [i, [regionName, areaNames]] of regionAreas.entries()) {
+    const region = await prisma.region.upsert({
+      where: { name: regionName },
+      update: {},
+      create: { name: regionName, sortOrder: i },
+    });
+    regionIds[regionName] = region.id;
+    for (const [j, name] of areaNames.entries()) {
+      const area = await prisma.area.upsert({
+        where: { name },
+        update: {},
+        create: { regionId: region.id, name, sortOrder: j },
+      });
+      areaIds[name] = area.id;
+    }
+  }
+  await prisma.branch.update({
+    where: { id: tpe.id },
+    data: { brandId: brands[0]!.id, areaId: areaIds['臺北'] },
+  });
+  await prisma.branch.update({
+    where: { id: ntp.id },
+    data: { brandId: brands[0]!.id, areaId: areaIds['新北'] },
+  });
+
+  const leaderUser = await user('leader.math@example.com', '北部國中數學負責人');
+  const leaderRole = { userId: leaderUser.id, branchId: null, role: 'TEAM_LEADER' as const };
+  if (!(await prisma.userBranchRole.findFirst({ where: leaderRole }))) {
+    await prisma.userBranchRole.create({ data: leaderRole });
+  }
+  const mathTeam = await prisma.team.upsert({
+    where: {
+      regionId_schoolLevel_subject: {
+        regionId: regionIds['北部']!,
+        schoolLevel: 'JUNIOR',
+        subject: '數學',
+      },
+    },
+    update: {},
+    create: {
+      regionId: regionIds['北部']!,
+      schoolLevel: 'JUNIOR',
+      subject: '數學',
+      name: '北部國中數學',
+      leaderId: leaderUser.id,
+    },
+  });
+  await prisma.teamMember.upsert({
+    where: { teamId_teacherId: { teamId: mathTeam.id, teacherId: teacher.id } },
+    update: {},
+    create: { teamId: mathTeam.id, teacherId: teacher.id, isPrimary: true },
+  });
+  await prisma.teacher.update({ where: { id: teacher.id }, data: { subject: '數學' } });
+  for (const name of ['臺北', '新北']) {
+    await prisma.teacherArea.upsert({
+      where: { teacherId_areaId: { teacherId: teacher.id, areaId: areaIds[name]! } },
+      update: {},
+      create: { teacherId: teacher.id, areaId: areaIds[name]! },
+    });
+  }
+
   const math = await prisma.course.upsert({
     where: { code: 'MATH-G7' },
     update: {},
@@ -185,7 +259,9 @@ async function main() {
     });
   }
 
-  console.log('Seed 完成：2 個分校、4 個帳號、1 位老師、2 門課程、1 個班級、1 位學生');
+  console.log(
+    'Seed 完成：2 個分校、5 個帳號、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、1 個班級、1 位學生',
+  );
 }
 
 main()

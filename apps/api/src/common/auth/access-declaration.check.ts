@@ -3,7 +3,7 @@ import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
 import { PATH_METADATA } from '@nestjs/common/constants';
 import { ACCESS_KEY } from './access.decorators';
 
-/** 啟動時檢查：所有路由都必須宣告 @Public / @Authenticated / @HqOnly / @BranchScoped。 */
+/** 啟動時檢查：所有路由都必須宣告 @Public / @Authenticated / @HqOnly / @BranchScoped / @TeamScoped。 */
 @Injectable()
 export class AccessDeclarationCheck implements OnApplicationBootstrap {
   constructor(
@@ -16,7 +16,7 @@ export class AccessDeclarationCheck implements OnApplicationBootstrap {
     const missing = findRoutesWithoutAccess(this.discovery, this.scanner, this.reflector);
     if (missing.length > 0) {
       throw new Error(
-        `以下 API 未宣告存取規則（@Public/@Authenticated/@HqOnly/@BranchScoped）：\n  ${missing.join('\n  ')}`,
+        `以下 API 未宣告存取規則（@Public/@Authenticated/@HqOnly/@BranchScoped/@TeamScoped）：\n  ${missing.join('\n  ')}`,
       );
     }
   }

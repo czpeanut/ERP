@@ -29,6 +29,14 @@ enum Role {
   STAFF
   TEACHER
   GUARDIAN
+  REGION_MANAGER // 區主任：每間被指派的分校各一筆
+  TEAM_LEADER // 團隊負責人：負責的團隊見 Team.leaderId
+  VENDOR // 廠商（書務）
+}
+
+enum SchoolLevel {
+  JUNIOR // 國中
+  SENIOR // 高中
 }
 
 enum EnrollmentStatus {
@@ -129,6 +137,100 @@ enum ImportStatus {
 
 // ───────────────────────────── 分校與帳號 ─────────────────────────────
 
+// ---------- 組織：品牌、區域、縣市區、團隊 ----------
+
+model Brand {
+  id        String   @id @default(uuid(7))
+  name      String   @unique // 例如 "逸學"
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  branches Branch[]
+
+  @@map("brands")
+}
+
+/// 區域，例如北部、中部、南部。
+model Region {
+  id        String   @id @default(uuid(7))
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  areas Area[]
+  teams Team[]
+
+  @@map("regions")
+}
+
+/// 縣市區，例如台中、台南；分校屬於一個縣市區。
+model Area {
+  id        String   @id @default(uuid(7))
+  regionId  String
+  region    Region   @relation(fields: [regionId], references: [id])
+  name      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  branches Branch[]
+  teachers TeacherArea[]
+
+  @@index([regionId])
+  @@map("areas")
+}
+
+/// 老師團隊：區域 × 學制 × 學科，例如「中部國中數學」。
+model Team {
+  id          String      @id @default(uuid(7))
+  regionId    String
+  region      Region      @relation(fields: [regionId], references: [id])
+  schoolLevel SchoolLevel
+  subject     String
+  name        String
+  email       String?
+  leaderId    String? // 團隊負責人（使用者）
+  leader      User?       @relation(fields: [leaderId], references: [id])
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
+
+  members TeamMember[]
+
+  @@unique([regionId, schoolLevel, subject])
+  @@index([leaderId])
+  @@map("teams")
+}
+
+/// 老師所屬團隊。原則上一位老師一個主要團隊（isPrimary），例外可兼任其他團隊。
+model TeamMember {
+  id        String   @id @default(uuid(7))
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id])
+  teacherId String
+  teacher   Teacher  @relation(fields: [teacherId], references: [id])
+  isPrimary Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([teamId, teacherId])
+  @@index([teacherId])
+  @@map("team_members")
+}
+
+/// 老師可上課的縣市區。
+model TeacherArea {
+  teacherId String
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+  areaId    String
+  area      Area    @relation(fields: [areaId], references: [id])
+
+  @@id([teacherId, areaId])
+  @@index([areaId])
+  @@map("teacher_areas")
+}
+
 model Branch {
   id        String   @id @default(uuid(7))
   code      String   @unique // 例如 "TPE-01"，也用作收據字軌前綴
@@ -136,6 +238,12 @@ model Branch {
   county    String // 所在縣市，例如 "臺北市"，決定預設退費規則
   address   String?
   phone     String?
+  brandId   String?
+  brand     Brand?   @relation(fields: [brandId], references: [id])
+  areaId    String? // 所屬縣市區（排課與教務以縣市區分組）
+  area      Area?    @relation(fields: [areaId], references: [id])
+  email     String? // 分校聯絡信箱
+  lineId    String? // 班主任 LINE ID
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -159,6 +267,8 @@ model Branch {
   holidays          Holiday[]
   teacherAvailables TeacherAvailability[]
 
+  @@index([brandId])
+  @@index([areaId])
   @@map("branches")
 }
 
@@ -187,6 +297,7 @@ model User {
   teacher  Teacher?
   guardian Guardian?
   sessions UserSession[]
+  ledTeams Team[]
 
   @@map("users")
 }
@@ -426,11 +537,15 @@ model Teacher {
   userId    String?  @unique
   user      User?    @relation(fields: [userId], references: [id])
   name      String
+  stageName String? // 藝名
+  subject   String? // 主要學科
   phone     String?
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
+  teams            TeamMember[]
+  areas            TeacherArea[]
   availabilities   TeacherAvailability[]
   exceptions       TeacherAvailabilityException[]
   rates            TeacherRate[]

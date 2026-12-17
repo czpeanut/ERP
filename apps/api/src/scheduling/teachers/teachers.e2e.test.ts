@@ -129,6 +129,45 @@ describe('老師 CRUD', () => {
     expect(all.body.total).toBe(3);
   });
 
+  it('藝名、學科、可上課的縣市區；可依縣市區篩選', async () => {
+    const region = await prisma.region.create({ data: { name: `${tag}區` } });
+    const [a1, a2] = await Promise.all(
+      ['甲', '乙'].map((n) =>
+        prisma.area.create({ data: { regionId: region.id, name: `${tag}${n}` } }),
+      ),
+    );
+    try {
+      const created = await http()
+        .post('/teachers')
+        .set(as(ids.staff, ids.tpe))
+        .send({ name: `${tag} 林老師`, stageName: '阿林', subject: '數學', areaIds: [a1!.id] })
+        .expect(201);
+      createdTeacherIds.push(created.body.id);
+      expect(created.body).toMatchObject({
+        stageName: '阿林',
+        subject: '數學',
+        areaIds: [a1!.id],
+        teams: [],
+      });
+      const updated = await http()
+        .patch(`/teachers/${created.body.id}`)
+        .set(as(ids.staff, ids.tpe))
+        .send({ areaIds: [a2!.id, a2!.id], stageName: null })
+        .expect(200);
+      expect(updated.body).toMatchObject({ areaIds: [a2!.id], stageName: null });
+      const inA2 = await http()
+        .get('/teachers')
+        .query({ areaId: a2!.id })
+        .set(as(ids.staff, ids.tpe))
+        .expect(200);
+      expect(inA2.body.items.map((t: { id: string }) => t.id)).toEqual([created.body.id]);
+    } finally {
+      await prisma.teacherArea.deleteMany({ where: { areaId: { in: [a1!.id, a2!.id] } } });
+      await prisma.area.deleteMany({ where: { regionId: region.id } });
+      await prisma.region.delete({ where: { id: region.id } });
+    }
+  });
+
   it('老師不能新增老師資料', async () => {
     const res = await http()
       .post('/teachers')

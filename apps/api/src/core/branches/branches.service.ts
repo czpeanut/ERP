@@ -34,7 +34,12 @@ export interface BranchInfo {
   /** 老師同一天跨分校上課，兩堂之間至少間隔的分鐘數。 */
   travelBufferMinutes: number;
 }
-type BranchWithSetting = Branch & { setting: BranchSetting | null };
+const branchInclude = {
+  setting: true,
+  brand: { select: { id: true, name: true } },
+  area: { select: { id: true, name: true, regionId: true, region: { select: { name: true } } } },
+} satisfies Prisma.BranchInclude;
+type BranchWithSetting = Prisma.BranchGetPayload<{ include: typeof branchInclude }>;
 
 /**
  * 分校與分校設定。新增、編輯、停用限總部；分校主任可修改自己分校的設定。
@@ -144,9 +149,13 @@ export class BranchesService {
           county: dto.county,
           address: dto.address ?? null,
           phone: dto.phone ?? null,
+          brandId: dto.brandId ?? null,
+          areaId: dto.areaId ?? null,
+          email: dto.email ?? null,
+          lineId: dto.lineId ?? null,
           setting: { create: { ...DEFAULT_SETTING, ...dto.setting } },
         },
-        include: { setting: true },
+        include: branchInclude,
       });
       await this.audit.record(
         {
@@ -168,7 +177,7 @@ export class BranchesService {
       const after = await tx.branch.update({
         where: { id },
         data: dto,
-        include: { setting: true },
+        include: branchInclude,
       });
       await this.audit.record(
         {
@@ -214,7 +223,7 @@ export class BranchesService {
   }
 
   private async find(db: Prisma.TransactionClient, id: string): Promise<BranchWithSetting> {
-    const branch = await db.branch.findUnique({ where: { id }, include: { setting: true } });
+    const branch = await db.branch.findUnique({ where: { id }, include: branchInclude });
     if (!branch) throw notFound('找不到這個分校');
     return branch;
   }
@@ -234,11 +243,27 @@ function toBranchDto(b: BranchWithSetting): BranchDto {
     county: b.county,
     address: b.address,
     phone: b.phone,
+    brand: b.brand,
+    area: b.area
+      ? {
+          id: b.area.id,
+          name: b.area.name,
+          regionId: b.area.regionId,
+          regionName: b.area.region.name,
+        }
+      : null,
+    email: b.email,
+    lineId: b.lineId,
     active: b.active,
     setting: toSettingDto(b.setting),
   };
 }
 
-function withoutSetting({ setting: _setting, ...branch }: BranchWithSetting): Branch {
+function withoutSetting({
+  setting: _setting,
+  brand: _brand,
+  area: _area,
+  ...branch
+}: BranchWithSetting): Branch {
   return branch;
 }

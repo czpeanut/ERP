@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPrismaClient } from '@erp/db';
 import { AppModule } from '../src/app.module';
 import { findRoutesWithoutAccess } from '../src/common/auth/access-declaration.check';
-import { BranchScoped } from '../src/common/auth/access.decorators';
+import { BranchScoped, CurrentTeam, TeamScoped } from '../src/common/auth/access.decorators';
 import { DEV_USER_HEADER } from '../src/common/auth/authentication.service';
 
 process.env.DEV_AUTH = 'true';
@@ -20,7 +20,20 @@ const prisma = createPrismaClient();
 const tag = `t${Date.now()}`;
 let app: INestApplication;
 const ids = {} as Record<
-  'tpe' | 'ntp' | 'inactive' | 'hq' | 'manager' | 'teacher' | 'nobody',
+  | 'tpe'
+  | 'ntp'
+  | 'inactive'
+  | 'hq'
+  | 'manager'
+  | 'teacher'
+  | 'nobody'
+  | 'region'
+  | 'leader'
+  | 'otherLeader'
+  | 'regionId'
+  | 'team'
+  | 'otherTeam'
+  | 'inactiveTeam',
   string
 >;
 
@@ -30,6 +43,15 @@ class ManagerOnlyController {
   @BranchScoped('BRANCH_MANAGER')
   ok() {
     return { ok: true };
+  }
+}
+
+@Controller('test-only-team')
+class TeamOnlyController {
+  @Get()
+  @TeamScoped()
+  ok(@CurrentTeam() teamId: string) {
+    return { teamId };
   }
 }
 
@@ -48,17 +70,39 @@ beforeAll(async () => {
   ids.manager = (await user('manager')).id;
   ids.teacher = (await user('teacher')).id;
   ids.nobody = (await user('nobody')).id;
+  ids.region = (await user('region')).id;
+  ids.leader = (await user('leader')).id;
+  ids.otherLeader = (await user('other-leader')).id;
   await prisma.userBranchRole.createMany({
     data: [
       { userId: ids.hq, branchId: null, role: 'HQ_ADMIN' },
       { userId: ids.manager, branchId: ids.tpe, role: 'BRANCH_MANAGER' },
       { userId: ids.teacher, branchId: ids.tpe, role: 'TEACHER' },
+      { userId: ids.region, branchId: ids.tpe, role: 'REGION_MANAGER' },
+      { userId: ids.region, branchId: ids.ntp, role: 'REGION_MANAGER' },
+      { userId: ids.leader, branchId: null, role: 'TEAM_LEADER' },
+      { userId: ids.otherLeader, branchId: null, role: 'TEAM_LEADER' },
     ],
   });
+  ids.regionId = (await prisma.region.create({ data: { name: `${tag}-中部` } })).id;
+  const team = (subject: string, leaderId: string, active = true) =>
+    prisma.team.create({
+      data: {
+        regionId: ids.regionId,
+        schoolLevel: 'JUNIOR',
+        subject,
+        name: subject,
+        leaderId,
+        active,
+      },
+    });
+  ids.team = (await team('數學', ids.leader)).id;
+  ids.otherTeam = (await team('英文', ids.otherLeader)).id;
+  ids.inactiveTeam = (await team('自然', ids.leader, false)).id;
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-    controllers: [ManagerOnlyController],
+    controllers: [ManagerOnlyController, TeamOnlyController],
   }).compile();
   app = moduleRef.createNestApplication();
   await app.init();
@@ -66,7 +110,17 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app?.close();
-  const userIds = [ids.hq, ids.manager, ids.teacher, ids.nobody];
+  const userIds = [
+    ids.hq,
+    ids.manager,
+    ids.teacher,
+    ids.nobody,
+    ids.region,
+    ids.leader,
+    ids.otherLeader,
+  ];
+  await prisma.team.deleteMany({ where: { regionId: ids.regionId } });
+  await prisma.region.deleteMany({ where: { id: ids.regionId } });
   await prisma.userBranchRole.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   await prisma.branch.deleteMany({ where: { code: { startsWith: tag } } });
@@ -166,6 +220,52 @@ describe('@BranchScoped', () => {
   it('指定角色：老師不能使用限分校主任的 API', async () => {
     await get('/test-only', as(ids.manager, ids.tpe)).expect(200);
     await get('/test-only', as(ids.teacher, ids.tpe)).expect(403);
+  });
+});
+
+describe('區主任', () => {
+  it('看得到並可進入被指派的每間分校', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/me/branches')
+      .set(as(ids.region))
+      .expect(200);
+    expect(res.body.map((b: { id: string }) => b.id).sort()).toEqual([ids.tpe, ids.ntp].sort());
+    await request(app.getHttpServer())
+      .get('/branches/current')
+      .set(as(ids.region, ids.ntp))
+      .expect(200);
+  });
+
+  it('不是指定角色的 API 不能用', async () => {
+    await request(app.getHttpServer()).get('/test-only').set(as(ids.region, ids.tpe)).expect(403);
+  });
+});
+
+describe('@TeamScoped', () => {
+  const get = (userId: string, teamId?: string) => {
+    const h = as(userId);
+    if (teamId) h['x-team-id'] = teamId;
+    return request(app.getHttpServer()).get('/test-only-team').set(h);
+  };
+
+  it('缺少 x-team-id → 403', async () => {
+    await get(ids.leader).expect(403);
+  });
+
+  it('負責人進入自己的團隊 → 200，取得團隊 ID', async () => {
+    const res = await get(ids.leader, ids.team).expect(200);
+    expect(res.body).toEqual({ teamId: ids.team });
+  });
+
+  it('其他團隊的負責人、一般使用者 → 403', async () => {
+    await get(ids.otherLeader, ids.team).expect(403);
+    await get(ids.manager, ids.team).expect(403);
+  });
+
+  it('總部可進入任何啟用中的團隊，停用的團隊誰都不能進入', async () => {
+    await get(ids.hq, ids.otherTeam).expect(200);
+    await get(ids.hq, ids.inactiveTeam).expect(403);
+    await get(ids.leader, ids.inactiveTeam).expect(403);
   });
 });
 

@@ -2,10 +2,12 @@ import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
+  IsEmail,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -35,9 +37,27 @@ export class CurrentBranchDto extends BranchSummaryDto {
   invoiceDueDays!: number;
 }
 
+export class BranchBrandDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({ example: '逸學' }) name!: string;
+}
+
+export class BranchAreaDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({ example: '台中' }) name!: string;
+  @ApiProperty() regionId!: string;
+  @ApiProperty({ example: '中部' }) regionName!: string;
+}
+
 export class BranchDto extends BranchSummaryDto {
   @ApiProperty({ type: String, nullable: true }) address!: string | null;
   @ApiProperty({ type: String, nullable: true }) phone!: string | null;
+  @ApiProperty({ type: BranchBrandDto, nullable: true }) brand!: BranchBrandDto | null;
+  @ApiProperty({ type: BranchAreaDto, nullable: true, description: '所屬縣市區' })
+  area!: BranchAreaDto | null;
+  @ApiProperty({ type: String, nullable: true, description: '分校聯絡信箱' }) email!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: '班主任 LINE ID' })
+  lineId!: string | null;
   @ApiProperty() active!: boolean;
   @ApiProperty({ type: BranchSettingDto }) setting!: BranchSettingDto;
 }
@@ -104,6 +124,28 @@ export class CreateBranchDto {
   @IsString()
   @MaxLength(30)
   phone?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: '品牌 ID' })
+  @IsOptional()
+  @IsUUID()
+  brandId?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: '所屬縣市區 ID' })
+  @IsOptional()
+  @IsUUID()
+  areaId?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: '分校聯絡信箱' })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(200)
+  email?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: '班主任 LINE ID' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  lineId?: string | null;
 
   @ApiPropertyOptional({ type: UpdateBranchSettingDto, description: '省略的設定使用預設值' })
   @IsOptional()

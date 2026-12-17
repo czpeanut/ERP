@@ -9,8 +9,21 @@ export const Role = {
   STAFF: 'STAFF', // 行政人員
   TEACHER: 'TEACHER',
   GUARDIAN: 'GUARDIAN', // 家長（Phase 3）
+  REGION_MANAGER: 'REGION_MANAGER', // 區主任：被指派的每間分校各一筆角色
+  TEAM_LEADER: 'TEAM_LEADER', // 團隊負責人：負責的團隊見 Team.leaderId，角色本身不帶分校
+  VENDOR: 'VENDOR', // 廠商（書務）
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
+
+/** 不綁分校的角色（user_branch_roles.branchId 為 null）；其他角色必須指定分校。與資料庫約束一致。 */
+export const GLOBAL_ROLES: readonly Role[] = [Role.HQ_ADMIN, Role.TEAM_LEADER, Role.VENDOR];
+export const isGlobalRole = (role: Role): boolean => GLOBAL_ROLES.includes(role);
+
+export const SchoolLevel = {
+  JUNIOR: 'JUNIOR', // 國中
+  SENIOR: 'SENIOR', // 高中
+} as const;
+export type SchoolLevel = (typeof SchoolLevel)[keyof typeof SchoolLevel];
 
 export const EnrollmentStatus = {
   ACTIVE: 'ACTIVE',
@@ -53,3 +66,5 @@ export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof Attendance
 
 /** 指定目前操作分校的 HTTP 標頭。所有分校層級的 API 都需要。 */
 export const BRANCH_HEADER = 'x-branch-id';
+/** 團隊層級 API 的團隊 ID 標頭（見 @TeamScoped）。 */
+export const TEAM_HEADER = 'x-team-id';

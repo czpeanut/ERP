@@ -553,6 +553,789 @@
         ]
       }
     },
+    "/brands": {
+      "get": {
+        "operationId": "OrganizationController_brands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrandDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizationController_createBrand",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/brands/{id}": {
+      "patch": {
+        "operationId": "OrganizationController_updateBrand",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/regions": {
+      "get": {
+        "operationId": "OrganizationController_regions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RegionDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizationController_createRegion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRegionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/regions/{id}": {
+      "patch": {
+        "operationId": "OrganizationController_updateRegion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRegionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/areas": {
+      "post": {
+        "operationId": "OrganizationController_createArea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAreaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/areas/{id}": {
+      "patch": {
+        "operationId": "OrganizationController_updateArea",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAreaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams": {
+      "get": {
+        "operationId": "OrganizationController_teams",
+        "parameters": [
+          {
+            "name": "regionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "schoolLevel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SchoolLevel"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "description": "只列出啟用中的團隊（預設 true）",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamSummaryDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizationController_createTeam",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/me/teams": {
+      "get": {
+        "operationId": "OrganizationController_myTeams",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamSummaryDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams/current": {
+      "get": {
+        "operationId": "OrganizationController_currentTeam",
+        "parameters": [
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams/{id}": {
+      "get": {
+        "operationId": "OrganizationController_team",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "patch": {
+        "operationId": "OrganizationController_updateTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/teams/{id}/members/{teacherId}": {
+      "put": {
+        "operationId": "OrganizationController_setMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teacherId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTeamMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      },
+      "delete": {
+        "operationId": "OrganizationController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teacherId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "organization"
+        ]
+      }
+    },
     "/courses": {
       "get": {
         "operationId": "CoursesController_list",
@@ -5113,6 +5896,24 @@
             }
           },
           {
+            "name": "teamId",
+            "required": false,
+            "in": "query",
+            "description": "只列出這個團隊的成員（含兼任）",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "areaId",
+            "required": false,
+            "in": "query",
+            "description": "只列出可在這個縣市區上課的老師",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "active",
             "required": false,
             "in": "query",
@@ -6777,7 +7578,10 @@
           "BRANCH_MANAGER",
           "STAFF",
           "TEACHER",
-          "GUARDIAN"
+          "GUARDIAN",
+          "REGION_MANAGER",
+          "TEAM_LEADER",
+          "VENDOR"
         ]
       },
       "MeRoleDto": {
@@ -6979,6 +7783,26 @@
             "type": "string",
             "nullable": true
           },
+          "brandId": {
+            "type": "string",
+            "nullable": true,
+            "description": "品牌 ID"
+          },
+          "areaId": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬縣市區 ID"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "分校聯絡信箱"
+          },
+          "lineId": {
+            "type": "string",
+            "nullable": true,
+            "description": "班主任 LINE ID"
+          },
           "setting": {
             "description": "省略的設定使用預設值",
             "allOf": [
@@ -6992,6 +7816,47 @@
           "code",
           "name",
           "county"
+        ]
+      },
+      "BranchBrandDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "BranchAreaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string",
+            "example": "中部"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "regionId",
+          "regionName"
         ]
       },
       "BranchDto": {
@@ -7020,6 +7885,35 @@
             "type": "string",
             "nullable": true
           },
+          "brand": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BranchBrandDto"
+              }
+            ]
+          },
+          "area": {
+            "nullable": true,
+            "description": "所屬縣市區",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BranchAreaDto"
+              }
+            ]
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "分校聯絡信箱"
+          },
+          "lineId": {
+            "type": "string",
+            "nullable": true,
+            "description": "班主任 LINE ID"
+          },
           "active": {
             "type": "boolean"
           },
@@ -7034,6 +7928,10 @@
           "county",
           "address",
           "phone",
+          "brand",
+          "area",
+          "email",
+          "lineId",
           "active",
           "setting"
         ]
@@ -7058,9 +7956,466 @@
             "type": "string",
             "nullable": true
           },
+          "brandId": {
+            "type": "string",
+            "nullable": true,
+            "description": "品牌 ID"
+          },
+          "areaId": {
+            "type": "string",
+            "nullable": true,
+            "description": "所屬縣市區 ID"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "分校聯絡信箱"
+          },
+          "lineId": {
+            "type": "string",
+            "nullable": true,
+            "description": "班主任 LINE ID"
+          },
           "active": {
             "type": "boolean",
             "description": "停用後無法再被選為操作分校"
+          }
+        }
+      },
+      "BrandDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active"
+        ]
+      },
+      "CreateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "逸學"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AreaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "regionId",
+          "name",
+          "sortOrder"
+        ]
+      },
+      "RegionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "areas": {
+            "description": "所屬縣市區，依 sortOrder 排序",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sortOrder",
+          "areas"
+        ]
+      },
+      "CreateRegionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "中部"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateRegionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "中部"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        }
+      },
+      "CreateAreaDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "regionId",
+          "name"
+        ]
+      },
+      "UpdateAreaDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "台中"
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        }
+      },
+      "SchoolLevel": {
+        "type": "string",
+        "enum": [
+          "JUNIOR",
+          "SENIOR"
+        ]
+      },
+      "TeamLeaderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ]
+      },
+      "TeamSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string",
+            "example": "中部"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leader": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamLeaderDto"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "memberCount": {
+            "type": "number",
+            "description": "成員人數（含兼任）"
+          }
+        },
+        "required": [
+          "id",
+          "regionId",
+          "regionName",
+          "schoolLevel",
+          "subject",
+          "name",
+          "email",
+          "leader",
+          "active",
+          "memberCount"
+        ]
+      },
+      "TeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "teacherId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "藝名"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "是否為主要團隊；false 表示兼任"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "teacherId",
+          "name",
+          "stageName",
+          "subject",
+          "isPrimary",
+          "active"
+        ]
+      },
+      "TeamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string",
+            "example": "中部"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leader": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeamLeaderDto"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "memberCount": {
+            "type": "number",
+            "description": "成員人數（含兼任）"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "regionId",
+          "regionName",
+          "schoolLevel",
+          "subject",
+          "name",
+          "email",
+          "leader",
+          "active",
+          "memberCount",
+          "members"
+        ]
+      },
+      "CreateTeamDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學",
+            "description": "省略時用「區域＋學制＋學科」"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leaderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "團隊負責人的使用者 ID；設定時自動加上 TEAM_LEADER 角色"
+          }
+        },
+        "required": [
+          "regionId",
+          "schoolLevel",
+          "subject"
+        ]
+      },
+      "UpdateTeamDto": {
+        "type": "object",
+        "properties": {
+          "regionId": {
+            "type": "string"
+          },
+          "schoolLevel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolLevel"
+              }
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學",
+            "description": "省略時用「區域＋學制＋學科」"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "leaderId": {
+            "type": "string",
+            "nullable": true,
+            "description": "團隊負責人的使用者 ID；設定時自動加上 TEAM_LEADER 角色"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SetTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "isPrimary": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否為主要團隊。設為主要團隊時，老師原本的主要團隊會改成兼任"
           }
         }
       },
@@ -8099,7 +9454,7 @@
         "properties": {
           "branchId": {
             "type": "string",
-            "description": "分校 ID；HQ_ADMIN 必須省略，其他角色必須指定"
+            "description": "分校 ID；HQ_ADMIN、TEAM_LEADER、VENDOR 必須省略，其他角色必須指定（區主任每間負責的分校各指派一次）"
           },
           "role": {
             "allOf": [
@@ -9023,6 +10378,27 @@
           "reason"
         ]
       },
+      "TeacherTeamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "中部國中數學"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "false 表示兼任"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isPrimary"
+        ]
+      },
       "TeacherDto": {
         "type": "object",
         "properties": {
@@ -9032,6 +10408,30 @@
           "name": {
             "type": "string",
             "example": "王老師"
+          },
+          "stageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "藝名"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "example": "數學"
+          },
+          "areaIds": {
+            "description": "可上課的縣市區 ID",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "teams": {
+            "description": "所屬團隊，主要團隊在前",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherTeamDto"
+            }
           },
           "phone": {
             "type": "string",
@@ -9050,6 +10450,10 @@
         "required": [
           "id",
           "name",
+          "stageName",
+          "subject",
+          "areaIds",
+          "teams",
           "phone",
           "userId",
           "active"
@@ -9065,6 +10469,21 @@
           "phone": {
             "type": "string",
             "example": "0912-000-001"
+          },
+          "stageName": {
+            "type": "string",
+            "description": "藝名"
+          },
+          "subject": {
+            "type": "string",
+            "example": "數學"
+          },
+          "areaIds": {
+            "description": "可上課的縣市區 ID",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "userId": {
             "type": "string",
@@ -9085,6 +10504,23 @@
             "type": "string",
             "nullable": true,
             "description": "傳 null 清除"
+          },
+          "stageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "藝名；傳 null 清除"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "description": "傳 null 清除"
+          },
+          "areaIds": {
+            "description": "可上課的縣市區 ID（整組取代）",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "userId": {
             "type": "string",

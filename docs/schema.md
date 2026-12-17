@@ -6,7 +6,7 @@
 
 | 範圍                             | 資料表                                                                                                                                                              | 說明                                                                   |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 全公司共用                       | `users`、`teachers`、`students`、`guardians`、`courses`                                                                                                             | 學生可在多個分校報名，不重複建檔；老師可在多個分校授課；課程由總部定義 |
+| 全公司共用                       | `users`、`teachers`、`students`、`guardians`、`courses`、`brands`、`regions`、`areas`、`teams`                                                                      | 學生可在多個分校報名，不重複建檔；老師可在多個分校授課；課程由總部定義 |
 | 分校層級（有 `branchId`）        | `classes`、`classrooms`、`sessions`、`enrollments`、`invoices`、`payments`、`receipts`、`refunds`、`adjustments`、`daily_closes`、`refund_rules`、`payroll_periods` | 查詢必須以 `@CurrentBranch()` 過濾                                     |
 | 可選分校（`branchId` 可為 null） | `discount_rules`、`holidays`、`teacher_availabilities`、`user_branch_roles`                                                                                         | null 表示所有分校適用                                                  |
 
@@ -33,7 +33,27 @@ Teacher ─ TeacherAvailability / TeacherAvailabilityException
 
 User ─ UserBranchRole（User × Branch × Role）
      ─ UserSession（登入 Session）
+
+Brand ─ Branch                      （一間分校一個品牌）
+Region ─ Area ─ Branch               （區域 → 縣市區 → 分校）
+       ─ Team ─ TeamMember ─ Teacher （團隊 = 區域 × 學制 × 學科；負責人 Team.leaderId）
+Teacher ─ TeacherArea ─ Area         （老師可上課的縣市區）
 ```
+
+### 組織與角色
+
+客戶需求的整理見 [client-requirements.md](client-requirements.md)。
+
+| 角色             | `user_branch_roles`  | 範圍                                                              |
+| ---------------- | -------------------- | ----------------------------------------------------------------- |
+| `HQ_ADMIN`       | `branchId` 為 null   | 全部（教務主任）                                                  |
+| `REGION_MANAGER` | 負責的每間分校各一筆 | 被指派的分校；`@BranchScoped()` 不限角色的 API 都可使用           |
+| `TEAM_LEADER`    | `branchId` 為 null   | 負責的團隊（`teams.leaderId`），用 `@TeamScoped()` 與 `x-team-id` |
+| `VENDOR`         | `branchId` 為 null   | 廠商（書務，之後實作）                                            |
+| 其他             | 每間分校各一筆       | 該分校                                                            |
+
+- 老師原則上只屬於一個主要團隊（`team_members.isPrimary`），例外可兼任其他團隊。
+- 設定團隊負責人時自動加上 `TEAM_LEADER` 角色；移除負責人不會自動拿掉角色。
 
 ## 重要設計
 
@@ -83,7 +103,7 @@ User ─ UserBranchRole（User × Branch × Role）
 
 ## 資料庫層約束
 
-寫在 [`migrations/*_constraints_and_ledger_guards/migration.sql`](../packages/db/prisma/migrations)，測試在 [`packages/db/src/constraints.test.ts`](../packages/db/src/constraints.test.ts)。
+寫在 [`migrations/*_constraints_and_ledger_guards/migration.sql`](../packages/db/prisma/migrations) 與之後的 migration（例如 `*_organization_constraints`），測試在 [`packages/db/src/constraints.test.ts`](../packages/db/src/constraints.test.ts)。
 
 | 約束                                  | 內容                                                                                   |
 | ------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -93,7 +113,9 @@ User ─ UserBranchRole（User × Branch × Role）
 | `teacher_rates_*_no_overlap`          | 同一老師同一課程（或班級）的費率生效期間不可重疊                                       |
 | `fee_plans_one_default_per_class`     | 每班最多一個預設收費方案（partial unique index）                                       |
 | `invoices_feePlanId_fkey`             | 已被帳單使用的收費方案不可刪除（`ON DELETE RESTRICT`）                                 |
-| `user_branch_roles_hq_scope_chk`      | HQ_ADMIN 不可指定分校，其他角色必須指定                                                |
+| `user_branch_roles_branch_scope_chk`  | HQ_ADMIN、TEAM_LEADER、VENDOR 不可指定分校，其他角色必須指定；不綁分校的角色不可重複   |
+| `team_members_one_primary`            | 每位老師最多一個主要團隊（partial unique index）                                       |
+| `teams_regionId_schoolLevel_subject`  | 同一區域、學制、學科只有一個團隊                                                       |
 | 時段 CHECK                            | `weekday` 0–6、`startMinute < endMinute ≤ 1440`、`startsAt < endsAt`                   |
 | 金額 CHECK                            | 收費項目不可為負、收款與沖帳金額不可為 0、折扣萬分比 ≤ 10000 等                        |
 | `refund_rule_tiers_chk`               | 區間種類與 `elapsedNum`／`elapsedDen` 的組合必須合法                                   |

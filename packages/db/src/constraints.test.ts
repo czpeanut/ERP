@@ -234,7 +234,7 @@ describe('鐘點費率', () => {
 });
 
 describe('分校角色', () => {
-  it('HQ_ADMIN 不可指定分校，其他角色必須指定', () =>
+  it('HQ_ADMIN、TEAM_LEADER、VENDOR 不可指定分校，其他角色必須指定；不綁分校的角色不可重複', () =>
     inTx(async () => {
       const f = await fixture();
       const userId = await insert('users', {
@@ -243,16 +243,58 @@ describe('分校角色', () => {
         name: 'u',
         updatedAt: new Date(),
       });
+      const role = (branchId: string | null, r: string) =>
+        [
+          `INSERT INTO "user_branch_roles" ("id","userId","branchId","role") VALUES ($1,$2,$3,'${r}')`,
+          [f.id(), userId, branchId],
+        ] as [string, unknown[]];
+      for (const r of ['HQ_ADMIN', 'TEAM_LEADER', 'VENDOR']) {
+        await expectRejected(...role(f.branchId, r), /user_branch_roles_branch_scope_chk/);
+      }
+      for (const r of ['STAFF', 'REGION_MANAGER']) {
+        await expectRejected(...role(null, r), /user_branch_roles_branch_scope_chk/);
+      }
+      await q(...role(null, 'TEAM_LEADER'));
+      await q(...role(null, 'HQ_ADMIN'));
+      await q(...role(f.branchId, 'REGION_MANAGER'));
+      await expectRejected(...role(null, 'TEAM_LEADER'), /user_branch_roles_global_unique/);
+    }));
+});
+
+describe('團隊', () => {
+  it('每位老師最多一個主要團隊，可兼任其他團隊；同一區域、學制、學科只有一個團隊', () =>
+    inTx(async () => {
+      const f = await fixture();
+      const regionId = await insert('regions', {
+        id: f.id(),
+        name: uid('區'),
+        updatedAt: new Date(),
+      });
+      const team = (subject: string) =>
+        insert('teams', {
+          id: f.id(),
+          regionId,
+          schoolLevel: 'JUNIOR',
+          subject,
+          name: subject,
+          updatedAt: new Date(),
+        });
+      const math = await team('數學');
+      const english = await team('英文');
+      const science = await team('自然');
       await expectRejected(
-        `INSERT INTO "user_branch_roles" ("id","userId","branchId","role") VALUES ($1,$2,$3,'HQ_ADMIN')`,
-        [f.id(), userId, f.branchId],
-        /user_branch_roles_hq_scope_chk/,
+        `INSERT INTO "teams" ("id","regionId","schoolLevel","subject","name","updatedAt") VALUES ($1,$2,'JUNIOR','數學','重複',now())`,
+        [f.id(), regionId],
+        /teams_regionId_schoolLevel_subject_key/,
       );
-      await expectRejected(
-        `INSERT INTO "user_branch_roles" ("id","userId","branchId","role") VALUES ($1,$2,NULL,'STAFF')`,
-        [f.id(), userId],
-        /user_branch_roles_hq_scope_chk/,
-      );
+      const member = (teamId: string, isPrimary: boolean) =>
+        [
+          `INSERT INTO "team_members" ("id","teamId","teacherId","isPrimary") VALUES ($1,$2,$3,$4)`,
+          [f.id(), teamId, f.teacherId, isPrimary],
+        ] as [string, unknown[]];
+      await q(...member(math, true));
+      await q(...member(english, false));
+      await expectRejected(...member(science, true), /team_members_one_primary/);
     }));
 });
 

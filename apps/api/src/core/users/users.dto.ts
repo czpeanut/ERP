@@ -53,7 +53,10 @@ export class UserDto {
 }
 
 export class RoleAssignmentDto {
-  @ApiPropertyOptional({ description: '分校 ID；HQ_ADMIN 必須省略，其他角色必須指定' })
+  @ApiPropertyOptional({
+    description:
+      '分校 ID；HQ_ADMIN、TEAM_LEADER、VENDOR 必須省略，其他角色必須指定（區主任每間負責的分校各指派一次）',
+  })
   @IsOptional()
   @IsUUID()
   branchId?: string;

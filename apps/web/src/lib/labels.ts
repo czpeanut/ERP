@@ -10,6 +10,9 @@ export const ROLE_LABELS: Record<Role, string> = {
   STAFF: '行政人員',
   TEACHER: '老師',
   GUARDIAN: '家長',
+  REGION_MANAGER: '區主任',
+  TEAM_LEADER: '團隊負責人',
+  VENDOR: '廠商',
 };
 
 export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {

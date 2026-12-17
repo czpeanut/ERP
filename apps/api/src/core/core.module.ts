@@ -16,6 +16,8 @@ import { EnrollmentsController } from './enrollments/enrollments.controller';
 import { EnrollmentsService } from './enrollments/enrollments.service';
 import { GuardiansController } from './guardians/guardians.controller';
 import { GuardiansService } from './guardians/guardians.service';
+import { OrganizationController } from './organization/organization.controller';
+import { OrganizationService } from './organization/organization.service';
 import { StudentsController } from './students/students.controller';
 import { StudentsService } from './students/students.service';
 import { BranchUsersController, MeController, UsersController } from './users/users.controller';
@@ -30,6 +32,7 @@ import { UsersService } from './users/users.service';
   controllers: [
     AuthController,
     BranchesController,
+    OrganizationController,
     CoursesController,
     ClassroomsController,
     ClassesController,
@@ -44,6 +47,7 @@ import { UsersService } from './users/users.service';
     AuthService,
     SessionsService,
     BranchesService,
+    OrganizationService,
     CoursesService,
     ClassroomsService,
     ClassesService,
