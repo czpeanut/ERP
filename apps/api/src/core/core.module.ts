@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { SessionQueriesModule } from '../scheduling/session-query.service';
 import { AuditModule } from './audit/audit.module';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
@@ -25,7 +26,7 @@ import { UsersService } from './users/users.service';
  * 其他模組可使用的 service 由 exports 匯出，import 路徑為 `../core/<名稱>.service`。
  */
 @Module({
-  imports: [AuditModule],
+  imports: [AuditModule, SessionQueriesModule],
   controllers: [
     AuthController,
     BranchesController,

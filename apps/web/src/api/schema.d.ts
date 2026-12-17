@@ -1394,7 +1394,7 @@ export interface components {
         CreateEnrollmentDto: {
             studentId: string;
             /**
-             * @description 插班：從第幾堂開始上（1 起算，不可超過總堂數）。省略時：開班日前報名為 1；開班日當天或之後報名必須指定。
+             * @description 插班：從第幾堂開始上（1 起算，不可超過總堂數）。省略時為下一堂尚未上的課；還沒排課且未到開班日時為 1。
              * @example 5
              */
             startSessionSeq?: number;
