@@ -12,6 +12,7 @@
 | `invoices/enrollment-invoicer.ts` | `enrollment.created` 訂閱者                        |
 | `invoices/invoice-calc.ts`        | 明細計算（插班比例）與狀態推導，純函式             |
 | `payments/`                       | 收款、沖帳、沖正（#14）                            |
+| `receipts/`                       | 收據開立、作廢、PDF（#15）                         |
 | `shared/`                         | 模組內共用：錯誤、日期、advisory lock              |
 | `testing.ts`                      | 測試用：清除帳務資料（暫停只新增不修改的 trigger） |
 
@@ -73,3 +74,13 @@
 ### 沖正
 
 `POST /payments/:id/reverse { reason }`：新增一筆負數收款（`reversalOfId` 指向原收款、`note` 為原因）與對應的負數沖帳，帳單狀態隨之回復。原收款不修改。一筆收款只能沖正一次（`reversalOfId` 唯一），沖正紀錄本身不能再沖正。沖正歸屬的營業日預設為今天（原營業日可能已日結）。
+
+## 收據
+
+- 每筆收款（正數）在**同一個交易內**自動開立一張收據；沖正收款不開收據，原收據在同一個交易內自動作廢（原因「收款沖正：…」）。
+- 編號 `<分校代碼>-<年度>-<6 位流水號>`，例如 `TPE-01-2027-000123`；年度為開立當下的台北年度，各分校各自連號。
+- 取號：同一個交易內 `INSERT … ON CONFLICT DO NOTHING` 建立 `receipt_sequences`（分校 × 年度）計數器，再 `SELECT … FOR UPDATE` 鎖定後遞增。收款失敗時計數器一起回復，不跳號。
+- 收據不可刪除、只能作廢一次（trigger 強制）。手動作廢（`POST /receipts/:id/void { reason }`）只限分校主任，用於列印錯誤等情況：收款本身不受影響，收據與收款一對一，所以不會重新開立，編號也不重用。要退回收款請沖正。
+- `GET /receipts/:id/pdf`：A4 收據，含補習班名稱、地址電話、收據編號、學生、付款方式、營業日、項目（帳單明細與帳單編號）、合計與金額大寫；作廢的收據加上「作廢」標記與原因。
+- PDF 由 `receipts/simple-pdf.ts` 產生，不需額外套件：中文使用 PDF 標準的非嵌入字型 `MSung-Light`（`UniCNS-UCS2-H`），由閱讀器以系統的繁體中文字型顯示。
+- 分校代碼與名稱目前由 `shared/branch-info.ts` 暫時直接讀取 `branches`（TODO(#41)），A3 匯出 `BranchesService` 後改為呼叫它。
