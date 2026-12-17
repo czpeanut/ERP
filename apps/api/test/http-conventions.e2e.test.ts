@@ -10,6 +10,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPrismaClient } from '@erp/db';
 import { AppModule } from '../src/app.module';
+import { EnrollmentInvoicer } from '../src/billing/billing.service';
 import { Public } from '../src/common/auth/access.decorators';
 import { DEV_USER_HEADER } from '../src/common/auth/authentication.service';
 import {
@@ -227,7 +228,11 @@ beforeAll(async () => {
     imports: [AppModule],
     controllers: [ProbeController],
     providers: [ProbeListener],
-  }).compile();
+  })
+    // 這裡的事件帶的是假的 enrollmentId，不要讓帳務模組真的開帳單
+    .overrideProvider(EnrollmentInvoicer)
+    .useValue({})
+    .compile();
   app = ref.createNestApplication();
   await app.init();
 });
