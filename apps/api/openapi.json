@@ -13361,13 +13361,19 @@
             "type": "number",
             "example": 1,
             "description": "沒有設定年級、未複製的班級數"
+          },
+          "skippedRules": {
+            "type": "number",
+            "example": 0,
+            "description": "老師或教室已停用、或落在不營業時段而未複製的排課規則數"
           }
         },
         "required": [
           "plan",
           "copiedClasses",
           "graduatedClasses",
-          "skippedClasses"
+          "skippedClasses",
+          "skippedRules"
         ]
       },
       "ClosedSlotDto": {
@@ -13498,6 +13504,16 @@
             "type": "string",
             "nullable": true,
             "example": "201 教室"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2027-02-15",
+            "description": "這條排課規則開始生效的日期"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "nullable": true,
+            "description": "生效結束日；null 表示到結業"
           }
         },
         "required": [
@@ -13512,7 +13528,9 @@
           "endMinute",
           "teacherId",
           "teacherName",
-          "classroomName"
+          "classroomName",
+          "effectiveFrom",
+          "effectiveTo"
         ]
       },
       "TeamPlanReviewDetailDto": {

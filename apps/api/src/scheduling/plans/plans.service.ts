@@ -5,7 +5,7 @@ import { AuditService } from '../../core/audit.service';
 import { ClassesService, type ClassInfo } from '../../core/classes.service';
 import { ClassroomsService } from '../../core/classrooms.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { dateOnly } from '../shared/dates';
+import { dateOnly, formatDateOnly } from '../shared/dates';
 import { conflict, notFound, unprocessable } from '../shared/errors';
 import type {
   CreatePlanCommentDto,
@@ -20,7 +20,7 @@ import type {
   UpgradeResultDto,
   UpgradeSchedulePlanDto,
 } from './plans.dto';
-import { findRoomShortages } from './room-shortages';
+import { findDatedRoomShortages } from './room-shortages';
 
 const STATUS_LABEL: Record<SchedulePlanStatus, string> = {
   DRAFTING: '排課中',
@@ -188,7 +188,8 @@ export class PlansService {
 
   /**
    * 學年升級：從已定稿的版本建立下一學年的版本（排課中）。
-   * 國三、高三的班級不複製；其餘年級 +1，沿用排課規則（從新開班日起生效）。
+   * 國三、高三的班級不複製；其餘年級 +1，沿用學期結束時仍有效的排課規則（從新開班日起生效）。
+   * 老師或教室已停用、落在不營業時段的規則不複製，由總部在新版本排課中補排。
    * 沒有設定年級的班級不複製。學生結轉另外處理。
    */
   async upgrade(id: string, dto: UpgradeSchedulePlanDto): Promise<UpgradeResultDto> {
@@ -209,6 +210,7 @@ export class PlansService {
       let copied = 0;
       let graduated = 0;
       let skipped = 0;
+      let skippedRules = 0;
       for (const klass of await this.classes.listInPlan(source.id, tx)) {
         if (klass.grade === null) {
           skipped++;
@@ -227,10 +229,33 @@ export class PlansService {
           termEnd: dto.termEnd,
           grade: klass.grade + 1,
         });
-        const rules = await tx.classSchedule.findMany({ where: { classId: klass.id } });
-        if (rules.length > 0) {
+        // 只複製學期結束時仍有效的規則；老師或教室已停用、落在不營業時段的規則不複製
+        const rules = await tx.classSchedule.findMany({
+          where: {
+            classId: klass.id,
+            OR: [{ effectiveTo: null }, { effectiveTo: { gte: dateOnly(klass.termEnd) } }],
+          },
+          include: {
+            teacher: { select: { active: true } },
+            classroom: { select: { active: true } },
+          },
+        });
+        const usable = [];
+        for (const r of rules) {
+          const closed = await tx.branchClosedSlot.count({
+            where: {
+              branchId: source.branchId,
+              weekday: r.weekday,
+              startMinute: { lt: r.endMinute },
+              endMinute: { gt: r.startMinute },
+            },
+          });
+          if (!r.teacher.active || r.classroom?.active === false || closed > 0) skippedRules++;
+          else usable.push(r);
+        }
+        if (usable.length > 0) {
           await tx.classSchedule.createMany({
-            data: rules.map((r) => ({
+            data: usable.map((r) => ({
               classId: next.id,
               weekday: r.weekday,
               startMinute: r.startMinute,
@@ -250,7 +275,7 @@ export class PlansService {
           entity: 'schedule_plans',
           entityId: plan.id,
           branchId: plan.branchId,
-          after: { from: source.id, term: plan.term, copied, graduated, skipped },
+          after: { from: source.id, term: plan.term, copied, graduated, skipped, skippedRules },
         },
         tx,
       );
@@ -259,6 +284,7 @@ export class PlansService {
         copiedClasses: copied,
         graduatedClasses: graduated,
         skippedClasses: skipped,
+        skippedRules,
       };
     });
   }
@@ -403,6 +429,8 @@ export class PlansService {
         weekday: true,
         startMinute: true,
         endMinute: true,
+        effectiveFrom: true,
+        effectiveTo: true,
         teacher: { select: { id: true, name: true, stageName: true } },
       },
     });
@@ -419,7 +447,14 @@ export class PlansService {
       })),
       comments: comments.map(toCommentDto),
       teamReviews,
-      roomShortages: findRoomShortages(slots, rooms),
+      roomShortages: findDatedRoomShortages(
+        slots.map((s) => ({
+          ...s,
+          effectiveFrom: formatDateOnly(s.effectiveFrom),
+          effectiveTo: s.effectiveTo ? formatDateOnly(s.effectiveTo) : null,
+        })),
+        rooms,
+      ),
       teachers: [...teachers]
         .map(([teacherId, name]) => ({ teacherId, name }))
         .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant')),

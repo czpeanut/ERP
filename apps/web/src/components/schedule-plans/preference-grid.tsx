@@ -35,6 +35,7 @@ export function PreferenceGrid({
         { willing: p.willing, note: p.note ?? '' },
       ]),
     );
+  const savedKeys = new Set(preferences.map((p) => key(p.weekday, p.dayPart)));
   const [cells, setCells] = useState(initial);
   const [dirty, setDirty] = useState(false);
 
@@ -112,8 +113,9 @@ export function PreferenceGrid({
             disabled={!dirty || saving}
             onClick={() =>
               onSave?.(
+                // 伺服器上已有的時段（含明確「不願意」）一律送回；新勾選後又取消、沒備註的不送
                 [...cells.entries()]
-                  .filter(([, c]) => c.willing || c.note.trim())
+                  .filter(([k, c]) => savedKeys.has(k) || c.willing || c.note.trim())
                   .map(([k, c]) => {
                     const [weekday, dayPart] = k.split('-') as [string, DayPart];
                     return {

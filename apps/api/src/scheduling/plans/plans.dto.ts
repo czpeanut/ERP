@@ -221,6 +221,11 @@ export class UpgradeResultDto {
   @ApiProperty({ example: 4, description: '國三、高三不再複製的班級數' }) graduatedClasses!: number;
   @ApiProperty({ example: 1, description: '沒有設定年級、未複製的班級數' })
   skippedClasses!: number;
+  @ApiProperty({
+    example: 0,
+    description: '老師或教室已停用、或落在不營業時段而未複製的排課規則數',
+  })
+  skippedRules!: number;
 }
 
 // ───────────── 不營業時段 ─────────────
@@ -275,6 +280,10 @@ export class PlanScheduleEntryDto {
   @ApiProperty() teacherId!: string;
   @ApiProperty({ example: '王老師' }) teacherName!: string;
   @ApiProperty({ type: String, nullable: true, example: '201 教室' }) classroomName!: string | null;
+  @ApiProperty({ example: '2027-02-15', description: '這條排課規則開始生效的日期' })
+  effectiveFrom!: string;
+  @ApiProperty({ type: String, nullable: true, description: '生效結束日；null 表示到結業' })
+  effectiveTo!: string | null;
 }
 
 export class TeamPlanReviewDto {

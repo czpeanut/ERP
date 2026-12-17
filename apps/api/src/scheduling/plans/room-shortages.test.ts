@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findRoomShortages } from './room-shortages';
+import { findDatedRoomShortages, findRoomShortages } from './room-shortages';
 
 const slot = (weekday: number, startMinute: number, endMinute: number) => ({
   weekday,
@@ -34,5 +34,27 @@ describe('findRoomShortages', () => {
     expect(findRoomShortages([slot(0, 540, 600)], 0)).toEqual([
       { weekday: 0, startMinute: 540, endMinute: 600, needed: 1, available: 0 },
     ]);
+  });
+});
+
+describe('findDatedRoomShortages', () => {
+  const dated = (from: string, to: string | null) => ({
+    weekday: 4,
+    startMinute: 1140,
+    endMinute: 1260,
+    effectiveFrom: from,
+    effectiveTo: to,
+  });
+
+  it('生效期間不重疊的規則（學期中途替換）不算同時上課', () => {
+    expect(
+      findDatedRoomShortages([dated('2027-02-15', '2027-03-31'), dated('2027-04-01', null)], 1),
+    ).toEqual([]);
+  });
+
+  it('生效期間重疊時列出不足的時段', () => {
+    expect(
+      findDatedRoomShortages([dated('2027-02-15', '2027-04-30'), dated('2027-04-01', null)], 1),
+    ).toEqual([{ weekday: 4, startMinute: 1140, endMinute: 1260, needed: 2, available: 1 }]);
   });
 });

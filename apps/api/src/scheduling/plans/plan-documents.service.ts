@@ -144,7 +144,12 @@ function toEntry(r: EntryRow): PlanPdfEntry {
     grade: r.class.grade ? `${level}${GRADE[r.class.grade - 1]}` : '',
     teacherName: r.teacher.stageName ?? r.teacher.name,
     classroomName: r.classroom?.name ?? '',
-    termStart: formatDateOnly(r.class.termStart),
-    termEnd: formatDateOnly(r.class.termEnd),
+    // 每條規則的實際生效期間（學期中途換老師時，新舊規則各列一行）
+    termStart: formatDateOnly(
+      r.effectiveFrom > r.class.termStart ? r.effectiveFrom : r.class.termStart,
+    ),
+    termEnd: formatDateOnly(
+      r.effectiveTo && r.effectiveTo < r.class.termEnd ? r.effectiveTo : r.class.termEnd,
+    ),
   };
 }

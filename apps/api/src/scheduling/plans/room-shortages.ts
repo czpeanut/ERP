@@ -4,6 +4,32 @@ export interface WeeklySlot {
   endMinute: number;
 }
 
+/** 有生效期間的排課規則（台北日期字串，effectiveTo 為 null 表示不限）。 */
+export interface DatedSlot extends WeeklySlot {
+  effectiveFrom: string;
+  effectiveTo: string | null;
+}
+
+/**
+ * 依生效期間找出教室不足的時段：在每個規則開始生效的日期，只計算當天有效的規則，
+ * 所以學期中途替換的規則（舊的結束、新的開始）不會被重複計算。
+ */
+export function findDatedRoomShortages(slots: DatedSlot[], available: number): RoomShortage[] {
+  const dates = [...new Set(slots.map((s) => s.effectiveFrom))];
+  const seen = new Map<string, RoomShortage>();
+  for (const d of dates) {
+    const active = slots.filter(
+      (s) => s.effectiveFrom <= d && (s.effectiveTo === null || s.effectiveTo >= d),
+    );
+    for (const r of findRoomShortages(active, available)) {
+      const key = `${r.weekday}-${r.startMinute}-${r.endMinute}`;
+      const prev = seen.get(key);
+      if (!prev || prev.needed < r.needed) seen.set(key, r);
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.weekday - b.weekday || a.startMinute - b.startMinute);
+}
+
 export interface RoomShortage extends WeeklySlot {
   needed: number;
   available: number;

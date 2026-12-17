@@ -4,6 +4,7 @@ import { ErrorCode } from '@erp/shared';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { AuditService } from '../../core/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { formatDateOnly } from '../shared/dates';
 import { conflict, notFound } from '../shared/errors';
 import type {
   CompleteTeamReviewDto,
@@ -299,5 +300,7 @@ function toEntry(r: EntryRow): PlanScheduleEntryDto {
     teacherId: r.teacherId,
     teacherName: r.teacher.stageName ?? r.teacher.name,
     classroomName: r.classroom?.name ?? null,
+    effectiveFrom: formatDateOnly(r.effectiveFrom),
+    effectiveTo: r.effectiveTo ? formatDateOnly(r.effectiveTo) : null,
   };
 }

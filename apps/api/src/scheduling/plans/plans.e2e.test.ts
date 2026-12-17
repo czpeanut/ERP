@@ -259,6 +259,28 @@ describe('排課中', () => {
           .send(rule(3, 1200, 1320))
       ).status,
     ).toBe(201);
+    // 週四：G1 的規則到 3/31 結束、G3 從 4/1 開始，期間不重疊，不算教室不足
+    const thu = (from: string, to: string | null) => ({
+      ...rule(4, 1140, 1260),
+      effectiveFrom: from,
+      effectiveTo: to,
+    });
+    expect(
+      (
+        await api()
+          .post(`/classes/${ids.classG1}/schedules`)
+          .set(as(ids.hq))
+          .send(thu('2027-02-15', '2027-03-31'))
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await api()
+          .post(`/classes/${ids.classG3}/schedules`)
+          .set(as(ids.hq))
+          .send(thu('2027-04-01', null))
+      ).status,
+    ).toBe(201);
     const res = await api().get(`/schedule-plans/${ids.plan}`).set(as(ids.staff));
     expect(res.status).toBe(200);
     expect(res.body.classCount).toBe(2);
@@ -360,7 +382,7 @@ describe('校稿', () => {
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
     const detail = await api().get(`/team/plan-reviews/${ids.plan}`).set(leader);
-    expect(detail.body.entries).toHaveLength(2);
+    expect(detail.body.entries).toHaveLength(4);
     expect(detail.body.comments).toHaveLength(1);
 
     const other = { [DEV_USER_HEADER]: ids.otherLeader, 'x-team-id': ids.team };
@@ -385,7 +407,7 @@ describe('校稿', () => {
 
     const mine = await api().get('/me/plan-schedules').set(as(ids.teacherUser));
     expect(mine.body[0]).toMatchObject({ view: 'REVIEWING', canReply: true });
-    expect(mine.body[0].entries).toHaveLength(2);
+    expect(mine.body[0].entries).toHaveLength(4);
     const reply = await api()
       .put(`/me/plan-schedules/${ids.plan}/reply`)
       .set(as(ids.teacherUser))
@@ -510,7 +532,12 @@ describe('升級', () => {
       termEnd: '2028-06-30',
     });
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ copiedClasses: 1, graduatedClasses: 1, skippedClasses: 0 });
+    expect(res.body).toMatchObject({
+      copiedClasses: 1,
+      graduatedClasses: 1,
+      skippedClasses: 0,
+      skippedRules: 0,
+    });
     expect(res.body.plan).toMatchObject({ status: 'DRAFTING', previousPlanId: ids.plan });
 
     const classes = await prisma.class.findMany({

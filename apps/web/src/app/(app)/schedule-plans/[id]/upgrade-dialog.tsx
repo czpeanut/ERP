@@ -36,7 +36,7 @@ export function UpgradeDialog({ plan, onClose }: { plan: SchedulePlan; onClose: 
     successMessage: (r) =>
       `已建立 ${r.plan.term}：升級 ${r.copiedClasses} 班、畢業 ${r.graduatedClasses} 班${
         r.skippedClasses ? `、未設定年級未複製 ${r.skippedClasses} 班` : ''
-      }`,
+      }${r.skippedRules ? `；${r.skippedRules} 條排課規則因老師或教室停用、不營業未複製` : ''}`,
     toastOnError: false,
     onSuccess: (r) => router.push(`/schedule-plans/${r.plan.id}`),
   });

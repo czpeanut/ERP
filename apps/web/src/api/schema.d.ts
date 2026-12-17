@@ -3294,6 +3294,11 @@ export interface components {
              * @example 1
              */
             skippedClasses: number;
+            /**
+             * @description 老師或教室已停用、或落在不營業時段而未複製的排課規則數
+             * @example 0
+             */
+            skippedRules: number;
         };
         ClosedSlotDto: {
             id: string;
@@ -3348,6 +3353,13 @@ export interface components {
             teacherName: string;
             /** @example 201 教室 */
             classroomName: string | null;
+            /**
+             * @description 這條排課規則開始生效的日期
+             * @example 2027-02-15
+             */
+            effectiveFrom: string;
+            /** @description 生效結束日；null 表示到結業 */
+            effectiveTo: string | null;
         };
         TeamPlanReviewDetailDto: {
             plan: components["schemas"]["SchedulePlanDto"];
