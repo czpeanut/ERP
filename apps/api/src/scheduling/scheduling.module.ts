@@ -8,6 +8,7 @@ import { ConflictCheckService } from './conflicts/conflict-check.service';
 import { ConflictsController } from './conflicts/conflicts.controller';
 import { HolidaysController } from './holidays/holidays.controller';
 import { HolidaysService } from './holidays/holidays.service';
+import { SessionQueriesModule } from './session-query/session-query.service';
 import { SessionsController } from './sessions/sessions.controller';
 import { SessionsService } from './sessions/sessions.service';
 import { TeachersController } from './teachers/teachers.controller';
@@ -17,7 +18,8 @@ import { TimetableService } from './timetable/timetable.service';
 
 /** 排課模組（擁有者：A2）：老師與可授課時段、排課、衝突檢查、請假代課。 */
 @Module({
-  imports: [CoreModule],
+  imports: [CoreModule, SessionQueriesModule],
+  exports: [SessionQueriesModule],
   controllers: [
     TeachersController,
     AvailabilityController,
