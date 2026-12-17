@@ -110,6 +110,29 @@ export class Factory {
     return { ...teacher, user };
   }
 
+  /** 老師的每週可授課時段；預設為每天全天、任何分校皆可，排課時不會被「超出可授課時段」擋下。 */
+  availability(
+    teacherId: string,
+    input: {
+      branchId?: string | null;
+      weekdays?: number[];
+      startMinute?: number;
+      endMinute?: number;
+      effectiveFrom?: string;
+    } = {},
+  ) {
+    return this.prisma.teacherAvailability.createMany({
+      data: (input.weekdays ?? [0, 1, 2, 3, 4, 5, 6]).map((weekday) => ({
+        teacherId,
+        branchId: input.branchId ?? null,
+        weekday,
+        startMinute: input.startMinute ?? 0,
+        endMinute: input.endMinute ?? 24 * 60,
+        effectiveFrom: day(input.effectiveFrom ?? '2020-01-01'),
+      })),
+    });
+  }
+
   course(input: CourseInput = {}) {
     const code = uniqueCode('C');
     return this.prisma.course.create({
