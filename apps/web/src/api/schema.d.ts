@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dev/demo-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DevLoginController_demoUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications": {
         parameters: {
             query?: never;
@@ -2448,6 +2464,14 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        DemoUserDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            /** @description 角色（含分校代碼），例如 BRANCH_MANAGER@TPE-01 */
+            roles: string[];
+        };
         NotificationDto: {
             /** Format: uuid */
             id: string;
@@ -4756,6 +4780,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DevLoginController_demoUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoUserDto"][];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

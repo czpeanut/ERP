@@ -21,6 +21,15 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
+  # 試用資料（示範分校、帳號、書單、任務⋯）；可重複執行。正式環境不要啟動這個服務
+  seed:
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
+    command: ['pnpm', 'exec', 'tsx', 'prisma/seed.ts']
+    environment:
+      DATABASE_URL: postgresql://erp:erp@db:5432/erp
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile, target: runtime }
     environment:
@@ -31,13 +40,14 @@ services:
       DEV_AUTH: 'true'
     ports: ['3001:3001']
     depends_on:
-      migrate: { condition: service_completed_successfully }
+      seed: { condition: service_completed_successfully }
 
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-      args: { NEXT_PUBLIC_API_URL: 'http://localhost:3001' }
+      # NEXT_PUBLIC_DEV_AUTH：登入頁顯示示範帳號一鍵登入；正式環境務必移除
+      args: { NEXT_PUBLIC_API_URL: 'http://localhost:3001', NEXT_PUBLIC_DEV_AUTH: 'true' }
     environment:
       # 伺服器端元件在容器內呼叫 API；瀏覽器端用建置時的 NEXT_PUBLIC_API_URL
       API_INTERNAL_URL: http://api:3001

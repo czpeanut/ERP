@@ -1,7 +1,10 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { api } from '@/api/client';
+import { unwrap } from '@/api/errors';
 import { ErrorAlert } from '@/components/common/error-alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,6 +79,10 @@ export function LoginForm() {
       </form>
 
       {SHOW_DEV_LOGIN && (
+        <DemoUsers disabled={disabled} onPick={(userId) => void submit({ kind: 'dev', userId })} />
+      )}
+
+      {SHOW_DEV_LOGIN && (
         <details className="text-sm">
           <summary className="cursor-pointer text-muted-foreground">
             開發模式：以使用者 ID 登入
@@ -100,6 +107,57 @@ export function LoginForm() {
           </form>
         </details>
       )}
+    </div>
+  );
+}
+
+const ROLE_LABELS: Record<string, string> = {
+  HQ_ADMIN: '總部',
+  REGION_MANAGER: '區域主任',
+  BRANCH_MANAGER: '分校主任',
+  STAFF: '行政',
+  TEACHER: '老師',
+  TEAM_LEADER: '團隊負責人',
+  VENDOR: '廠商',
+};
+
+function roleLabel(raw: string): string {
+  const [role = raw, scope] = raw.split('@');
+  const label = ROLE_LABELS[role] ?? role;
+  return scope ? `${label}（${scope}）` : label;
+}
+
+/** 試用環境：列出示範帳號，一鍵以該身分登入（後端 DEV_AUTH=true 才有資料）。 */
+function DemoUsers({ disabled, onPick }: { disabled: boolean; onPick: (userId: string) => void }) {
+  const users = useQuery({
+    queryKey: ['dev', 'demo-users'],
+    queryFn: async () => unwrap(await api.GET('/dev/demo-users')),
+    retry: false,
+  });
+  if (!users.data?.length) return null;
+  return (
+    <div className="space-y-2">
+      <Separator />
+      <p className="text-sm font-medium">試用：選一個示範帳號直接登入</p>
+      <div className="grid max-h-96 gap-2 overflow-y-auto pr-1">
+        {users.data.map((u) => (
+          <Button
+            key={u.id}
+            type="button"
+            variant="outline"
+            className="h-auto justify-start py-2 text-left"
+            disabled={disabled}
+            onClick={() => onPick(u.id)}
+          >
+            <span className="flex flex-col items-start">
+              <span>{u.name}</span>
+              <span className="text-xs font-normal text-muted-foreground">
+                {u.roles.length ? u.roles.map(roleLabel).join('、') : '無角色'}
+              </span>
+            </span>
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -41,7 +41,21 @@ docker compose up --build
 ```
 
 前端 http://localhost:3000、API http://localhost:3001、API 文件 http://localhost:3001/docs。
-需要測試資料時，在主機上執行 `pnpm db:seed`（`DATABASE_URL` 指向 compose 的資料庫）。
+compose 會依序執行 migration（`migrate`）與示範資料（`seed`，可重複執行），再啟動 API 與前端。
+打開 http://localhost:3000/login，在「試用：選一個示範帳號直接登入」點一個帳號即可（`DEV_AUTH` 試用模式，**正式環境務必關閉**）。
+
+| 示範帳號                 | 身分                       | 可以測什麼                                                           |
+| ------------------------ | -------------------------- | -------------------------------------------------------------------- |
+| hq@example.com           | 總部管理者                 | 組織（品牌／區域／分校）、廠商、指派任務、建立數據回報表單、書務統計 |
+| region.north@example.com | 區域主任（台北、板橋）     | 指派任務給所轄分校、看回報總覽與月報統計                             |
+| manager.tpe@example.com  | 台北總校主任               | 叫書、庫存與發書、我的任務、填數據回報、帳務與排課                   |
+| staff.ntp@example.com    | 板橋分校行政               | 分校日常作業                                                         |
+| leader.math@example.com  | 團隊負責人（北部國中數學） | 團隊書單、課表校稿、團隊任務、講師月報                               |
+| teacher.wang@example.com | 老師（台北、板橋）         | 我的課表、講師叫書、填講師月報、我的任務                             |
+| vendor@example.com       | 廠商（大地印刷）           | 廠商入口：確認訂單、填預計交期、出貨                                 |
+
+通知（右上角鈴鐺）會即時出現；Email 只在設定 `SMTP_URL`、`MAIL_FROM` 時寄出，否則只寫入 `email_outbox`。
+不用 docker 時，也可以在主機上 `pnpm db:deploy && pnpm db:seed`，再分別啟動 API（`DEV_AUTH=true`）與前端（`NEXT_PUBLIC_DEV_AUTH=true` 或 `pnpm --filter @erp/web dev`）。
 
 ## 雲端部署建議（自家使用、單一租戶）
 
