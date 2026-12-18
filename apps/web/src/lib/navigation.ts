@@ -2,6 +2,11 @@ import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
   BookCopy,
+  ClipboardList,
+  ListChecks,
+  LineChart,
+  NotebookPen,
+  Trophy,
   BarChart3,
   Library,
   Truck,
@@ -106,6 +111,41 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: ['BRANCH_MANAGER', 'STAFF', 'TEACHER'],
         ready: true,
       },
+    ],
+  },
+  {
+    label: '任務與數據',
+    items: [
+      { label: '我的任務', href: '/my-tasks', icon: ListChecks, ready: true },
+      {
+        label: '任務管理',
+        href: '/tasks',
+        icon: ClipboardList,
+        roles: ['REGION_MANAGER'],
+        ready: true,
+      },
+      {
+        label: '數據回報',
+        href: '/reports',
+        icon: NotebookPen,
+        roles: OFFICE,
+        ready: true,
+      },
+      {
+        label: '回報設定',
+        href: '/report-forms',
+        icon: LineChart,
+        roles: ['REGION_MANAGER'],
+        ready: true,
+      },
+      {
+        label: '團隊月報',
+        href: '/my-monthly-reports',
+        icon: NotebookPen,
+        roles: ['TEACHER'],
+        ready: true,
+      },
+      { label: '數據統整', href: '/monthly-stats', icon: Trophy, hqOnly: true, ready: true },
     ],
   },
   {

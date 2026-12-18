@@ -93,6 +93,12 @@ Branch ─ SchedulePlan（一學期一份課表版本）─ Class（Class.planId
 - `BookMovement`：分校書庫的進出。送達時自動產生 `RECEIVED`／`RESTOCKED`；分校輸入 `ISSUED`（負數為學生退回）。目前庫存 = 未結清紀錄的加總，發書不可使剩餘小於 0。
 - `BookSettlement`：「入庫並記錄」。把一本書目前未結清的紀錄結清（填入 `settlementId`），剩餘數量以 `CARRIED_FORWARD` 結轉為下一期期初。紀錄保留在系統，可匯出 Excel。
 
+### 任務與數據回報
+
+- `Task` + `TaskAssignment`：任務的負責對象是分校（班主任或行政任一人繳交）、團隊（負責人繳交）或個人（講師），三者擇一。可指派的範圍：總部 → 任何分校或團隊；區主任 → 自己被指派的分校；團隊負責人 → 自己團隊的講師（`GET /tasks/targets`）。建立時填多個截止時間會建立多筆任務（定期繳交，例如每年 10 月底、12 月中、2 月初）。排程 `task-reminders`：截止前兩週通知負責人，逾期未繳通知指派者（各一次）。
+- `ReportForm`：數據回報表（名稱、週期 `WEEKLY`／`MONTHLY`、起始日、項目、分校）。期別以起始日表示：週報從起始日每 7 天一期，月報為每月 1 日；去年同期為 52 週前／去年同月。分校每期回報一次（`ReportSubmission` + `ReportValue`，可修改），自動與上一期、去年同期比較。移除的項目改為停用，歷史數據保留。排程 `report-reminders` 在上一期結束後提醒未回報的分校；區主任也可手動提醒。
+- `TeacherMonthlyReport`：講師每月（`month` 為該月 1 日）為所屬團隊繳交在籍、試聽、留班人數。團隊負責人看各講師與團隊加總、去年同月、12 個月趨勢；總部「數據統整」依區域、學制看團隊與講師排名（依在籍人數），並標示落後去年同月。排程 `monthly-report-reminders` 在每月 1～7 日提醒還沒繳交上個月月報的講師。
+
 ## 重要設計
 
 ### 按期收費與插班
@@ -167,6 +173,8 @@ Branch ─ SchedulePlan（一學期一份課表版本）─ Class（Class.planId
 | `payments_reject_after_close` trigger | 已日結的分校營業日不可新增收款                                                                                            |
 | `book_movements_guard` trigger        | 書庫紀錄不可刪除；只能在結清時把 `settlementId` 從空值填入一次（`ERP_CONFLICT` → 409 `CONFLICT`）                         |
 | `book_settlements_immutable` trigger  | 入庫結清紀錄不可修改或刪除                                                                                                |
+| `task_assignments_one_target_chk`     | 任務對象只能是分校、團隊、個人其中之一；同一任務同一對象不可重複（partial unique index）                                  |
+| `teacher_monthly_reports_*_chk`       | 月報的月份必須是 1 日；人數不可為負                                                                                       |
 | 書務 CHECK                            | 書的年級 1–3、單價不可為負；叫書數量 > 0；書庫異動數量不可為 0，只有發書可以是負數                                        |
 
 應用層檢查（不在資料庫）：

@@ -74,6 +74,8 @@ const TEAM_NAV = [
   { href: '/team', label: '成員' },
   { href: '/team/plan-reviews', label: '課表校稿' },
   { href: '/team/books', label: '書單' },
+  { href: '/team/tasks', label: '任務' },
+  { href: '/team/monthly-reports', label: '月報' },
 ];
 
 function TeamNav() {
