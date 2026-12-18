@@ -7,6 +7,7 @@ import { HttpModule } from './common/http/http.module';
 import { NotificationsModule } from './common/notifications/notifications.module';
 import { CoreModule } from './core/core.module';
 import { HealthController } from './health/health.controller';
+import { OpsModule } from './ops/ops.module';
 import { PayrollModule } from './payroll/payroll.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SchedulingModule } from './scheduling/scheduling.module';
@@ -23,6 +24,7 @@ import { SchedulingModule } from './scheduling/scheduling.module';
     SchedulingModule,
     PayrollModule,
     BooksModule,
+    OpsModule,
   ],
   controllers: [HealthController],
 })

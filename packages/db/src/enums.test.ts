@@ -11,6 +11,7 @@ const pairs = [
   'BookOrderKind',
   'BookOrderStatus',
   'BookMovementKind',
+  'ReportPeriod',
   'EnrollmentStatus',
   'PaymentMethod',
   'InvoiceStatus',

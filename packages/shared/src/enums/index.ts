@@ -102,6 +102,12 @@ export const BookMovementKind = {
 } as const;
 export type BookMovementKind = (typeof BookMovementKind)[keyof typeof BookMovementKind];
 
+export const ReportPeriod = {
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+export type ReportPeriod = (typeof ReportPeriod)[keyof typeof ReportPeriod];
+
 /** 指定目前操作分校的 HTTP 標頭。所有分校層級的 API 都需要。 */
 export const BRANCH_HEADER = 'x-branch-id';
 /** 團隊層級 API 的團隊 ID 標頭（見 @TeamScoped）。 */

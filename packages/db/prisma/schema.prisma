@@ -66,6 +66,11 @@ enum BookMovementKind {
   CARRIED_FORWARD // 入庫結清後結轉的剩餘數量
 }
 
+enum ReportPeriod {
+  WEEKLY
+  MONTHLY
+}
+
 enum EmailStatus {
   PENDING
   SENT
@@ -239,6 +244,8 @@ model Team {
   members     TeamMember[]
   planReviews PlanTeamReview[]
   books       Book[]
+  tasks       TaskAssignment[]
+  monthly     TeacherMonthlyReport[]
 
   @@unique([regionId, schoolLevel, subject])
   @@index([leaderId])
@@ -312,6 +319,9 @@ model Branch {
   bookOrders        BookOrder[]
   bookMovements     BookMovement[]
   bookSettlements   BookSettlement[]
+  taskAssignments   TaskAssignment[]
+  reportForms       ReportFormBranch[]
+  reportSubmissions ReportSubmission[]
 
   @@index([brandId])
   @@index([areaId])
@@ -350,11 +360,16 @@ model User {
 
   /// 廠商帳號所屬的廠商（VENDOR 角色）
   vendorId        String?
-  vendor          Vendor?          @relation(fields: [vendorId], references: [id])
+  vendor          Vendor?            @relation(fields: [vendorId], references: [id])
   notifications   Notification[]
   bookOrders      BookOrder[]
   bookMovements   BookMovement[]
   bookSettlements BookSettlement[]
+  tasksCreated    Task[]
+  taskSubmissions TaskAssignment[]   @relation("TaskSubmitter")
+  taskAssignments TaskAssignment[]   @relation("TaskAssignee")
+  reportForms     ReportForm[]
+  reportSubmits   ReportSubmission[]
 
   @@index([vendorId])
   @@map("users")
@@ -727,6 +742,7 @@ model Teacher {
   payrollLines     PayrollLine[]
   planReviews      PlanTeacherReview[]
   bookOrders       BookOrder[]
+  monthlyReports   TeacherMonthlyReport[]
 
   @@map("teachers")
 }
@@ -1350,4 +1366,143 @@ model BookSettlement {
 
   @@index([branchId, bookId])
   @@map("book_settlements")
+}
+
+// ───────────── 任務與數據回報 ─────────────
+
+/// 任務：教務主任指派給分校或團隊、區主任指派給分校、團隊負責人指派給講師。
+model Task {
+  id          String    @id @default(uuid(7))
+  title       String
+  description String?
+  link        String? // 繳交用的雲端上傳連結
+  dueAt       DateTime  @db.Timestamptz(3)
+  createdById String
+  createdBy   User      @relation(fields: [createdById], references: [id])
+  cancelledAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  assignments TaskAssignment[]
+
+  @@index([createdById, dueAt])
+  @@map("tasks")
+}
+
+/// 任務的負責對象：分校（班主任、行政皆可繳交）、團隊（負責人繳交）或個人（講師）。三者只能填一個。
+model TaskAssignment {
+  id             String    @id @default(uuid(7))
+  taskId         String
+  task           Task      @relation(fields: [taskId], references: [id])
+  branchId       String?
+  branch         Branch?   @relation(fields: [branchId], references: [id])
+  teamId         String?
+  team           Team?     @relation(fields: [teamId], references: [id])
+  userId         String?
+  user           User?     @relation("TaskAssignee", fields: [userId], references: [id])
+  submittedAt    DateTime? @db.Timestamptz(3)
+  submittedById  String?
+  submittedBy    User?     @relation("TaskSubmitter", fields: [submittedById], references: [id])
+  submissionNote String?
+  submissionLink String?
+
+  @@unique([taskId, branchId, teamId, userId])
+  @@index([branchId])
+  @@index([teamId])
+  @@index([userId])
+  @@map("task_assignments")
+}
+
+/// 數據回報表：區主任（或總部）設定名稱、起始日、週期與回報項目，指定要回報的分校。
+model ReportForm {
+  id          String       @id @default(uuid(7))
+  name        String
+  period      ReportPeriod
+  startDate   DateTime     @db.Date
+  createdById String
+  createdBy   User         @relation(fields: [createdById], references: [id])
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+
+  items       ReportFormItem[]
+  branches    ReportFormBranch[]
+  submissions ReportSubmission[]
+
+  @@map("report_forms")
+}
+
+model ReportFormItem {
+  id        String     @id @default(uuid(7))
+  formId    String
+  form      ReportForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+  label     String
+  unit      String? // 例如「人」「%」
+  sortOrder Int        @default(0)
+  active    Boolean    @default(true)
+
+  values ReportValue[]
+
+  @@unique([formId, label])
+  @@map("report_form_items")
+}
+
+model ReportFormBranch {
+  formId   String
+  form     ReportForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+  branchId String
+  branch   Branch     @relation(fields: [branchId], references: [id])
+
+  @@id([formId, branchId])
+  @@map("report_form_branches")
+}
+
+/// 分校某一期的回報（期別以起始日表示：週報為起始日起每 7 天，月報為每月 1 日）。
+model ReportSubmission {
+  id            String     @id @default(uuid(7))
+  formId        String
+  form          ReportForm @relation(fields: [formId], references: [id])
+  branchId      String
+  branch        Branch     @relation(fields: [branchId], references: [id])
+  periodStart   DateTime   @db.Date
+  submittedById String
+  submittedBy   User       @relation(fields: [submittedById], references: [id])
+  submittedAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @db.Timestamptz(3)
+
+  values ReportValue[]
+
+  @@unique([formId, branchId, periodStart])
+  @@map("report_submissions")
+}
+
+model ReportValue {
+  submissionId String
+  submission   ReportSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         ReportFormItem   @relation(fields: [itemId], references: [id])
+  value        Int
+
+  @@id([submissionId, itemId])
+  @@map("report_values")
+}
+
+/// 團隊月報：講師每月繳交（在籍人數、試聽、留班）。month 為該月 1 日。
+model TeacherMonthlyReport {
+  id        String   @id @default(uuid(7))
+  teacherId String
+  teacher   Teacher  @relation(fields: [teacherId], references: [id])
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id])
+  month     DateTime @db.Date
+  students  Int // 在籍人數
+  trials    Int // 試聽人數
+  retained  Int // 留班人數
+  note      String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([teacherId, teamId, month])
+  @@index([teamId, month])
+  @@map("teacher_monthly_reports")
 }

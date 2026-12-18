@@ -2148,6 +2148,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tasks/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_targets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_list"];
+        put?: never;
+        post: operations["TasksController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TasksController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tasks/{assignmentId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TasksController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tasks/{assignmentId}/unsubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TasksController_unsubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_list"];
+        put?: never;
+        post: operations["ReportsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-forms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ReportsController_update"];
+        trace?: never;
+    };
+    "/report-forms/{id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-forms/{id}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReportsController_remind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_branchTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-submissions/{formId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_branchReport"];
+        put: operations["ReportsController_submit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/monthly-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_mine"];
+        put: operations["MonthlyReportsController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/monthly-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/monthly-reports/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_trend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monthly-report-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4145,6 +4417,320 @@ export interface components {
             restock: number;
             /** @description 發書本數（扣除退回） */
             issued: number;
+        };
+        NamedRefDto: {
+            id: string;
+            name: string;
+        };
+        TaskTeacherOptionDto: {
+            /** @description 講師的使用者 ID */
+            userId: string;
+            name: string;
+            teamName: string;
+        };
+        TaskTargetsDto: {
+            /** @description 可指派的分校 */
+            branches: components["schemas"]["NamedRefDto"][];
+            /** @description 可指派的團隊 */
+            teams: components["schemas"]["NamedRefDto"][];
+            /** @description 可指派的講師 */
+            teachers: components["schemas"]["TaskTeacherOptionDto"][];
+        };
+        TaskDto: {
+            id: string;
+            title: string;
+            description: string | null;
+            link: string | null;
+            /** Format: date-time */
+            dueAt: string;
+            createdByName: string;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            /** @description 負責對象數 */
+            total: number;
+            /** @description 已繳交數 */
+            submitted: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateTaskDto: {
+            /** @example 上傳 10 月月考考卷 */
+            title: string;
+            description?: string | null;
+            /** @description 繳交用的雲端上傳連結 */
+            link?: string | null;
+            /**
+             * @description 截止時間；填多個會建立多筆任務（定期繳交）
+             * @example [
+             *       "2027-10-31T23:59:00+08:00"
+             *     ]
+             */
+            dueAts: string[];
+            branchIds?: string[];
+            teamIds?: string[];
+            /** @description 講師的使用者 ID */
+            userIds?: string[];
+        };
+        TaskAssignmentDto: {
+            id: string;
+            /** @enum {string} */
+            targetKind: "BRANCH" | "TEAM" | "USER";
+            targetName: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            submittedByName: string | null;
+            submissionNote: string | null;
+            submissionLink: string | null;
+        };
+        TaskDetailDto: {
+            id: string;
+            title: string;
+            description: string | null;
+            link: string | null;
+            /** Format: date-time */
+            dueAt: string;
+            createdByName: string;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            /** @description 負責對象數 */
+            total: number;
+            /** @description 已繳交數 */
+            submitted: number;
+            /** Format: date-time */
+            createdAt: string;
+            assignments: components["schemas"]["TaskAssignmentDto"][];
+        };
+        MyTaskDto: {
+            assignmentId: string;
+            taskId: string;
+            title: string;
+            description: string | null;
+            link: string | null;
+            /** Format: date-time */
+            dueAt: string;
+            assignedByName: string;
+            /** @description 負責對象，例如分校名稱、團隊名稱或「我」 */
+            targetName: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            submittedByName: string | null;
+            submissionNote: string | null;
+            submissionLink: string | null;
+        };
+        SubmitTaskDto: {
+            note?: string | null;
+            /** @description 已上傳檔案的連結 */
+            link?: string | null;
+        };
+        /** @enum {string} */
+        ReportPeriod: "WEEKLY" | "MONTHLY";
+        ReportItemDto: {
+            id: string;
+            label: string;
+            unit: string | null;
+        };
+        ReportFormDto: {
+            id: string;
+            name: string;
+            period: components["schemas"]["ReportPeriod"];
+            startDate: string;
+            active: boolean;
+            createdByName: string;
+            items: components["schemas"]["ReportItemDto"][];
+            branches: components["schemas"]["NamedRefDto"][];
+            /** @description 目前這一期的起始日 */
+            currentPeriodStart: string;
+        };
+        ReportItemInputDto: {
+            /** @description 既有項目的 ID（修改名稱時帶入） */
+            id?: string;
+            /** @example 新生人數 */
+            label: string;
+            /** @example 人 */
+            unit?: string | null;
+        };
+        CreateReportFormDto: {
+            /** @example 每週招生回報 */
+            name: string;
+            period: components["schemas"]["ReportPeriod"];
+            /**
+             * @description 起始日；週報每 7 天一期
+             * @example 2027-01-04
+             */
+            startDate: string;
+            items: components["schemas"]["ReportItemInputDto"][];
+            branchIds: string[];
+        };
+        UpdateReportFormDto: {
+            name?: string;
+            active?: boolean;
+            /** @description 完整的項目清單；沒列出的既有項目會停用（歷史數據保留） */
+            items?: components["schemas"]["ReportItemInputDto"][];
+            branchIds?: string[];
+        };
+        ReportValueCompareDto: {
+            itemId: string;
+            value: number | null;
+            /** @description 上一期 */
+            previous: number | null;
+            /** @description 去年同期 */
+            lastYear: number | null;
+        };
+        ReportOverviewRowDto: {
+            branchId: string;
+            branchName: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            values: components["schemas"]["ReportValueCompareDto"][];
+        };
+        ReportOverviewDto: {
+            periodStart: string;
+            /** @description 這一期的最後一天 */
+            periodEnd: string;
+            previousPeriodStart: string;
+            lastYearPeriodStart: string;
+            form: components["schemas"]["ReportFormDto"];
+            rows: components["schemas"]["ReportOverviewRowDto"][];
+            /** @description 各分校加總 */
+            totals: components["schemas"]["ReportValueCompareDto"][];
+            /** @description 最近 12 期的起始日（新到舊） */
+            recentPeriods: string[];
+        };
+        RemindResultDto: {
+            /** @description 通知的分校數 */
+            branches: number;
+        };
+        BranchReportTaskDto: {
+            form: components["schemas"]["ReportFormDto"];
+            /** @description 本期是否已回報 */
+            submitted: boolean;
+            /** @description 最近 12 期中未回報的期別起始日 */
+            missingPeriods: string[];
+        };
+        BranchReportDto: {
+            periodStart: string;
+            /** @description 這一期的最後一天 */
+            periodEnd: string;
+            previousPeriodStart: string;
+            lastYearPeriodStart: string;
+            form: components["schemas"]["ReportFormDto"];
+            /** Format: date-time */
+            submittedAt: string | null;
+            values: components["schemas"]["ReportValueCompareDto"][];
+            recentPeriods: string[];
+        };
+        ReportValueInputDto: {
+            itemId: string;
+            value: number;
+        };
+        SubmitReportDto: {
+            periodStart: string;
+            values: components["schemas"]["ReportValueInputDto"][];
+        };
+        MonthlyReportDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            id: string;
+            /** @example 2027-03 */
+            month: string;
+            note: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MyMonthlyReportDto: {
+            teamId: string;
+            teamName: string;
+            /** @example 2027-03 */
+            month: string;
+            report: components["schemas"]["MonthlyReportDto"] | null;
+        };
+        SaveMonthlyReportDto: {
+            teamId: string;
+            /** @example 2027-03 */
+            month: string;
+            students: number;
+            trials: number;
+            retained: number;
+            note?: string | null;
+        };
+        MonthlyFiguresDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+        };
+        TeamMonthlyRowDto: {
+            teacherId: string;
+            teacherName: string;
+            report: components["schemas"]["MonthlyReportDto"] | null;
+            /** @description 去年同月 */
+            lastYear: components["schemas"]["MonthlyFiguresDto"] | null;
+        };
+        TeamMonthlyDto: {
+            month: string;
+            rows: components["schemas"]["TeamMonthlyRowDto"][];
+            totals: components["schemas"]["MonthlyFiguresDto"];
+            lastYearTotals: components["schemas"]["MonthlyFiguresDto"] | null;
+        };
+        MonthlyTrendPointDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            month: string;
+            /** @description 繳交人數 */
+            reporters: number;
+        };
+        TeamStatsRowDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            teamId: string;
+            teamName: string;
+            regionName: string;
+            /** @enum {string} */
+            schoolLevel: "JUNIOR" | "SENIOR";
+            subject: string;
+            /** @description 團隊講師數 */
+            teachers: number;
+            /** @description 已繳交月報的講師數 */
+            reporters: number;
+            lastYear: components["schemas"]["MonthlyFiguresDto"] | null;
+            /** @description 在籍人數落後去年同月 */
+            behind: boolean;
+        };
+        TeacherRankRowDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            /** @description 依在籍人數排名 */
+            rank: number;
+            teacherId: string;
+            teacherName: string;
+            teamName: string;
+            /** @description 留班率（萬分比） */
+            retentionBasisPoints: number | null;
+            lastYearStudents: number | null;
+            behind: boolean;
+        };
+        MonthlyStatsDto: {
+            month: string;
+            teams: components["schemas"]["TeamStatsRowDto"][];
+            teachers: components["schemas"]["TeacherRankRowDto"][];
         };
     };
     responses: never;
@@ -10327,6 +10913,678 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTargetsDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_list: {
+        parameters: {
+            query?: {
+                all?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskDto"];
+            };
+        };
+        responses: {
+            /** @description 每個截止時間一筆任務 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_unsubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFormDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportFormDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFormDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReportFormDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFormDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_overview: {
+        parameters: {
+            query?: {
+                /** @description 期別起始日；省略為目前這一期 */
+                periodStart?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOverviewDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_remind: {
+        parameters: {
+            query?: {
+                /** @description 期別起始日；省略為目前這一期 */
+                periodStart?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemindResultDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_branchTasks: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchReportTaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_branchReport: {
+        parameters: {
+            query?: {
+                /** @description 期別起始日；省略為目前這一期 */
+                periodStart?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                formId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchReportDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_submit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                formId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchReportDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_mine: {
+        parameters: {
+            query?: {
+                /** @description 省略為上個月 */
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMonthlyReportDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMonthlyReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMonthlyReportDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_team: {
+        parameters: {
+            query?: {
+                /** @description 省略為上個月 */
+                month?: string;
+            };
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMonthlyDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_trend: {
+        parameters: {
+            query?: {
+                /** @description 最後一個月；省略為上個月 */
+                to?: string;
+            };
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 最近 12 個月 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyTrendPointDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_stats: {
+        parameters: {
+            query?: {
+                /** @description 省略為上個月 */
+                month?: string;
+                regionId?: string;
+                schoolLevel?: "JUNIOR" | "SENIOR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyStatsDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
         };
