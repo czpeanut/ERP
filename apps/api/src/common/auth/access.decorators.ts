@@ -5,7 +5,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import { ApiDefaultResponse, ApiHeader, ApiSecurity } from '@nestjs/swagger';
-import { BRANCH_HEADER, TEAM_HEADER, type Role } from '@erp/shared';
+import { BRANCH_HEADER, TEAM_HEADER, VENDOR_HEADER, type Role } from '@erp/shared';
 import { ErrorResponseDto } from '../http/error-response.dto';
 import type { AuthUser } from './auth-user';
 
@@ -27,7 +27,8 @@ export type AccessRule =
   | { kind: 'authenticated' }
   | { kind: 'hq' }
   | { kind: 'branch'; roles: Role[] }
-  | { kind: 'team' };
+  | { kind: 'team' }
+  | { kind: 'vendor' };
 
 /** 不需登入，例如健康檢查。 */
 export const Public = () =>
@@ -74,10 +75,23 @@ export const TeamScoped = () =>
     ApiHeader({ name: TEAM_HEADER, required: true, description: '目前操作的團隊 ID' }),
   );
 
+/**
+ * 廠商入口的 API。廠商帳號（User.vendorId）只能看到自己的廠商；
+ * 總部管理者可帶 x-vendor-id 標頭檢視任一廠商。Handler 以 @CurrentVendor() 取得廠商 ID。
+ */
+export const VendorScoped = () =>
+  applyDecorators(
+    SetMetadata(ACCESS_KEY, { kind: 'vendor' } satisfies AccessRule),
+    ApiSecurity('session'),
+    ApiErrors(),
+    ApiHeader({ name: VENDOR_HEADER, required: false, description: '總部檢視時指定廠商 ID' }),
+  );
+
 export interface ErpRequest {
   user?: AuthUser;
   branchId?: string;
   teamId?: string;
+  vendorId?: string;
   headers: Record<string, string | string[] | undefined>;
 }
 
@@ -97,4 +111,10 @@ export const CurrentBranch = createParamDecorator((_: unknown, ctx: ExecutionCon
   const branchId = ctx.switchToHttp().getRequest<ErpRequest>().branchId;
   if (!branchId) throw new Error('CurrentBranch 只能用在 @BranchScoped() 的 API');
   return branchId;
+});
+
+export const CurrentVendor = createParamDecorator((_: unknown, ctx: ExecutionContext): string => {
+  const vendorId = ctx.switchToHttp().getRequest<ErpRequest>().vendorId;
+  if (!vendorId) throw new Error('CurrentVendor 只能用在 @VendorScoped() 的 API');
+  return vendorId;
 });

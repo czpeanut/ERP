@@ -80,7 +80,31 @@ export const AttendanceStatus = {
 } as const;
 export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus];
 
+export const BookOrderKind = {
+  INITIAL: 'INITIAL',
+  RESTOCK: 'RESTOCK',
+} as const;
+export type BookOrderKind = (typeof BookOrderKind)[keyof typeof BookOrderKind];
+
+export const BookOrderStatus = {
+  ORDERED: 'ORDERED',
+  IN_PRODUCTION: 'IN_PRODUCTION',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+} as const;
+export type BookOrderStatus = (typeof BookOrderStatus)[keyof typeof BookOrderStatus];
+
+export const BookMovementKind = {
+  RECEIVED: 'RECEIVED',
+  RESTOCKED: 'RESTOCKED',
+  ISSUED: 'ISSUED',
+  CARRIED_FORWARD: 'CARRIED_FORWARD',
+} as const;
+export type BookMovementKind = (typeof BookMovementKind)[keyof typeof BookMovementKind];
+
 /** 指定目前操作分校的 HTTP 標頭。所有分校層級的 API 都需要。 */
 export const BRANCH_HEADER = 'x-branch-id';
 /** 團隊層級 API 的團隊 ID 標頭（見 @TeamScoped）。 */
 export const TEAM_HEADER = 'x-team-id';
+/** 廠商入口 API 的廠商 ID 標頭（見 @VendorScoped）。 */
+export const VENDOR_HEADER = 'x-vendor-id';

@@ -47,6 +47,31 @@ enum SchedulePlanStatus {
   FINALIZED
 }
 
+enum BookOrderKind {
+  INITIAL // 叫書
+  RESTOCK // 補書
+}
+
+enum BookOrderStatus {
+  ORDERED // 已叫書，等待廠商確認
+  IN_PRODUCTION // 廠商已確認，製作中
+  DELIVERED // 已送達
+  CANCELLED
+}
+
+enum BookMovementKind {
+  RECEIVED // 進書（叫書送達）
+  RESTOCKED // 補書（補書送達）
+  ISSUED // 發書（負數表示退回）
+  CARRIED_FORWARD // 入庫結清後結轉的剩餘數量
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
 enum DayPart {
   MORNING // 早
   AFTERNOON // 午
@@ -213,6 +238,7 @@ model Team {
 
   members     TeamMember[]
   planReviews PlanTeamReview[]
+  books       Book[]
 
   @@unique([regionId, schoolLevel, subject])
   @@index([leaderId])
@@ -283,6 +309,9 @@ model Branch {
   teacherAvailables TeacherAvailability[]
   schedulePlans     SchedulePlan[]
   closedSlots       BranchClosedSlot[]
+  bookOrders        BookOrder[]
+  bookMovements     BookMovement[]
+  bookSettlements   BookSettlement[]
 
   @@index([brandId])
   @@index([areaId])
@@ -319,6 +348,15 @@ model User {
   planComments        PlanComment[]
   completedTeamReview PlanTeamReview[]
 
+  /// 廠商帳號所屬的廠商（VENDOR 角色）
+  vendorId        String?
+  vendor          Vendor?          @relation(fields: [vendorId], references: [id])
+  notifications   Notification[]
+  bookOrders      BookOrder[]
+  bookMovements   BookMovement[]
+  bookSettlements BookSettlement[]
+
+  @@index([vendorId])
   @@map("users")
 }
 
@@ -688,6 +726,7 @@ model Teacher {
   substitutionsOut Substitution[]                 @relation("OriginalTeacher")
   payrollLines     PayrollLine[]
   planReviews      PlanTeacherReview[]
+  bookOrders       BookOrder[]
 
   @@map("teachers")
 }
@@ -1142,4 +1181,173 @@ model LegacyIdMap {
   @@id([source, entity, legacyId])
   @@index([entity, newId])
   @@map("legacy_id_maps")
+}
+
+// ───────────── 通知 ─────────────
+
+/// 站內通知。dedupeKey 用來避免排程提醒重複發送。
+model Notification {
+  id        String    @id @default(uuid(7))
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  kind      String // 例如 book_order.created、task.due_soon
+  title     String
+  body      String
+  link      String? // 前端路徑，例如 /book-orders/xxx
+  dedupeKey String?   @unique
+  readAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+/// 待寄出的 Email；由排程寄出（未設定 SMTP 時只記錄在日誌）。
+model EmailOutbox {
+  id        String      @id @default(uuid(7))
+  to        String
+  subject   String
+  body      String
+  status    EmailStatus @default(PENDING)
+  attempts  Int         @default(0)
+  lastError String?
+  sentAt    DateTime?   @db.Timestamptz(3)
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("email_outbox")
+}
+
+// ───────────── 書務與廠商 ─────────────
+
+model Vendor {
+  id          String   @id @default(uuid(7))
+  name        String   @unique
+  contactName String?
+  phone       String?
+  email       String? // 叫書時寄信的信箱
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  users  User[]
+  books  Book[]
+  orders BookOrder[]
+
+  @@map("vendors")
+}
+
+/// 書目：團隊負責人每學期設定各年級的書。
+model Book {
+  id         String   @id @default(uuid(7))
+  teamId     String
+  team       Team     @relation(fields: [teamId], references: [id])
+  term       String // 學期代碼，例如 "2027F"
+  grade      Int // 1–3
+  title      String
+  vendorId   String
+  vendor     Vendor   @relation(fields: [vendorId], references: [id])
+  unitPrice  Int? // 單價（元）
+  coverUrl   String? // 封面圖片網址
+  handoutUrl String? // 講義檔案網址
+  note       String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  orderLines  BookOrderLine[]
+  movements   BookMovement[]
+  settlements BookSettlement[]
+
+  @@unique([teamId, term, grade, title])
+  @@index([term])
+  @@map("books")
+}
+
+/// 叫書單：一張單只寄給一家廠商。
+model BookOrder {
+  id            String          @id @default(uuid(7))
+  branchId      String
+  branch        Branch          @relation(fields: [branchId], references: [id])
+  vendorId      String
+  vendor        Vendor          @relation(fields: [vendorId], references: [id])
+  kind          BookOrderKind   @default(INITIAL)
+  status        BookOrderStatus @default(ORDERED)
+  requestedById String
+  requestedBy   User            @relation(fields: [requestedById], references: [id])
+  teacherId     String? // 講師叫書時記錄講師
+  teacher       Teacher?        @relation(fields: [teacherId], references: [id])
+  note          String?
+  expectedDate  DateTime?       @db.Date // 廠商填的預計送出日
+  confirmedAt   DateTime?       @db.Timestamptz(3)
+  deliveredOn   DateTime?       @db.Date
+  deliveredAt   DateTime?       @db.Timestamptz(3)
+  cancelledAt   DateTime?       @db.Timestamptz(3)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+
+  lines     BookOrderLine[]
+  movements BookMovement[]
+
+  @@index([branchId, createdAt])
+  @@index([vendorId, status])
+  @@map("book_orders")
+}
+
+model BookOrderLine {
+  id       String    @id @default(uuid(7))
+  orderId  String
+  order    BookOrder @relation(fields: [orderId], references: [id])
+  bookId   String
+  book     Book      @relation(fields: [bookId], references: [id])
+  quantity Int
+
+  @@unique([orderId, bookId])
+  @@map("book_order_lines")
+}
+
+/// 分校書庫的每一筆進出。進書、補書只由叫書單送達時產生；發書由分校輸入。
+model BookMovement {
+  id           String           @id @default(uuid(7))
+  branchId     String
+  branch       Branch           @relation(fields: [branchId], references: [id])
+  bookId       String
+  book         Book             @relation(fields: [bookId], references: [id])
+  kind         BookMovementKind
+  quantity     Int // 進書、補書、結轉為正；發書為正數表示發出、負數表示退回
+  occurredOn   DateTime         @db.Date
+  orderId      String?
+  order        BookOrder?       @relation(fields: [orderId], references: [id])
+  note         String?
+  createdById  String?
+  createdBy    User?            @relation(fields: [createdById], references: [id])
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+  /// 入庫結清後指向結清紀錄；未結清的紀錄才計入目前庫存
+  settlementId String?
+  settlement   BookSettlement?  @relation(fields: [settlementId], references: [id])
+
+  @@index([branchId, bookId, settlementId])
+  @@map("book_movements")
+}
+
+/// 入庫並記錄：把一個書目在分校的紀錄結清（剩餘數量結轉到下一期）。
+model BookSettlement {
+  id          String   @id @default(uuid(7))
+  branchId    String
+  branch      Branch   @relation(fields: [branchId], references: [id])
+  bookId      String
+  book        Book     @relation(fields: [bookId], references: [id])
+  settledById String
+  settledBy   User     @relation(fields: [settledById], references: [id])
+  settledAt   DateTime @default(now()) @db.Timestamptz(3)
+  carried     Int // 期初（上一期結轉）
+  received    Int
+  restocked   Int
+  issued      Int
+  remaining   Int
+
+  movements BookMovement[]
+
+  @@index([branchId, bookId])
+  @@map("book_settlements")
 }

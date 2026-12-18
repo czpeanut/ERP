@@ -57,6 +57,8 @@ export default tseslint.config(
                 '../../payroll/*/**',
                 '../core/*/**',
                 '../../core/*/**',
+                '../books/*/**',
+                '../../books/*/**',
               ],
               message:
                 '跨模組請 import 該模組根目錄匯出的 service（例如 ../billing/billing.service），不要 import 內部檔案',
