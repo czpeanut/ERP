@@ -32,6 +32,234 @@
         ]
       }
     },
+    "/dev/demo-users": {
+      "get": {
+        "operationId": "DevLoginController_demoUsers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DemoUserDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "dev"
+        ]
+      }
+    },
+    "/me/notifications": {
+      "get": {
+        "operationId": "NotificationsController_inbox",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationInboxDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/me/notifications/{id}/read": {
+      "post": {
+        "operationId": "NotificationsController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/me/notifications/read-all": {
+      "post": {
+        "operationId": "NotificationsController_readAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/admin/jobs": {
+      "get": {
+        "operationId": "NotificationsController_jobNames",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/admin/jobs/{name}/run": {
+      "post": {
+        "operationId": "NotificationsController_runJob",
+        "parameters": [
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRunDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/auth/login": {
       "post": {
         "operationId": "AuthController_login",
@@ -8832,6 +9060,2774 @@
           "schedule-plans"
         ]
       }
+    },
+    "/vendors": {
+      "get": {
+        "operationId": "VendorsController_list",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VendorDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      },
+      "post": {
+        "operationId": "VendorsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVendorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendors/{id}": {
+      "patch": {
+        "operationId": "VendorsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVendorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendors/{id}/accounts": {
+      "get": {
+        "operationId": "VendorsController_accounts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VendorAccountDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendors/{id}/accounts/{userId}": {
+      "put": {
+        "operationId": "VendorsController_link",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VendorAccountDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      },
+      "delete": {
+        "operationId": "VendorsController_unlink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VendorAccountDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/team/books": {
+      "get": {
+        "operationId": "TeamBooksController_list",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "grade",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      },
+      "post": {
+        "operationId": "TeamBooksController_create",
+        "parameters": [
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/team/books/{id}": {
+      "patch": {
+        "operationId": "TeamBooksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/team/books/copy": {
+      "post": {
+        "operationId": "TeamBooksController_copy",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2027S",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/team/books/stats": {
+      "get": {
+        "operationId": "TeamBooksController_teamStats",
+        "parameters": [
+          {
+            "name": "term",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TeamBookStatsRowDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/books": {
+      "get": {
+        "operationId": "BranchBooksController_catalog",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "grade",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-orders": {
+      "post": {
+        "operationId": "BranchBooksController_createOrder",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "依廠商拆成多張叫書單",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookOrderDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      },
+      "get": {
+        "operationId": "BranchBooksController_listOrders",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/BookOrderStatus"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookOrderDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-orders/{id}": {
+      "get": {
+        "operationId": "BranchBooksController_getOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOrderDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-orders/{id}/cancel": {
+      "post": {
+        "operationId": "BranchBooksController_cancelOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOrderDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-inventory": {
+      "get": {
+        "operationId": "BranchBooksController_stock",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookStockDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-inventory/export.xlsx": {
+      "get": {
+        "operationId": "BranchBooksController_stockXlsx",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "書庫 Excel"
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-inventory/settlements": {
+      "get": {
+        "operationId": "BranchBooksController_settlements",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookSettlementDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-inventory/settlements/export.xlsx": {
+      "get": {
+        "operationId": "BranchBooksController_settlementsXlsx",
+        "parameters": [
+          {
+            "name": "term",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "入庫結清紀錄 Excel"
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-inventory/{bookId}/movements": {
+      "get": {
+        "operationId": "BranchBooksController_movements",
+        "parameters": [
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookMovementDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-inventory/{bookId}/issue": {
+      "post": {
+        "operationId": "BranchBooksController_issue",
+        "parameters": [
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueBooksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookStockDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-inventory/{bookId}/settle": {
+      "post": {
+        "operationId": "BranchBooksController_settle",
+        "parameters": [
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookSettlementDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendor/me": {
+      "get": {
+        "operationId": "VendorPortalController_me",
+        "parameters": [
+          {
+            "name": "x-vendor-id",
+            "in": "header",
+            "description": "總部檢視時指定廠商 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendor/orders": {
+      "get": {
+        "operationId": "VendorPortalController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/BookOrderStatus"
+            }
+          },
+          {
+            "name": "x-vendor-id",
+            "in": "header",
+            "description": "總部檢視時指定廠商 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookOrderDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendor/orders/export.xlsx": {
+      "get": {
+        "operationId": "VendorPortalController_exportXlsx",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/BookOrderStatus"
+            }
+          },
+          {
+            "name": "x-vendor-id",
+            "in": "header",
+            "description": "總部檢視時指定廠商 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "叫書單 Excel（每本書一列）"
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendor/orders/{id}": {
+      "get": {
+        "operationId": "VendorPortalController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-vendor-id",
+            "in": "header",
+            "description": "總部檢視時指定廠商 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOrderDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendor/orders/{id}/confirm": {
+      "post": {
+        "operationId": "VendorPortalController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-vendor-id",
+            "in": "header",
+            "description": "總部檢視時指定廠商 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmBookOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOrderDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/vendor/orders/{id}/deliver": {
+      "post": {
+        "operationId": "VendorPortalController_deliver",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-vendor-id",
+            "in": "header",
+            "description": "總部檢視時指定廠商 ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliverBookOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookOrderDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-stats": {
+      "get": {
+        "operationId": "BookStatsController_byBranch",
+        "parameters": [
+          {
+            "name": "term",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookStatsRowDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/book-stats/export.xlsx": {
+      "get": {
+        "operationId": "BookStatsController_xlsx",
+        "parameters": [
+          {
+            "name": "term",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2027F",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "各分校書務統計 Excel"
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/tasks/targets": {
+      "get": {
+        "operationId": "TasksController_targets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskTargetsDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/tasks": {
+      "get": {
+        "operationId": "TasksController_list",
+        "parameters": [
+          {
+            "name": "all",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      },
+      "post": {
+        "operationId": "TasksController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "每個截止時間一筆任務",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/tasks/{id}": {
+      "get": {
+        "operationId": "TasksController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/tasks/{id}/cancel": {
+      "post": {
+        "operationId": "TasksController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDetailDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/me/tasks": {
+      "get": {
+        "operationId": "TasksController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyTaskDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/me/tasks/{assignmentId}/submit": {
+      "post": {
+        "operationId": "TasksController_submit",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyTaskDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/me/tasks/{assignmentId}/unsubmit": {
+      "post": {
+        "operationId": "TasksController_unsubmit",
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyTaskDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "tasks"
+        ]
+      }
+    },
+    "/report-forms": {
+      "get": {
+        "operationId": "ReportsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportFormDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      },
+      "post": {
+        "operationId": "ReportsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReportFormDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportFormDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/report-forms/{id}": {
+      "patch": {
+        "operationId": "ReportsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReportFormDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportFormDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/report-forms/{id}/overview": {
+      "get": {
+        "operationId": "ReportsController_overview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodStart",
+            "required": false,
+            "in": "query",
+            "description": "期別起始日；省略為目前這一期",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOverviewDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/report-forms/{id}/remind": {
+      "post": {
+        "operationId": "ReportsController_remind",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodStart",
+            "required": false,
+            "in": "query",
+            "description": "期別起始日；省略為目前這一期",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemindResultDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/report-submissions": {
+      "get": {
+        "operationId": "ReportsController_branchTasks",
+        "parameters": [
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BranchReportTaskDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/report-submissions/{formId}": {
+      "get": {
+        "operationId": "ReportsController_branchReport",
+        "parameters": [
+          {
+            "name": "formId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodStart",
+            "required": false,
+            "in": "query",
+            "description": "期別起始日；省略為目前這一期",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchReportDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      },
+      "put": {
+        "operationId": "ReportsController_submit",
+        "parameters": [
+          {
+            "name": "formId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-branch-id",
+            "in": "header",
+            "description": "目前操作的分校 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchReportDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/me/monthly-reports": {
+      "get": {
+        "operationId": "MonthlyReportsController_mine",
+        "parameters": [
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "省略為上個月",
+            "schema": {
+              "example": "2027-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyMonthlyReportDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "monthly-reports"
+        ]
+      },
+      "put": {
+        "operationId": "MonthlyReportsController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMonthlyReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyMonthlyReportDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "monthly-reports"
+        ]
+      }
+    },
+    "/team/monthly-reports": {
+      "get": {
+        "operationId": "MonthlyReportsController_team",
+        "parameters": [
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "省略為上個月",
+            "schema": {
+              "example": "2027-03",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMonthlyDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "monthly-reports"
+        ]
+      }
+    },
+    "/team/monthly-reports/trend": {
+      "get": {
+        "operationId": "MonthlyReportsController_trend",
+        "parameters": [
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "最後一個月；省略為上個月",
+            "schema": {
+              "example": "2027-03",
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-team-id",
+            "in": "header",
+            "description": "目前操作的團隊 ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "最近 12 個月",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MonthlyTrendPointDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "monthly-reports"
+        ]
+      }
+    },
+    "/monthly-report-stats": {
+      "get": {
+        "operationId": "MonthlyReportsController_stats",
+        "parameters": [
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "省略為上個月",
+            "schema": {
+              "example": "2027-03",
+              "type": "string"
+            }
+          },
+          {
+            "name": "regionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "schoolLevel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "JUNIOR",
+                "SENIOR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyStatsDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "錯誤（格式見 docs/api-conventions.md）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "monthly-reports"
+        ]
+      }
     }
   },
   "info": {
@@ -8916,6 +11912,112 @@
           "statusCode",
           "code",
           "message"
+        ]
+      },
+      "DemoUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "roles": {
+            "description": "角色（含分校代碼），例如 BRANCH_MANAGER@TPE-01",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "roles"
+        ]
+      },
+      "NotificationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "通知類型，例如 book_order.created"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "description": "前端路徑"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "link",
+          "readAt",
+          "createdAt"
+        ]
+      },
+      "NotificationInboxDto": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "number",
+            "description": "未讀數量"
+          },
+          "items": {
+            "description": "最近 30 則",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationDto"
+            }
+          }
+        },
+        "required": [
+          "unread",
+          "items"
+        ]
+      },
+      "JobRunDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "processed": {
+            "type": "number",
+            "description": "這次處理的筆數"
+          }
+        },
+        "required": [
+          "name",
+          "processed"
         ]
       },
       "LoginDto": {
@@ -13654,6 +16756,1855 @@
         },
         "required": [
           "reply"
+        ]
+      },
+      "VendorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "大地印刷"
+          },
+          "contactName": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "叫書時寄信的信箱"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "contactName",
+          "phone",
+          "email",
+          "active"
+        ]
+      },
+      "CreateVendorDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateVendorDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VendorAccountDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "email"
+        ]
+      },
+      "BookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "teamId": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string",
+            "example": "北部國中數學"
+          },
+          "term": {
+            "type": "string",
+            "example": "2027F"
+          },
+          "grade": {
+            "type": "number",
+            "example": 2,
+            "description": "年級 1–3"
+          },
+          "title": {
+            "type": "string",
+            "example": "國二數學講義（上）"
+          },
+          "vendorId": {
+            "type": "string"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "單價（元）"
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "handoutUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "teamId",
+          "teamName",
+          "term",
+          "grade",
+          "title",
+          "vendorId",
+          "vendorName",
+          "unitPrice",
+          "coverUrl",
+          "handoutUrl",
+          "note",
+          "active"
+        ]
+      },
+      "CreateBookDto": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "example": "2027F"
+          },
+          "grade": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "title": {
+            "type": "string"
+          },
+          "vendorId": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number",
+            "nullable": true
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "handoutUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "term",
+          "grade",
+          "title",
+          "vendorId"
+        ]
+      },
+      "UpdateBookDto": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "vendorId": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number",
+            "nullable": true
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "handoutUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TeamBookStatsRowDto": {
+        "type": "object",
+        "properties": {
+          "teacherId": {
+            "type": "string",
+            "nullable": true
+          },
+          "teacherName": {
+            "type": "string",
+            "description": "講師姓名；分校人員叫書顯示「分校」"
+          },
+          "bookId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "number"
+          },
+          "initial": {
+            "type": "number",
+            "description": "叫書本數（不含已取消）"
+          },
+          "restock": {
+            "type": "number",
+            "description": "補書本數（不含已取消）"
+          }
+        },
+        "required": [
+          "teacherId",
+          "teacherName",
+          "bookId",
+          "title",
+          "grade",
+          "initial",
+          "restock"
+        ]
+      },
+      "BookOrderKind": {
+        "type": "string",
+        "enum": [
+          "INITIAL",
+          "RESTOCK"
+        ]
+      },
+      "CreateBookOrderLineDto": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "bookId",
+          "quantity"
+        ]
+      },
+      "CreateBookOrderDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookOrderKind"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateBookOrderLineDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "lines"
+        ]
+      },
+      "BookOrderStatus": {
+        "type": "string",
+        "enum": [
+          "ORDERED",
+          "IN_PRODUCTION",
+          "DELIVERED",
+          "CANCELLED"
+        ]
+      },
+      "BookOrderLineDto": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "number"
+          },
+          "term": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "bookId",
+          "title",
+          "grade",
+          "term",
+          "quantity"
+        ]
+      },
+      "BookOrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "台北總校"
+          },
+          "vendorId": {
+            "type": "string"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookOrderKind"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookOrderStatus"
+              }
+            ]
+          },
+          "requestedById": {
+            "type": "string"
+          },
+          "requestedByName": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "expectedDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "廠商填的預計送出日"
+          },
+          "deliveredOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookOrderLineDto"
+            }
+          },
+          "totalQuantity": {
+            "type": "number",
+            "description": "總本數"
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "branchName",
+          "vendorId",
+          "vendorName",
+          "kind",
+          "status",
+          "requestedById",
+          "requestedByName",
+          "teacherName",
+          "note",
+          "expectedDate",
+          "deliveredOn",
+          "createdAt",
+          "lines",
+          "totalQuantity"
+        ]
+      },
+      "BookStockDto": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "number"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "vendorName": {
+            "type": "string"
+          },
+          "carried": {
+            "type": "number",
+            "description": "上一期結轉"
+          },
+          "received": {
+            "type": "number",
+            "description": "進書"
+          },
+          "restocked": {
+            "type": "number",
+            "description": "補書"
+          },
+          "issued": {
+            "type": "number",
+            "description": "發書（扣除退回）"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "剩餘"
+          },
+          "onOrder": {
+            "type": "number",
+            "description": "在途（已叫書未送達）"
+          },
+          "lastSettledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "bookId",
+          "title",
+          "term",
+          "grade",
+          "teamName",
+          "vendorName",
+          "carried",
+          "received",
+          "restocked",
+          "issued",
+          "remaining",
+          "onOrder",
+          "lastSettledAt"
+        ]
+      },
+      "BookSettlementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bookId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "settledByName": {
+            "type": "string"
+          },
+          "settledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "carried": {
+            "type": "number"
+          },
+          "received": {
+            "type": "number"
+          },
+          "restocked": {
+            "type": "number"
+          },
+          "issued": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "bookId",
+          "title",
+          "settledByName",
+          "settledAt",
+          "carried",
+          "received",
+          "restocked",
+          "issued",
+          "remaining"
+        ]
+      },
+      "BookMovementKind": {
+        "type": "string",
+        "enum": [
+          "RECEIVED",
+          "RESTOCKED",
+          "ISSUED",
+          "CARRIED_FORWARD"
+        ]
+      },
+      "BookMovementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookMovementKind"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "occurredOn": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "quantity",
+          "occurredOn",
+          "orderId",
+          "note",
+          "createdByName",
+          "settlementId",
+          "createdAt"
+        ]
+      },
+      "IssueBooksDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "description": "發出本數；負數表示學生退回"
+          },
+          "occurredOn": {
+            "type": "string",
+            "example": "2027-09-01"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "quantity",
+          "occurredOn"
+        ]
+      },
+      "ConfirmBookOrderDto": {
+        "type": "object",
+        "properties": {
+          "expectedDate": {
+            "type": "string",
+            "example": "2027-08-20",
+            "description": "預計送出日"
+          }
+        },
+        "required": [
+          "expectedDate"
+        ]
+      },
+      "DeliverBookOrderDto": {
+        "type": "object",
+        "properties": {
+          "deliveredOn": {
+            "type": "string",
+            "example": "2027-08-22",
+            "description": "送達日"
+          }
+        },
+        "required": [
+          "deliveredOn"
+        ]
+      },
+      "BookStatsRowDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "bookId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "number"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "initial": {
+            "type": "number",
+            "description": "已送達的叫書本數"
+          },
+          "restock": {
+            "type": "number",
+            "description": "已送達的補書本數"
+          },
+          "issued": {
+            "type": "number",
+            "description": "發書本數（扣除退回）"
+          }
+        },
+        "required": [
+          "branchId",
+          "branchName",
+          "bookId",
+          "title",
+          "grade",
+          "teamName",
+          "initial",
+          "restock",
+          "issued"
+        ]
+      },
+      "NamedRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TaskTeacherOptionDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "講師的使用者 ID"
+          },
+          "name": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "teamName"
+        ]
+      },
+      "TaskTargetsDto": {
+        "type": "object",
+        "properties": {
+          "branches": {
+            "description": "可指派的分校",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefDto"
+            }
+          },
+          "teams": {
+            "description": "可指派的團隊",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefDto"
+            }
+          },
+          "teachers": {
+            "description": "可指派的講師",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskTeacherOptionDto"
+            }
+          }
+        },
+        "required": [
+          "branches",
+          "teams",
+          "teachers"
+        ]
+      },
+      "TaskDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "total": {
+            "type": "number",
+            "description": "負責對象數"
+          },
+          "submitted": {
+            "type": "number",
+            "description": "已繳交數"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "link",
+          "dueAt",
+          "createdByName",
+          "cancelledAt",
+          "total",
+          "submitted",
+          "createdAt"
+        ]
+      },
+      "CreateTaskDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "上傳 10 月月考考卷"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "description": "繳交用的雲端上傳連結"
+          },
+          "dueAts": {
+            "example": [
+              "2027-10-31T23:59:00+08:00"
+            ],
+            "description": "截止時間；填多個會建立多筆任務（定期繳交）",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "branchIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "teamIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "userIds": {
+            "description": "講師的使用者 ID",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "dueAts"
+        ]
+      },
+      "TaskAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "targetKind": {
+            "type": "string",
+            "enum": [
+              "BRANCH",
+              "TEAM",
+              "USER"
+            ]
+          },
+          "targetName": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "submittedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "submissionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "submissionLink": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "targetKind",
+          "targetName",
+          "submittedAt",
+          "submittedByName",
+          "submissionNote",
+          "submissionLink"
+        ]
+      },
+      "TaskDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "total": {
+            "type": "number",
+            "description": "負責對象數"
+          },
+          "submitted": {
+            "type": "number",
+            "description": "已繳交數"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskAssignmentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "link",
+          "dueAt",
+          "createdByName",
+          "cancelledAt",
+          "total",
+          "submitted",
+          "createdAt",
+          "assignments"
+        ]
+      },
+      "MyTaskDto": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assignedByName": {
+            "type": "string"
+          },
+          "targetName": {
+            "type": "string",
+            "description": "負責對象，例如分校名稱、團隊名稱或「我」"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "submittedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "submissionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "submissionLink": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "assignmentId",
+          "taskId",
+          "title",
+          "description",
+          "link",
+          "dueAt",
+          "assignedByName",
+          "targetName",
+          "submittedAt",
+          "submittedByName",
+          "submissionNote",
+          "submissionLink"
+        ]
+      },
+      "SubmitTaskDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "description": "已上傳檔案的連結"
+          }
+        }
+      },
+      "ReportPeriod": {
+        "type": "string",
+        "enum": [
+          "WEEKLY",
+          "MONTHLY"
+        ]
+      },
+      "ReportItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "unit"
+        ]
+      },
+      "ReportFormDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "period": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportPeriod"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportItemDto"
+            }
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefDto"
+            }
+          },
+          "currentPeriodStart": {
+            "type": "string",
+            "description": "目前這一期的起始日"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "period",
+          "startDate",
+          "active",
+          "createdByName",
+          "items",
+          "branches",
+          "currentPeriodStart"
+        ]
+      },
+      "ReportItemInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "既有項目的 ID（修改名稱時帶入）"
+          },
+          "label": {
+            "type": "string",
+            "example": "新生人數"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "人"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "CreateReportFormDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "每週招生回報"
+          },
+          "period": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportPeriod"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2027-01-04",
+            "description": "起始日；週報每 7 天一期"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportItemInputDto"
+            }
+          },
+          "branchIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "period",
+          "startDate",
+          "items",
+          "branchIds"
+        ]
+      },
+      "UpdateReportFormDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "items": {
+            "description": "完整的項目清單；沒列出的既有項目會停用（歷史數據保留）",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportItemInputDto"
+            }
+          },
+          "branchIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ReportValueCompareDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "nullable": true
+          },
+          "previous": {
+            "type": "number",
+            "nullable": true,
+            "description": "上一期"
+          },
+          "lastYear": {
+            "type": "number",
+            "nullable": true,
+            "description": "去年同期"
+          }
+        },
+        "required": [
+          "itemId",
+          "value",
+          "previous",
+          "lastYear"
+        ]
+      },
+      "ReportOverviewRowDto": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportValueCompareDto"
+            }
+          }
+        },
+        "required": [
+          "branchId",
+          "branchName",
+          "submittedAt",
+          "values"
+        ]
+      },
+      "ReportOverviewDto": {
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "type": "string"
+          },
+          "periodEnd": {
+            "type": "string",
+            "description": "這一期的最後一天"
+          },
+          "previousPeriodStart": {
+            "type": "string"
+          },
+          "lastYearPeriodStart": {
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/ReportFormDto"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportOverviewRowDto"
+            }
+          },
+          "totals": {
+            "description": "各分校加總",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportValueCompareDto"
+            }
+          },
+          "recentPeriods": {
+            "description": "最近 12 期的起始日（新到舊）",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "previousPeriodStart",
+          "lastYearPeriodStart",
+          "form",
+          "rows",
+          "totals",
+          "recentPeriods"
+        ]
+      },
+      "RemindResultDto": {
+        "type": "object",
+        "properties": {
+          "branches": {
+            "type": "number",
+            "description": "通知的分校數"
+          }
+        },
+        "required": [
+          "branches"
+        ]
+      },
+      "BranchReportTaskDto": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/ReportFormDto"
+          },
+          "submitted": {
+            "type": "boolean",
+            "description": "本期是否已回報"
+          },
+          "missingPeriods": {
+            "description": "最近 12 期中未回報的期別起始日",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "form",
+          "submitted",
+          "missingPeriods"
+        ]
+      },
+      "BranchReportDto": {
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "type": "string"
+          },
+          "periodEnd": {
+            "type": "string",
+            "description": "這一期的最後一天"
+          },
+          "previousPeriodStart": {
+            "type": "string"
+          },
+          "lastYearPeriodStart": {
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/ReportFormDto"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportValueCompareDto"
+            }
+          },
+          "recentPeriods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "previousPeriodStart",
+          "lastYearPeriodStart",
+          "form",
+          "submittedAt",
+          "values",
+          "recentPeriods"
+        ]
+      },
+      "ReportValueInputDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "itemId",
+          "value"
+        ]
+      },
+      "SubmitReportDto": {
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportValueInputDto"
+            }
+          }
+        },
+        "required": [
+          "periodStart",
+          "values"
+        ]
+      },
+      "MonthlyReportDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "description": "在籍人數"
+          },
+          "trials": {
+            "type": "number",
+            "description": "試聽人數"
+          },
+          "retained": {
+            "type": "number",
+            "description": "留班人數"
+          },
+          "id": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "example": "2027-03"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "students",
+          "trials",
+          "retained",
+          "id",
+          "month",
+          "note",
+          "updatedAt"
+        ]
+      },
+      "MyMonthlyReportDto": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "example": "2027-03"
+          },
+          "report": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonthlyReportDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "teamId",
+          "teamName",
+          "month",
+          "report"
+        ]
+      },
+      "SaveMonthlyReportDto": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "example": "2027-03"
+          },
+          "students": {
+            "type": "number"
+          },
+          "trials": {
+            "type": "number"
+          },
+          "retained": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "teamId",
+          "month",
+          "students",
+          "trials",
+          "retained"
+        ]
+      },
+      "MonthlyFiguresDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "description": "在籍人數"
+          },
+          "trials": {
+            "type": "number",
+            "description": "試聽人數"
+          },
+          "retained": {
+            "type": "number",
+            "description": "留班人數"
+          }
+        },
+        "required": [
+          "students",
+          "trials",
+          "retained"
+        ]
+      },
+      "TeamMonthlyRowDto": {
+        "type": "object",
+        "properties": {
+          "teacherId": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "report": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonthlyReportDto"
+              }
+            ]
+          },
+          "lastYear": {
+            "nullable": true,
+            "description": "去年同月",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonthlyFiguresDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "teacherId",
+          "teacherName",
+          "report",
+          "lastYear"
+        ]
+      },
+      "TeamMonthlyDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamMonthlyRowDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/MonthlyFiguresDto"
+          },
+          "lastYearTotals": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonthlyFiguresDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "rows",
+          "totals",
+          "lastYearTotals"
+        ]
+      },
+      "MonthlyTrendPointDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "description": "在籍人數"
+          },
+          "trials": {
+            "type": "number",
+            "description": "試聽人數"
+          },
+          "retained": {
+            "type": "number",
+            "description": "留班人數"
+          },
+          "month": {
+            "type": "string"
+          },
+          "reporters": {
+            "type": "number",
+            "description": "繳交人數"
+          }
+        },
+        "required": [
+          "students",
+          "trials",
+          "retained",
+          "month",
+          "reporters"
+        ]
+      },
+      "TeamStatsRowDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "description": "在籍人數"
+          },
+          "trials": {
+            "type": "number",
+            "description": "試聽人數"
+          },
+          "retained": {
+            "type": "number",
+            "description": "留班人數"
+          },
+          "teamId": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string"
+          },
+          "schoolLevel": {
+            "type": "string",
+            "enum": [
+              "JUNIOR",
+              "SENIOR"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "teachers": {
+            "type": "number",
+            "description": "團隊講師數"
+          },
+          "reporters": {
+            "type": "number",
+            "description": "已繳交月報的講師數"
+          },
+          "lastYear": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonthlyFiguresDto"
+              }
+            ]
+          },
+          "behind": {
+            "type": "boolean",
+            "description": "在籍人數落後去年同月"
+          }
+        },
+        "required": [
+          "students",
+          "trials",
+          "retained",
+          "teamId",
+          "teamName",
+          "regionName",
+          "schoolLevel",
+          "subject",
+          "teachers",
+          "reporters",
+          "lastYear",
+          "behind"
+        ]
+      },
+      "TeacherRankRowDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "number",
+            "description": "在籍人數"
+          },
+          "trials": {
+            "type": "number",
+            "description": "試聽人數"
+          },
+          "retained": {
+            "type": "number",
+            "description": "留班人數"
+          },
+          "rank": {
+            "type": "number",
+            "description": "依在籍人數排名"
+          },
+          "teacherId": {
+            "type": "string"
+          },
+          "teacherName": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "retentionBasisPoints": {
+            "type": "number",
+            "nullable": true,
+            "description": "留班率（萬分比）"
+          },
+          "lastYearStudents": {
+            "type": "number",
+            "nullable": true
+          },
+          "behind": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "students",
+          "trials",
+          "retained",
+          "rank",
+          "teacherId",
+          "teacherName",
+          "teamName",
+          "retentionBasisPoints",
+          "lastYearStudents",
+          "behind"
+        ]
+      },
+      "MonthlyStatsDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamStatsRowDto"
+            }
+          },
+          "teachers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherRankRowDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "teams",
+          "teachers"
         ]
       }
     }

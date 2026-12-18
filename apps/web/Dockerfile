@@ -7,6 +7,8 @@ WORKDIR /repo
 FROM base AS build
 ARG NEXT_PUBLIC_API_URL=http://localhost:3001
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_DEV_AUTH=
+ENV NEXT_PUBLIC_DEV_AUTH=$NEXT_PUBLIC_DEV_AUTH
 COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @erp/shared build && pnpm --filter @erp/web build

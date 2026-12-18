@@ -20,6 +20,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dev/demo-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DevLoginController_demoUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotificationsController_inbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NotificationsController_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NotificationsController_readAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotificationsController_jobNames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/jobs/{name}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NotificationsController_runJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -1636,6 +1732,710 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorsController_list"];
+        put?: never;
+        post: operations["VendorsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VendorsController_update"];
+        trace?: never;
+    };
+    "/vendors/{id}/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorsController_accounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendors/{id}/accounts/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VendorsController_link"];
+        post?: never;
+        delete: operations["VendorsController_unlink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamBooksController_list"];
+        put?: never;
+        post: operations["TeamBooksController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/books/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["TeamBooksController_update"];
+        trace?: never;
+    };
+    "/team/books/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TeamBooksController_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/books/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TeamBooksController_teamStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_listOrders"];
+        put?: never;
+        post: operations["BranchBooksController_createOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_getOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BranchBooksController_cancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_stock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-inventory/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_stockXlsx"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-inventory/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_settlements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-inventory/settlements/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_settlementsXlsx"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-inventory/{bookId}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BranchBooksController_movements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-inventory/{bookId}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BranchBooksController_issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-inventory/{bookId}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BranchBooksController_settle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorPortalController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorPortalController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/orders/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorPortalController_exportXlsx"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VendorPortalController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VendorPortalController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/orders/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VendorPortalController_deliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BookStatsController_byBranch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/book-stats/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BookStatsController_xlsx"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_targets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_list"];
+        put?: never;
+        post: operations["TasksController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TasksController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TasksController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tasks/{assignmentId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TasksController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tasks/{assignmentId}/unsubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TasksController_unsubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_list"];
+        put?: never;
+        post: operations["ReportsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-forms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ReportsController_update"];
+        trace?: never;
+    };
+    "/report-forms/{id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-forms/{id}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReportsController_remind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_branchTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/report-submissions/{formId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_branchReport"];
+        put: operations["ReportsController_submit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/monthly-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_mine"];
+        put: operations["MonthlyReportsController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/monthly-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/team/monthly-reports/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_trend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/monthly-report-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MonthlyReportsController_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1663,6 +2463,39 @@ export interface components {
             details?: {
                 [key: string]: unknown;
             };
+        };
+        DemoUserDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            /** @description 角色（含分校代碼），例如 BRANCH_MANAGER@TPE-01 */
+            roles: string[];
+        };
+        NotificationDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description 通知類型，例如 book_order.created */
+            kind: string;
+            title: string;
+            body: string;
+            /** @description 前端路徑 */
+            link: string | null;
+            /** Format: date-time */
+            readAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NotificationInboxDto: {
+            /** @description 未讀數量 */
+            unread: number;
+            /** @description 最近 30 則 */
+            items: components["schemas"]["NotificationDto"][];
+        };
+        JobRunDto: {
+            name: string;
+            /** @description 這次處理的筆數 */
+            processed: number;
         };
         LoginDto: {
             /** @example manager.tpe@example.com */
@@ -3399,6 +4232,530 @@ export interface components {
             /** @example 週三晚上可以，週五請改到週四 */
             reply: string;
         };
+        VendorDto: {
+            id: string;
+            /** @example 大地印刷 */
+            name: string;
+            contactName: string | null;
+            phone: string | null;
+            /** @description 叫書時寄信的信箱 */
+            email: string | null;
+            active: boolean;
+        };
+        CreateVendorDto: {
+            name: string;
+            contactName?: string | null;
+            phone?: string | null;
+            email?: string | null;
+        };
+        UpdateVendorDto: {
+            name?: string;
+            contactName?: string | null;
+            phone?: string | null;
+            email?: string | null;
+            active?: boolean;
+        };
+        VendorAccountDto: {
+            userId: string;
+            name: string;
+            email: string;
+        };
+        BookDto: {
+            id: string;
+            teamId: string;
+            /** @example 北部國中數學 */
+            teamName: string;
+            /** @example 2027F */
+            term: string;
+            /**
+             * @description 年級 1–3
+             * @example 2
+             */
+            grade: number;
+            /** @example 國二數學講義（上） */
+            title: string;
+            vendorId: string;
+            vendorName: string;
+            /** @description 單價（元） */
+            unitPrice: number | null;
+            coverUrl: string | null;
+            handoutUrl: string | null;
+            note: string | null;
+            active: boolean;
+        };
+        CreateBookDto: {
+            /** @example 2027F */
+            term: string;
+            grade: number;
+            title: string;
+            vendorId: string;
+            unitPrice?: number | null;
+            coverUrl?: string | null;
+            handoutUrl?: string | null;
+            note?: string | null;
+        };
+        UpdateBookDto: {
+            grade?: number;
+            title?: string;
+            vendorId?: string;
+            unitPrice?: number | null;
+            coverUrl?: string | null;
+            handoutUrl?: string | null;
+            note?: string | null;
+            active?: boolean;
+        };
+        TeamBookStatsRowDto: {
+            teacherId: string | null;
+            /** @description 講師姓名；分校人員叫書顯示「分校」 */
+            teacherName: string;
+            bookId: string;
+            title: string;
+            grade: number;
+            /** @description 叫書本數（不含已取消） */
+            initial: number;
+            /** @description 補書本數（不含已取消） */
+            restock: number;
+        };
+        /** @enum {string} */
+        BookOrderKind: "INITIAL" | "RESTOCK";
+        CreateBookOrderLineDto: {
+            bookId: string;
+            quantity: number;
+        };
+        CreateBookOrderDto: {
+            kind: components["schemas"]["BookOrderKind"];
+            lines: components["schemas"]["CreateBookOrderLineDto"][];
+            note?: string | null;
+        };
+        /** @enum {string} */
+        BookOrderStatus: "ORDERED" | "IN_PRODUCTION" | "DELIVERED" | "CANCELLED";
+        BookOrderLineDto: {
+            bookId: string;
+            title: string;
+            grade: number;
+            term: string;
+            quantity: number;
+        };
+        BookOrderDto: {
+            id: string;
+            branchId: string;
+            /** @example 台北總校 */
+            branchName: string;
+            vendorId: string;
+            vendorName: string;
+            kind: components["schemas"]["BookOrderKind"];
+            status: components["schemas"]["BookOrderStatus"];
+            requestedById: string;
+            requestedByName: string;
+            teacherName: string | null;
+            note: string | null;
+            /** @description 廠商填的預計送出日 */
+            expectedDate: string | null;
+            deliveredOn: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: components["schemas"]["BookOrderLineDto"][];
+            /** @description 總本數 */
+            totalQuantity: number;
+        };
+        BookStockDto: {
+            bookId: string;
+            title: string;
+            term: string;
+            grade: number;
+            teamName: string;
+            vendorName: string;
+            /** @description 上一期結轉 */
+            carried: number;
+            /** @description 進書 */
+            received: number;
+            /** @description 補書 */
+            restocked: number;
+            /** @description 發書（扣除退回） */
+            issued: number;
+            /** @description 剩餘 */
+            remaining: number;
+            /** @description 在途（已叫書未送達） */
+            onOrder: number;
+            /** Format: date-time */
+            lastSettledAt: string | null;
+        };
+        BookSettlementDto: {
+            id: string;
+            bookId: string;
+            title: string;
+            settledByName: string;
+            /** Format: date-time */
+            settledAt: string;
+            carried: number;
+            received: number;
+            restocked: number;
+            issued: number;
+            remaining: number;
+        };
+        /** @enum {string} */
+        BookMovementKind: "RECEIVED" | "RESTOCKED" | "ISSUED" | "CARRIED_FORWARD";
+        BookMovementDto: {
+            id: string;
+            kind: components["schemas"]["BookMovementKind"];
+            quantity: number;
+            occurredOn: string;
+            orderId: string | null;
+            note: string | null;
+            createdByName: string | null;
+            settlementId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        IssueBooksDto: {
+            /** @description 發出本數；負數表示學生退回 */
+            quantity: number;
+            /** @example 2027-09-01 */
+            occurredOn: string;
+            note?: string | null;
+        };
+        ConfirmBookOrderDto: {
+            /**
+             * @description 預計送出日
+             * @example 2027-08-20
+             */
+            expectedDate: string;
+        };
+        DeliverBookOrderDto: {
+            /**
+             * @description 送達日
+             * @example 2027-08-22
+             */
+            deliveredOn: string;
+        };
+        BookStatsRowDto: {
+            branchId: string;
+            branchName: string;
+            bookId: string;
+            title: string;
+            grade: number;
+            teamName: string;
+            /** @description 已送達的叫書本數 */
+            initial: number;
+            /** @description 已送達的補書本數 */
+            restock: number;
+            /** @description 發書本數（扣除退回） */
+            issued: number;
+        };
+        NamedRefDto: {
+            id: string;
+            name: string;
+        };
+        TaskTeacherOptionDto: {
+            /** @description 講師的使用者 ID */
+            userId: string;
+            name: string;
+            teamName: string;
+        };
+        TaskTargetsDto: {
+            /** @description 可指派的分校 */
+            branches: components["schemas"]["NamedRefDto"][];
+            /** @description 可指派的團隊 */
+            teams: components["schemas"]["NamedRefDto"][];
+            /** @description 可指派的講師 */
+            teachers: components["schemas"]["TaskTeacherOptionDto"][];
+        };
+        TaskDto: {
+            id: string;
+            title: string;
+            description: string | null;
+            link: string | null;
+            /** Format: date-time */
+            dueAt: string;
+            createdByName: string;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            /** @description 負責對象數 */
+            total: number;
+            /** @description 已繳交數 */
+            submitted: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateTaskDto: {
+            /** @example 上傳 10 月月考考卷 */
+            title: string;
+            description?: string | null;
+            /** @description 繳交用的雲端上傳連結 */
+            link?: string | null;
+            /**
+             * @description 截止時間；填多個會建立多筆任務（定期繳交）
+             * @example [
+             *       "2027-10-31T23:59:00+08:00"
+             *     ]
+             */
+            dueAts: string[];
+            branchIds?: string[];
+            teamIds?: string[];
+            /** @description 講師的使用者 ID */
+            userIds?: string[];
+        };
+        TaskAssignmentDto: {
+            id: string;
+            /** @enum {string} */
+            targetKind: "BRANCH" | "TEAM" | "USER";
+            targetName: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            submittedByName: string | null;
+            submissionNote: string | null;
+            submissionLink: string | null;
+        };
+        TaskDetailDto: {
+            id: string;
+            title: string;
+            description: string | null;
+            link: string | null;
+            /** Format: date-time */
+            dueAt: string;
+            createdByName: string;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            /** @description 負責對象數 */
+            total: number;
+            /** @description 已繳交數 */
+            submitted: number;
+            /** Format: date-time */
+            createdAt: string;
+            assignments: components["schemas"]["TaskAssignmentDto"][];
+        };
+        MyTaskDto: {
+            assignmentId: string;
+            taskId: string;
+            title: string;
+            description: string | null;
+            link: string | null;
+            /** Format: date-time */
+            dueAt: string;
+            assignedByName: string;
+            /** @description 負責對象，例如分校名稱、團隊名稱或「我」 */
+            targetName: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            submittedByName: string | null;
+            submissionNote: string | null;
+            submissionLink: string | null;
+        };
+        SubmitTaskDto: {
+            note?: string | null;
+            /** @description 已上傳檔案的連結 */
+            link?: string | null;
+        };
+        /** @enum {string} */
+        ReportPeriod: "WEEKLY" | "MONTHLY";
+        ReportItemDto: {
+            id: string;
+            label: string;
+            unit: string | null;
+        };
+        ReportFormDto: {
+            id: string;
+            name: string;
+            period: components["schemas"]["ReportPeriod"];
+            startDate: string;
+            active: boolean;
+            createdByName: string;
+            items: components["schemas"]["ReportItemDto"][];
+            branches: components["schemas"]["NamedRefDto"][];
+            /** @description 目前這一期的起始日 */
+            currentPeriodStart: string;
+        };
+        ReportItemInputDto: {
+            /** @description 既有項目的 ID（修改名稱時帶入） */
+            id?: string;
+            /** @example 新生人數 */
+            label: string;
+            /** @example 人 */
+            unit?: string | null;
+        };
+        CreateReportFormDto: {
+            /** @example 每週招生回報 */
+            name: string;
+            period: components["schemas"]["ReportPeriod"];
+            /**
+             * @description 起始日；週報每 7 天一期
+             * @example 2027-01-04
+             */
+            startDate: string;
+            items: components["schemas"]["ReportItemInputDto"][];
+            branchIds: string[];
+        };
+        UpdateReportFormDto: {
+            name?: string;
+            active?: boolean;
+            /** @description 完整的項目清單；沒列出的既有項目會停用（歷史數據保留） */
+            items?: components["schemas"]["ReportItemInputDto"][];
+            branchIds?: string[];
+        };
+        ReportValueCompareDto: {
+            itemId: string;
+            value: number | null;
+            /** @description 上一期 */
+            previous: number | null;
+            /** @description 去年同期 */
+            lastYear: number | null;
+        };
+        ReportOverviewRowDto: {
+            branchId: string;
+            branchName: string;
+            /** Format: date-time */
+            submittedAt: string | null;
+            values: components["schemas"]["ReportValueCompareDto"][];
+        };
+        ReportOverviewDto: {
+            periodStart: string;
+            /** @description 這一期的最後一天 */
+            periodEnd: string;
+            previousPeriodStart: string;
+            lastYearPeriodStart: string;
+            form: components["schemas"]["ReportFormDto"];
+            rows: components["schemas"]["ReportOverviewRowDto"][];
+            /** @description 各分校加總 */
+            totals: components["schemas"]["ReportValueCompareDto"][];
+            /** @description 最近 12 期的起始日（新到舊） */
+            recentPeriods: string[];
+        };
+        RemindResultDto: {
+            /** @description 通知的分校數 */
+            branches: number;
+        };
+        BranchReportTaskDto: {
+            form: components["schemas"]["ReportFormDto"];
+            /** @description 本期是否已回報 */
+            submitted: boolean;
+            /** @description 最近 12 期中未回報的期別起始日 */
+            missingPeriods: string[];
+        };
+        BranchReportDto: {
+            periodStart: string;
+            /** @description 這一期的最後一天 */
+            periodEnd: string;
+            previousPeriodStart: string;
+            lastYearPeriodStart: string;
+            form: components["schemas"]["ReportFormDto"];
+            /** Format: date-time */
+            submittedAt: string | null;
+            values: components["schemas"]["ReportValueCompareDto"][];
+            recentPeriods: string[];
+        };
+        ReportValueInputDto: {
+            itemId: string;
+            value: number;
+        };
+        SubmitReportDto: {
+            periodStart: string;
+            values: components["schemas"]["ReportValueInputDto"][];
+        };
+        MonthlyReportDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            id: string;
+            /** @example 2027-03 */
+            month: string;
+            note: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MyMonthlyReportDto: {
+            teamId: string;
+            teamName: string;
+            /** @example 2027-03 */
+            month: string;
+            report: components["schemas"]["MonthlyReportDto"] | null;
+        };
+        SaveMonthlyReportDto: {
+            teamId: string;
+            /** @example 2027-03 */
+            month: string;
+            students: number;
+            trials: number;
+            retained: number;
+            note?: string | null;
+        };
+        MonthlyFiguresDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+        };
+        TeamMonthlyRowDto: {
+            teacherId: string;
+            teacherName: string;
+            report: components["schemas"]["MonthlyReportDto"] | null;
+            /** @description 去年同月 */
+            lastYear: components["schemas"]["MonthlyFiguresDto"] | null;
+        };
+        TeamMonthlyDto: {
+            month: string;
+            rows: components["schemas"]["TeamMonthlyRowDto"][];
+            totals: components["schemas"]["MonthlyFiguresDto"];
+            lastYearTotals: components["schemas"]["MonthlyFiguresDto"] | null;
+        };
+        MonthlyTrendPointDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            month: string;
+            /** @description 繳交人數 */
+            reporters: number;
+        };
+        TeamStatsRowDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            teamId: string;
+            teamName: string;
+            regionName: string;
+            /** @enum {string} */
+            schoolLevel: "JUNIOR" | "SENIOR";
+            subject: string;
+            /** @description 團隊講師數 */
+            teachers: number;
+            /** @description 已繳交月報的講師數 */
+            reporters: number;
+            lastYear: components["schemas"]["MonthlyFiguresDto"] | null;
+            /** @description 在籍人數落後去年同月 */
+            behind: boolean;
+        };
+        TeacherRankRowDto: {
+            /** @description 在籍人數 */
+            students: number;
+            /** @description 試聽人數 */
+            trials: number;
+            /** @description 留班人數 */
+            retained: number;
+            /** @description 依在籍人數排名 */
+            rank: number;
+            teacherId: string;
+            teacherName: string;
+            teamName: string;
+            /** @description 留班率（萬分比） */
+            retentionBasisPoints: number | null;
+            lastYearStudents: number | null;
+            behind: boolean;
+        };
+        MonthlyStatsDto: {
+            month: string;
+            teams: components["schemas"]["TeamStatsRowDto"][];
+            teachers: components["schemas"]["TeacherRankRowDto"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -3423,6 +4780,176 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    DevLoginController_demoUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoUserDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationsController_inbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationInboxDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationsController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationsController_readAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationsController_jobNames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationsController_runJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRunDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */
@@ -8404,6 +9931,1703 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeacherPlanScheduleDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorsController_list: {
+        parameters: {
+            query?: {
+                includeInactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVendorDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVendorDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorsController_accounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAccountDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorsController_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAccountDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorsController_unlink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAccountDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamBooksController_list: {
+        parameters: {
+            query?: {
+                term?: string;
+                grade?: number;
+            };
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamBooksController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamBooksController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBookDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamBooksController_copy: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamBooksController_teamStats: {
+        parameters: {
+            query: {
+                term: string;
+            };
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamBookStatsRowDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_catalog: {
+        parameters: {
+            query?: {
+                term?: string;
+                grade?: number;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_listOrders: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["BookOrderStatus"];
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_createOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookOrderDto"];
+            };
+        };
+        responses: {
+            /** @description 依廠商拆成多張叫書單 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_getOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_cancelOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_stock: {
+        parameters: {
+            query?: {
+                term?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookStockDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_stockXlsx: {
+        parameters: {
+            query?: {
+                term?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 書庫 Excel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_settlements: {
+        parameters: {
+            query?: {
+                term?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookSettlementDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_settlementsXlsx: {
+        parameters: {
+            query?: {
+                term?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 入庫結清紀錄 Excel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_movements: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                bookId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookMovementDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_issue: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                bookId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueBooksDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookStockDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BranchBooksController_settle: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                bookId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookSettlementDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorPortalController_me: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 總部檢視時指定廠商 ID */
+                "x-vendor-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorPortalController_list: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["BookOrderStatus"];
+            };
+            header?: {
+                /** @description 總部檢視時指定廠商 ID */
+                "x-vendor-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorPortalController_exportXlsx: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["BookOrderStatus"];
+            };
+            header?: {
+                /** @description 總部檢視時指定廠商 ID */
+                "x-vendor-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 叫書單 Excel（每本書一列） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorPortalController_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 總部檢視時指定廠商 ID */
+                "x-vendor-id"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorPortalController_confirm: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 總部檢視時指定廠商 ID */
+                "x-vendor-id"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmBookOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    VendorPortalController_deliver: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 總部檢視時指定廠商 ID */
+                "x-vendor-id"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliverBookOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookOrderDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BookStatsController_byBranch: {
+        parameters: {
+            query: {
+                term: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookStatsRowDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BookStatsController_xlsx: {
+        parameters: {
+            query: {
+                term: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 各分校書務統計 Excel */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTargetsDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_list: {
+        parameters: {
+            query?: {
+                all?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskDto"];
+            };
+        };
+        responses: {
+            /** @description 每個截止時間一筆任務 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskDetailDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TasksController_unsubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFormDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportFormDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFormDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReportFormDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportFormDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_overview: {
+        parameters: {
+            query?: {
+                /** @description 期別起始日；省略為目前這一期 */
+                periodStart?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOverviewDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_remind: {
+        parameters: {
+            query?: {
+                /** @description 期別起始日；省略為目前這一期 */
+                periodStart?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemindResultDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_branchTasks: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchReportTaskDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_branchReport: {
+        parameters: {
+            query?: {
+                /** @description 期別起始日；省略為目前這一期 */
+                periodStart?: string;
+            };
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                formId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchReportDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_submit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 目前操作的分校 ID */
+                "x-branch-id": string;
+            };
+            path: {
+                formId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchReportDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_mine: {
+        parameters: {
+            query?: {
+                /** @description 省略為上個月 */
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMonthlyReportDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMonthlyReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyMonthlyReportDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_team: {
+        parameters: {
+            query?: {
+                /** @description 省略為上個月 */
+                month?: string;
+            };
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMonthlyDto"];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_trend: {
+        parameters: {
+            query?: {
+                /** @description 最後一個月；省略為上個月 */
+                to?: string;
+            };
+            header: {
+                /** @description 目前操作的團隊 ID */
+                "x-team-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 最近 12 個月 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyTrendPointDto"][];
+                };
+            };
+            /** @description 錯誤（格式見 docs/api-conventions.md） */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MonthlyReportsController_stats: {
+        parameters: {
+            query?: {
+                /** @description 省略為上個月 */
+                month?: string;
+                regionId?: string;
+                schoolLevel?: "JUNIOR" | "SENIOR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyStatsDto"];
                 };
             };
             /** @description 錯誤（格式見 docs/api-conventions.md） */

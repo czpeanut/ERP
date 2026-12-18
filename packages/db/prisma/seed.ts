@@ -305,8 +305,208 @@ async function main() {
     });
   }
 
+  // ───── 書務：廠商、廠商帳號、書單、叫書範例 ─────
+  const vendor = await prisma.vendor.upsert({
+    where: { name: '大地印刷' },
+    update: {},
+    create: {
+      name: '大地印刷',
+      contactName: '林經理',
+      phone: '02-2345-6789',
+      email: 'orders@vendor.example.com',
+    },
+  });
+  const vendorUser = await user('vendor@example.com', '大地印刷 林經理');
+  await prisma.user.update({ where: { id: vendorUser.id }, data: { vendorId: vendor.id } });
+  const vendorRole = { userId: vendorUser.id, branchId: null, role: 'VENDOR' as const };
+  if (!(await prisma.userBranchRole.findFirst({ where: vendorRole }))) {
+    await prisma.userBranchRole.create({ data: vendorRole });
+  }
+  const bookIds: Record<string, string> = {};
+  for (const term of ['2026F', '2027S']) {
+    for (const [grade, title] of [
+      [1, '國一數學講義'],
+      [2, '國二數學講義'],
+      [3, '國三數學總複習'],
+    ] as const) {
+      const book = await prisma.book.upsert({
+        where: { teamId_term_grade_title: { teamId: mathTeam.id, term, grade, title } },
+        update: {},
+        create: { teamId: mathTeam.id, term, grade, title, vendorId: vendor.id, unitPrice: 280 },
+      });
+      bookIds[`${term}:${grade}`] = book.id;
+    }
+  }
+  if ((await prisma.bookOrder.count({ where: { branchId: tpe.id } })) === 0) {
+    // 已送達的叫書（書庫有進書與發書紀錄）
+    const delivered = await prisma.bookOrder.create({
+      data: {
+        branchId: tpe.id,
+        vendorId: vendor.id,
+        kind: 'INITIAL',
+        status: 'DELIVERED',
+        requestedById: manager.id,
+        expectedDate: d('2026-08-25'),
+        confirmedAt: new Date('2026-08-20T02:00:00Z'),
+        deliveredOn: d('2026-08-28'),
+        deliveredAt: new Date('2026-08-28T02:00:00Z'),
+        lines: {
+          create: [
+            { bookId: bookIds['2026F:1']!, quantity: 30 },
+            { bookId: bookIds['2026F:2']!, quantity: 25 },
+          ],
+        },
+      },
+    });
+    await prisma.bookMovement.createMany({
+      data: [
+        { bookId: bookIds['2026F:1']!, quantity: 30 },
+        { bookId: bookIds['2026F:2']!, quantity: 25 },
+      ].map((m) => ({
+        ...m,
+        branchId: tpe.id,
+        kind: 'RECEIVED' as const,
+        occurredOn: d('2026-08-28'),
+        orderId: delivered.id,
+      })),
+    });
+    await prisma.bookMovement.create({
+      data: {
+        branchId: tpe.id,
+        bookId: bookIds['2026F:1']!,
+        kind: 'ISSUED',
+        quantity: 26,
+        occurredOn: d('2026-09-01'),
+        note: '開學發書',
+        createdById: manager.id,
+      },
+    });
+    // 等待廠商確認的叫書
+    await prisma.bookOrder.create({
+      data: {
+        branchId: tpe.id,
+        vendorId: vendor.id,
+        kind: 'INITIAL',
+        requestedById: manager.id,
+        note: '寒假前送達',
+        lines: {
+          create: [
+            { bookId: bookIds['2027S:1']!, quantity: 30 },
+            { bookId: bookIds['2027S:2']!, quantity: 25 },
+          ],
+        },
+      },
+    });
+  }
+
+  // ───── 任務與數據回報：區主任、任務、回報表、團隊月報 ─────
+  const regionManager = await user('region.north@example.com', '北區主任');
+  for (const b of [tpe, ntp]) {
+    const r = { userId: regionManager.id, branchId: b.id, role: 'REGION_MANAGER' as const };
+    if (!(await prisma.userBranchRole.findFirst({ where: r }))) {
+      await prisma.userBranchRole.create({ data: r });
+    }
+  }
+  const taipeiToday = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10);
+  const monthShift = (n: number) => {
+    const [y, m] = taipeiToday.split('-').map(Number) as [number, number];
+    const idx = y * 12 + (m - 1) + n;
+    return `${Math.floor(idx / 12)}-${String((idx % 12) + 1).padStart(2, '0')}`;
+  };
+  const inDays = (n: number) => new Date(Date.now() + n * 86_400_000);
+  if (
+    (await prisma.task.count({
+      where: { createdById: { in: [hq.id, regionManager.id, leaderUser.id] } },
+    })) === 0
+  ) {
+    await prisma.task.create({
+      data: {
+        title: '上傳月考考卷（數學、英文）',
+        description: '請上傳本次月考的數學、英文考卷掃描檔。',
+        link: 'https://drive.google.com/drive/folders/example',
+        dueAt: inDays(10),
+        createdById: regionManager.id,
+        assignments: { create: [{ branchId: tpe.id }, { branchId: ntp.id }] },
+      },
+    });
+    await prisma.task.create({
+      data: {
+        title: '繳交寒假課程規劃',
+        dueAt: inDays(30),
+        createdById: hq.id,
+        assignments: { create: [{ teamId: mathTeam.id }, { branchId: tpe.id }] },
+      },
+    });
+    await prisma.task.create({
+      data: {
+        title: '交下學期講義初稿',
+        dueAt: inDays(5),
+        createdById: leaderUser.id,
+        assignments: { create: [{ userId: teacherUser.id }] },
+      },
+    });
+  }
+  if ((await prisma.reportForm.count({ where: { createdById: regionManager.id } })) === 0) {
+    const form = await prisma.reportForm.create({
+      data: {
+        name: '每月招生回報',
+        period: 'MONTHLY',
+        startDate: d(`${monthShift(-14)}-01`),
+        createdById: regionManager.id,
+        items: {
+          create: [
+            { label: '新生人數', unit: '人', sortOrder: 0 },
+            { label: '試聽人數', unit: '人', sortOrder: 1 },
+            { label: '退班人數', unit: '人', sortOrder: 2 },
+          ],
+        },
+        branches: { create: [{ branchId: tpe.id }, { branchId: ntp.id }] },
+      },
+      include: { items: { orderBy: { sortOrder: 'asc' } } },
+    });
+    const submit = async (branchId: string, month: string, vals: number[], by: string) =>
+      prisma.reportSubmission.create({
+        data: {
+          formId: form.id,
+          branchId,
+          periodStart: d(`${month}-01`),
+          submittedById: by,
+          values: { create: form.items.map((it, i) => ({ itemId: it.id, value: vals[i]! })) },
+        },
+      });
+    await submit(tpe.id, monthShift(-12), [10, 25, 2], manager.id);
+    await submit(tpe.id, monthShift(-1), [14, 30, 1], manager.id);
+    await submit(tpe.id, monthShift(0), [12, 28, 2], manager.id);
+    await submit(ntp.id, monthShift(-12), [8, 18, 3], staff.id);
+    await submit(ntp.id, monthShift(-1), [6, 15, 4], staff.id);
+  }
+  for (const [month, students, trials, retained] of [
+    [monthShift(-13), 30, 6, 24],
+    [monthShift(-12), 32, 5, 26],
+    [monthShift(-2), 34, 8, 28],
+  ] as const) {
+    await prisma.teacherMonthlyReport.upsert({
+      where: {
+        teacherId_teamId_month: {
+          teacherId: teacher.id,
+          teamId: mathTeam.id,
+          month: d(`${month}-01`),
+        },
+      },
+      update: {},
+      create: {
+        teacherId: teacher.id,
+        teamId: mathTeam.id,
+        month: d(`${month}-01`),
+        students,
+        trials,
+        retained,
+      },
+    });
+  }
+
   console.log(
-    'Seed 完成：2 個分校、5 個帳號、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、2 個班級、1 份課表版本、1 位學生',
+    'Seed 完成：2 個分校、8 個帳號（含團隊負責人、廠商、區主任）、3 個任務、1 份數據回報、1 家廠商、6 本書、2 張叫書單、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、2 個班級、1 份課表版本、1 位學生',
   );
 }
 

@@ -88,14 +88,16 @@ export function BranchProvider({ children }: { children: React.ReactNode }) {
   return <BranchContext.Provider value={value}>{children}</BranchContext.Provider>;
 }
 
-/** 沒有分校角色：團隊負責人導向團隊頁，其他人請聯絡總部。 */
+/** 沒有分校角色：團隊負責人導向團隊頁、廠商導向廠商入口，其他人請聯絡總部。 */
 function NoBranch() {
   const user = useCurrentUser();
   const router = useRouter();
   const isLeader = user.roles.some((r) => r.role === 'TEAM_LEADER');
+  const isVendor = user.roles.some((r) => r.role === 'VENDOR');
   useEffect(() => {
     if (isLeader) router.replace('/team');
-  }, [isLeader, router]);
+    else if (isVendor) router.replace('/vendor');
+  }, [isLeader, isVendor, router]);
   return (
     <div className="space-y-3 p-6">
       {isLeader ? (
@@ -105,6 +107,14 @@ function NoBranch() {
             團隊管理
           </Link>
           。
+        </p>
+      ) : isVendor ? (
+        <p className="text-sm">
+          正在前往{' '}
+          <Link href="/vendor" className="font-medium underline">
+            廠商入口
+          </Link>
+          …
         </p>
       ) : (
         <ErrorAlert title="尚未指派分校" error="你的帳號還沒有任何分校的權限，請聯絡總部管理者。" />

@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { BRANCH_HEADER, TEAM_HEADER } from '@erp/shared';
+import { BRANCH_HEADER, TEAM_HEADER, VENDOR_HEADER } from '@erp/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ACCESS_KEY, type AccessRule, type ErpRequest } from './access.decorators';
 import { isHqAdmin, rolesInBranch } from './auth-user';
@@ -57,6 +57,26 @@ export class AccessGuard implements CanActivate {
         throw new ForbiddenException('只有團隊負責人可以操作這個團隊');
       }
       req.teamId = teamId;
+      return true;
+    }
+
+    if (rule.kind === 'vendor') {
+      const own = await this.prisma.user.findUnique({
+        where: { id: user.id },
+        select: { vendorId: true },
+      });
+      let vendorId = own?.vendorId ?? undefined;
+      if (!vendorId && isHqAdmin(user)) {
+        const rawVendor = req.headers[VENDOR_HEADER];
+        vendorId = Array.isArray(rawVendor) ? rawVendor[0] : rawVendor;
+      }
+      if (!vendorId) throw new ForbiddenException('只有廠商帳號可以使用廠商入口');
+      const vendor = await this.prisma.vendor.findFirst({
+        where: { id: vendorId, active: true },
+        select: { id: true },
+      });
+      if (!vendor) throw new ForbiddenException('廠商不存在或已停用');
+      req.vendorId = vendorId;
       return true;
     }
 
