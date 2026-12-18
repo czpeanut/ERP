@@ -305,8 +305,102 @@ async function main() {
     });
   }
 
+  // ───── 書務：廠商、廠商帳號、書單、叫書範例 ─────
+  const vendor = await prisma.vendor.upsert({
+    where: { name: '大地印刷' },
+    update: {},
+    create: {
+      name: '大地印刷',
+      contactName: '林經理',
+      phone: '02-2345-6789',
+      email: 'orders@vendor.example.com',
+    },
+  });
+  const vendorUser = await user('vendor@example.com', '大地印刷 林經理');
+  await prisma.user.update({ where: { id: vendorUser.id }, data: { vendorId: vendor.id } });
+  const vendorRole = { userId: vendorUser.id, branchId: null, role: 'VENDOR' as const };
+  if (!(await prisma.userBranchRole.findFirst({ where: vendorRole }))) {
+    await prisma.userBranchRole.create({ data: vendorRole });
+  }
+  const bookIds: Record<string, string> = {};
+  for (const term of ['2026F', '2027S']) {
+    for (const [grade, title] of [
+      [1, '國一數學講義'],
+      [2, '國二數學講義'],
+      [3, '國三數學總複習'],
+    ] as const) {
+      const book = await prisma.book.upsert({
+        where: { teamId_term_grade_title: { teamId: mathTeam.id, term, grade, title } },
+        update: {},
+        create: { teamId: mathTeam.id, term, grade, title, vendorId: vendor.id, unitPrice: 280 },
+      });
+      bookIds[`${term}:${grade}`] = book.id;
+    }
+  }
+  if ((await prisma.bookOrder.count({ where: { branchId: tpe.id } })) === 0) {
+    // 已送達的叫書（書庫有進書與發書紀錄）
+    const delivered = await prisma.bookOrder.create({
+      data: {
+        branchId: tpe.id,
+        vendorId: vendor.id,
+        kind: 'INITIAL',
+        status: 'DELIVERED',
+        requestedById: manager.id,
+        expectedDate: d('2026-08-25'),
+        confirmedAt: new Date('2026-08-20T02:00:00Z'),
+        deliveredOn: d('2026-08-28'),
+        deliveredAt: new Date('2026-08-28T02:00:00Z'),
+        lines: {
+          create: [
+            { bookId: bookIds['2026F:1']!, quantity: 30 },
+            { bookId: bookIds['2026F:2']!, quantity: 25 },
+          ],
+        },
+      },
+    });
+    await prisma.bookMovement.createMany({
+      data: [
+        { bookId: bookIds['2026F:1']!, quantity: 30 },
+        { bookId: bookIds['2026F:2']!, quantity: 25 },
+      ].map((m) => ({
+        ...m,
+        branchId: tpe.id,
+        kind: 'RECEIVED' as const,
+        occurredOn: d('2026-08-28'),
+        orderId: delivered.id,
+      })),
+    });
+    await prisma.bookMovement.create({
+      data: {
+        branchId: tpe.id,
+        bookId: bookIds['2026F:1']!,
+        kind: 'ISSUED',
+        quantity: 26,
+        occurredOn: d('2026-09-01'),
+        note: '開學發書',
+        createdById: manager.id,
+      },
+    });
+    // 等待廠商確認的叫書
+    await prisma.bookOrder.create({
+      data: {
+        branchId: tpe.id,
+        vendorId: vendor.id,
+        kind: 'INITIAL',
+        requestedById: manager.id,
+        note: '寒假前送達',
+        lines: {
+          create: [
+            { bookId: bookIds['2027S:1']!, quantity: 30 },
+            { bookId: bookIds['2027S:2']!, quantity: 25 },
+          ],
+        },
+      },
+    });
+  }
+
   console.log(
-    'Seed 完成：2 個分校、5 個帳號、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、2 個班級、1 份課表版本、1 位學生',
+    'Seed 完成：2 個分校、7 個帳號（含團隊負責人、廠商）、1 家廠商、6 本書、2 張叫書單、6 個品牌、3 個區域、1 個團隊、1 位老師、2 門課程、2 個班級、1 份課表版本、1 位學生',
   );
 }
 

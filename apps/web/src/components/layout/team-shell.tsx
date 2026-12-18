@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { NotificationBell } from './notification-bell';
 import { UserMenu } from './user-menu';
 
 /** 團隊頁面的版面：上方團隊切換、回到分校系統（有分校角色時）與使用者選單。 */
@@ -56,7 +57,8 @@ export function TeamShell({ children }: { children: React.ReactNode }) {
             {current.name}
           </span>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
+          <NotificationBell />
           <UserMenu roleText={isHqAdmin(user) ? ROLE_LABELS.HQ_ADMIN : ROLE_LABELS.TEAM_LEADER} />
         </div>
       </header>
@@ -71,6 +73,7 @@ export function TeamShell({ children }: { children: React.ReactNode }) {
 const TEAM_NAV = [
   { href: '/team', label: '成員' },
   { href: '/team/plan-reviews', label: '課表校稿' },
+  { href: '/team/books', label: '書單' },
 ];
 
 function TeamNav() {

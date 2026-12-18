@@ -1,6 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
+  BookCopy,
+  BarChart3,
+  Library,
+  Truck,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -102,6 +106,21 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: ['BRANCH_MANAGER', 'STAFF', 'TEACHER'],
         ready: true,
       },
+    ],
+  },
+  {
+    label: '書務',
+    items: [
+      {
+        label: '叫書',
+        href: '/book-orders',
+        icon: BookCopy,
+        roles: ['BRANCH_MANAGER', 'STAFF', 'TEACHER'],
+        ready: true,
+      },
+      { label: '書庫', href: '/book-inventory', icon: Library, roles: OFFICE, ready: true },
+      { label: '書務統計', href: '/book-stats', icon: BarChart3, hqOnly: true, ready: true },
+      { label: '廠商', href: '/vendors', icon: Truck, hqOnly: true, ready: true },
     ],
   },
   {

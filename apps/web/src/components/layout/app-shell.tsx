@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { BranchSwitcher } from './branch-switcher';
 import { SidebarNav } from './sidebar-nav';
+import { NotificationBell } from './notification-bell';
 import { UserMenu } from './user-menu';
 
 /** 登入後所有頁面共用的版面：左側選單、上方分校切換與使用者選單。 */
@@ -51,7 +52,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </SheetContent>
           </Sheet>
           <BranchSwitcher />
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <NotificationBell />
             <UserMenu roleText={roleText} />
           </div>
         </header>

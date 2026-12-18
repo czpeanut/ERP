@@ -76,7 +76,22 @@ Branch ─ SchedulePlan（一學期一份課表版本）─ Class（Class.planId
 - 講師端只看得到已開放講師校稿（`teacherReviewOpenedAt`）或已定稿的版本，其他一律顯示「排課中」。
 - 升級：國三、高三（`grade = 3`）不複製，其餘班級 `grade + 1`、沿用排課規則，記錄 `previousClassId`。
 - 結轉學生：升級建立的班級開班後，`POST /classes/:classId/enrollments/carry-over` 把上一學年班級在讀或已結業的學生報名進來（走一般報名流程，各自產生帳單）。
-- 定稿後可下載分校課表 PDF（含講師聯絡方式）與講師邀課函 PDF（含班主任聯絡方式）；Email 寄送待通知機制完成後再加。
+- 定稿後可下載分校課表 PDF（含講師聯絡方式）與講師邀課函 PDF（含班主任聯絡方式）。
+
+### 通知與排程
+
+- `NotificationsService.notify(tx, …)`（`apps/api/src/common/notifications`）在呼叫端的交易內寫入站內通知（`notifications`）與待寄信件（`email_outbox`）；交易回復時通知也不會送出。
+- `dedupeKey` 避免排程提醒重複發送（實際鍵為 `${dedupeKey}:${userId}`）。
+- `JobsService` 是簡單的排程器：模組在 `onModuleInit` 註冊；測試環境（`VITEST`）或 `JOBS_DISABLED=true` 不自動執行，總部可用 `POST /admin/jobs/:name/run` 手動觸發。
+- 寄信排程（`email-sender`）：設定 `SMTP_URL` 與 `MAIL_FROM` 才會真的寄出，否則只寫日誌並標記已寄出。信中連結以 `APP_URL` 為前綴。
+
+### 書務與廠商
+
+- `Vendor`：廠商。廠商帳號是有 `VENDOR` 角色、`users.vendorId` 指向廠商的使用者，登入後進入廠商入口（`@VendorScoped()`／`@CurrentVendor()`；總部可帶 `x-vendor-id` 檢視）。
+- `Book`：團隊負責人每學期（`term`，例如 `2027F`）為各年級設定的書單，指定廠商。分校叫書時看得到所屬地區團隊的書。每年 4 月、12 月排程提醒團隊負責人設定下學期書單。
+- `BookOrder`：叫書（`INITIAL`）或補書（`RESTOCK`），依廠商拆單。狀態 `ORDERED → IN_PRODUCTION`（廠商確認並填預計送出日）`→ DELIVERED`（廠商標記送達）；`ORDERED` 時分校可取消。講師叫書記錄 `teacherId`，只看得到自己的單。每一步都通知對方（站內與 Email）。
+- `BookMovement`：分校書庫的進出。送達時自動產生 `RECEIVED`／`RESTOCKED`；分校輸入 `ISSUED`（負數為學生退回）。目前庫存 = 未結清紀錄的加總，發書不可使剩餘小於 0。
+- `BookSettlement`：「入庫並記錄」。把一本書目前未結清的紀錄結清（填入 `settlementId`），剩餘數量以 `CARRIED_FORWARD` 結轉為下一期期初。紀錄保留在系統，可匯出 Excel。
 
 ## 重要設計
 
@@ -150,6 +165,9 @@ Branch ─ SchedulePlan（一學期一份課表版本）─ Class（Class.planId
 | `receipts_one_active_per_payment`     | 同一筆收款最多一張有效（未作廢）收據；作廢後可補開新編號（partial unique index）                                          |
 | `receipts_void_only` trigger          | 收據只能作廢一次，不可改其他欄位、不可刪除                                                                                |
 | `payments_reject_after_close` trigger | 已日結的分校營業日不可新增收款                                                                                            |
+| `book_movements_guard` trigger        | 書庫紀錄不可刪除；只能在結清時把 `settlementId` 從空值填入一次（`ERP_CONFLICT` → 409 `CONFLICT`）                         |
+| `book_settlements_immutable` trigger  | 入庫結清紀錄不可修改或刪除                                                                                                |
+| 書務 CHECK                            | 書的年級 1–3、單價不可為負；叫書數量 > 0；書庫異動數量不可為 0，只有發書可以是負數                                        |
 
 應用層檢查（不在資料庫）：
 
