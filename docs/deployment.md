@@ -57,6 +57,38 @@ compose 會依序執行 migration（`migrate`）與示範資料（`seed`，可�
 通知（右上角鈴鐺）會即時出現；Email 只在設定 `SMTP_URL`、`MAIL_FROM` 時寄出，否則只寫入 `email_outbox`。
 不用 docker 時，也可以在主機上 `pnpm db:deploy && pnpm db:seed`，再分別啟動 API（`DEV_AUTH=true`）與前端（`NEXT_PUBLIC_DEV_AUTH=true` 或 `pnpm --filter @erp/web dev`）。
 
+## Render 試用版（展示用，不要放真實資料）
+
+根目錄的 `render.yaml` 是 Render Blueprint，會建立兩樣東西：
+
+- 一個免費的 PostgreSQL（`erp-db`）。
+- 一個網頁服務（`erp-demo`）。
+
+`erp-demo` 用 `deploy/render/Dockerfile` 建置，把 API 和前端放在同一個容器：
+
+- 對外只有前端一個網址；瀏覽器呼叫 `/backend/*`，由 Next 轉送給容器內的 API（127.0.0.1:3001）。所以不用設定 CORS，也不用處理跨網域 cookie。
+- 每次啟動，`deploy/render/start.sh` 會依序執行 migration、示範資料（可以重複執行，不會重複建檔），再啟動 API 和前端。
+- 登入頁保留「示範帳號一鍵登入」（`DEV_AUTH`）。拿到網址的人都能用任何示範帳號登入。
+
+**第一次部署**
+
+1. 到 https://render.com 用 GitHub 帳號註冊並登入，授權 Render 讀取 `czpeanut/ERP`。
+2. 在 Dashboard 依序點 **New** → **Blueprint**，選 `czpeanut/ERP`，分支選 `main`。
+3. Render 會讀到 `render.yaml` 並列出 `erp-db` 和 `erp-demo`，按 **Apply**（或 Deploy Blueprint）。
+4. 等 `erp-demo` 建置完成，大約 10 到 15 分鐘。完成後打開服務頁面上方的網址（`https://erp-demo-xxxx.onrender.com`），會自動進入登入頁。
+
+**之後更新**
+
+`main` 有新的合併時，Render 會自動重新建置並部署。
+
+**免費方案的限制（以 Render 官網為準）**
+
+- 閒置約 15 分鐘後服務會休眠，下次打開要等約 1 分鐘喚醒。
+- 免費資料庫大約 30 天後到期。到期前要升級成付費方案（約每月 7 美元起），或刪除後重建（資料會重來）。
+- 記憶體上限 512MB；本機量測 API 加前端合計約 275MB。
+
+**改成正式環境前**，要拿掉一鍵登入（`DEV_AUTH`、`NEXT_PUBLIC_DEV_AUTH`）和每次啟動都執行的示範資料，並依下一節處理網域、備份與機密。
+
 ## 雲端部署建議（自家使用、單一租戶）
 
 選定平台前的建議，以 GCP 為例（AWS、Zeabur 等做法相同）：
@@ -74,5 +106,5 @@ compose 會依序執行 migration（`migrate`）與示範資料（`seed`，可�
 
 ## 待決定
 
-- 雲端平台（GCP／AWS／其他）與帳號
+- 正式環境的雲端平台（GCP／AWS／其他）與帳號；試用版已改用 Render（見上方）
 - 正式環境網域
