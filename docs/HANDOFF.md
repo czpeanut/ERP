@@ -116,6 +116,8 @@
 
 ### 4.4 Phase 0 尾巴
 
+- 試用展示版部署在 Render：設定在 `render.yaml` 與 `deploy/render/`，步驟見 `docs/deployment.md`「Render 試用版」。使用者決定不在本機啟動，4.1 可以略過。
+
 - 選定雲端平台、建立部署管線與資料庫自動備份。見 `docs/deployment.md`「待決定」。
 - 上線前一定要關閉 `DEV_AUTH` 和 `NEXT_PUBLIC_DEV_AUTH`。
 

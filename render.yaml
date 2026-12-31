@@ -1,0 +1,21 @@
+# Render Blueprint：試用展示版（示範資料＋示範帳號一鍵登入，不要放真實資料）
+# 部署方式見 docs/deployment.md「Render 試用版」
+databases:
+  - name: erp-db
+    plan: free
+    databaseName: erp
+    user: erp
+
+services:
+  - type: web
+    name: erp-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /login
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: erp-db
+          property: connectionString
