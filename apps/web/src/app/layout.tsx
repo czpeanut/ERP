@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { TourLink } from '@/components/common/tour-link';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
@@ -11,7 +12,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-Hant-TW">
       <body className="min-h-screen bg-muted/40 text-foreground antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <TourLink />
+        </Providers>
       </body>
     </html>
   );
